@@ -1,11 +1,4 @@
 #include "sys16.h"
-#include "h3_hs_timer.h"
-#include <arm_neon.h>
-
-// r1744: разбивка draw S16B (sub-таймеры System16BRender).
-uint32_t g_s16_us_draw_clear = 0, g_s16_us_draw_map = 0, g_s16_us_draw_tiles = 0;
-uint32_t g_s16_us_draw_text = 0, g_s16_us_draw_spr = 0;
-uint32_t g_s16_us_draw_merge = 0, g_s16_us_draw_copy = 0;
 
 INT32 System16SpriteBanks[16];
 INT32 System16TileBanks[8];
@@ -3307,109 +3300,19 @@ inline static void System16BUpdateTileValues()
 	}
 }
 
-// r1745: 8 пикселей за итерацию; прозрачные/непрозрачные слои — разными путями.
-static inline void System18RenderTileSpanTransparent(UINT16 *dst, UINT8 *prio, const UINT16 *src,
-	INT32 x, INT32 xe, INT32 srcOff, INT32 step, INT32 priority)
-{
-	if (step == 1) {
-		const uint8x8_t prio8 = vdup_n_u8((uint8_t)priority);
-
-		while (x + 8 <= xe) {
-			if (srcOff + 8 <= 1024) {
-				uint16x8_t s = vld1q_u16(src + srcOff);
-				uint16x8_t d = vld1q_u16(dst + x);
-				uint16x8_t zero = vceqq_u16(s, vdupq_n_u16(0));
-
-				vst1q_u16(dst + x, vbslq_u16(zero, d, s));
-
-				uint8x8_t p = vld1_u8(prio + x);
-				uint8x8_t nz = vmvn_u8(vmovn_u16(zero));	// 0xff там, где пиксель != 0
-				vst1_u8(prio + x, vorr_u8(p, vand_u8(nz, prio8)));
-
-				x += 8;
-				srcOff += 8;
-				continue;
-			}
-
-			for (INT32 i = 0; i < 8; i++) {
-				UINT16 Pix = src[srcOff];
-				srcOff = (srcOff + 1) & 0x3ff;
-				if (Pix) {
-					dst[x] = Pix;
-					prio[x] |= priority;
-				}
-				x++;
-			}
-		}
-	}
-
-	for (; x < xe; x++) {
-		UINT16 Pix = src[srcOff];
-		srcOff = (srcOff + step) & 0x3ff;
-
-		if (Pix) {
-			dst[x] = Pix;
-			prio[x] |= priority;
-		}
-	}
-}
-
-static inline void System18RenderTileSpanOpaque(UINT16 *dst, UINT8 *prio, const UINT16 *src,
-	INT32 x, INT32 xe, INT32 srcOff, INT32 step, INT32 priority)
-{
-	if (step == 1) {
-		const uint8x8_t prio8 = vdup_n_u8((uint8_t)priority);
-
-		while (x + 8 <= xe) {
-			if (srcOff + 8 <= 1024) {
-				vst1q_u16(dst + x, vld1q_u16(src + srcOff));
-				vst1_u8(prio + x, vorr_u8(vld1_u8(prio + x), prio8));
-
-				x += 8;
-				srcOff += 8;
-				continue;
-			}
-
-			for (INT32 i = 0; i < 8; i++) {
-				dst[x] = src[srcOff];
-				srcOff = (srcOff + 1) & 0x3ff;
-				prio[x] |= priority;
-				x++;
-			}
-		}
-	}
-
-	for (; x < xe; x++) {
-		dst[x] = src[srcOff];
-		srcOff = (srcOff + step) & 0x3ff;
-		prio[x] |= priority;
-	}
-}
-
-static inline void System18RenderTileSpan(UINT16 *dst, UINT8 *prio, const UINT16 *src,
-	INT32 x, INT32 xe, INT32 srcOff, INT32 step, INT32 priority, INT32 transparent)
-{
-	if (transparent) {
-		System18RenderTileSpanTransparent(dst, prio, src, x, xe, srcOff, step, priority);
-	} else {
-		System18RenderTileSpanOpaque(dst, prio, src, x, xe, srcOff, step, priority);
-	}
-}
-
 // System 18 / 16B v dink.01
 static void System18RenderTileLayer(INT32 Page, INT32 PriorityDraw, INT32 Transparent, INT32 Priority)
 {
-	INT32 xScroll, yScroll, y;
+	INT32 xScroll, yScroll, x, y;
 	UINT16 *TextRam = (UINT16*)System16TextRam;
 
 	xScroll = System16ScrollX[Page];
 	yScroll = System16ScrollY[Page];
+	UINT16 Pix;
 
 	UINT16 *pTileMapSrc = NULL;
 	UINT16 *pTileMapDest = NULL;
 	INT32 xSrcOff, ySrcOff, RowScrollIndex, RowScroll, xEffScroll, yEffScroll;
-	const INT32 step = System16ScreenFlip ? -1 : 1;
-	const INT32 xFlipBase = 312 + System16ScreenFlipXoffs + 192;
 
 	if (yScroll & 0x8000) {
 		for (y = 0; y < nScreenHeight; y++) {
@@ -3420,34 +3323,24 @@ static void System18RenderTileLayer(INT32 Page, INT32 PriorityDraw, INT32 Transp
 			if (System16ScreenFlip) RowScrollIndex = (216 - y) / 8;
 
 			RowScroll = BURN_ENDIAN_SWAP_INT16(TextRam[0xf80/2 + 0x40/2 * Page + RowScrollIndex]);
+			xEffScroll = (xScroll & 0x8000) ? RowScroll : xScroll;
 
-			if (RowScroll & 0x8000) {
-				xEffScroll = System16ScrollX[Page + 2];
-				yEffScroll = System16ScrollY[Page + 2];
+			for (x = 0; x < nScreenWidth; x++) {
+				yEffScroll = BURN_ENDIAN_SWAP_INT16(TextRam[0xf16/2 + 0x40/2 * Page + (x+9)/16]);
 
-				ySrcOff = (y + yEffScroll) & 0x1ff;
-				if (System16ScreenFlip) ySrcOff = (((216 + System16ScreenFlipYoffs) - y) + yEffScroll) & 0x1ff;
+				if (RowScroll & 0x8000) {
+					xEffScroll = System16ScrollX[Page + 2];
+					yEffScroll = System16ScrollY[Page + 2];
 
-				if (Page == 0 && PriorityDraw == 0) pTileMapSrc = pSys16FgAltTileMapPri0 + (ySrcOff * 1024);
-				if (Page == 0 && PriorityDraw == 1) pTileMapSrc = pSys16FgAltTileMapPri1 + (ySrcOff * 1024);
-				if (Page == 1 && PriorityDraw == 0) pTileMapSrc = pSys16BgAltTileMapPri0 + (ySrcOff * 1024);
-				if (Page == 1 && PriorityDraw == 1) pTileMapSrc = pSys16BgAltTileMapPri1 + (ySrcOff * 1024);
-				if (Page == 1 && Transparent == 0) pTileMapSrc = pSys16BgAltTileMapOpaque + (ySrcOff * 1024);
+					ySrcOff = (y + yEffScroll) & 0x1ff;
+					if (System16ScreenFlip) ySrcOff = (((216 + System16ScreenFlipYoffs) - y) + yEffScroll) & 0x1ff;
 
-				xSrcOff = System16ScreenFlip ? (xFlipBase - xEffScroll) & 0x3ff : (192 - xEffScroll) & 0x3ff;
-				System18RenderTileSpan(pTileMapDest, pPrio, pTileMapSrc, 0, nScreenWidth,
-					xSrcOff, step, Priority, Transparent);
-			} else {
-				xEffScroll = (xScroll & 0x8000) ? RowScroll : xScroll;
-
-				// yEffScroll зависит от (x+9)/16 — считаем раз на 16-пиксельный блок.
-				for (INT32 x = 0; x < nScreenWidth; ) {
-					INT32 idx = (x + 9) / 16;
-					INT32 xe = (idx + 1) * 16 - 9;
-					if (xe > nScreenWidth) xe = nScreenWidth;
-
-					yEffScroll = BURN_ENDIAN_SWAP_INT16(TextRam[0xf16/2 + 0x40/2 * Page + idx]);
-
+					if (Page == 0 && PriorityDraw == 0) pTileMapSrc = pSys16FgAltTileMapPri0 + (ySrcOff * 1024);
+					if (Page == 0 && PriorityDraw == 1) pTileMapSrc = pSys16FgAltTileMapPri1 + (ySrcOff * 1024);
+					if (Page == 1 && PriorityDraw == 0) pTileMapSrc = pSys16BgAltTileMapPri0 + (ySrcOff * 1024);
+					if (Page == 1 && PriorityDraw == 1) pTileMapSrc = pSys16BgAltTileMapPri1 + (ySrcOff * 1024);
+					if (Page == 1 && Transparent == 0) pTileMapSrc = pSys16BgAltTileMapOpaque + (ySrcOff * 1024);
+				} else {
 					ySrcOff = (y + yEffScroll) & 0x1ff;
 					if (System16ScreenFlip) ySrcOff = (((216 + System16ScreenFlipYoffs) - y) + yEffScroll) & 0x1ff;
 
@@ -3456,13 +3349,22 @@ static void System18RenderTileLayer(INT32 Page, INT32 PriorityDraw, INT32 Transp
 					if (Page == 1 && PriorityDraw == 0 && Transparent == 1) pTileMapSrc = pSys16BgTileMapPri0 + (ySrcOff * 1024);
 					if (Page == 1 && PriorityDraw == 1 && Transparent == 1) pTileMapSrc = pSys16BgTileMapPri1 + (ySrcOff * 1024);
 					if (Page == 1 && Transparent == 0) pTileMapSrc = pSys16BgTileMapOpaque + (ySrcOff * 1024);
+				}
 
-					xSrcOff = System16ScreenFlip ? (xFlipBase - x - xEffScroll) & 0x3ff
-						: (x + 192 - xEffScroll) & 0x3ff;
-					System18RenderTileSpan(pTileMapDest, pPrio, pTileMapSrc, x, xe,
-						xSrcOff, step, Priority, Transparent);
+				xSrcOff = (x - xEffScroll + 192) & 0x3ff;
 
-					x = xe;
+				if (System16ScreenFlip) xSrcOff = (((312 + System16ScreenFlipXoffs) - x) - xEffScroll + 192) & 0x3ff;
+
+				Pix = pTileMapSrc[xSrcOff];
+
+				if (Transparent) {
+					if (Pix) {
+						pTileMapDest[x] = Pix;
+						pPrio[x] |= Priority;
+					}
+				} else {
+					pTileMapDest[x] = Pix;
+					pPrio[x] |= Priority;
 				}
 			}
 		}
@@ -3476,6 +3378,7 @@ static void System18RenderTileLayer(INT32 Page, INT32 PriorityDraw, INT32 Transp
 
 			RowScroll = BURN_ENDIAN_SWAP_INT16(TextRam[0xf80/2 + 0x40/2 * Page + RowScrollIndex]);
 			xEffScroll = (xScroll & 0x8000) ? RowScroll : xScroll;
+			yEffScroll = yScroll;
 
 			if (RowScroll & 0x8000) {
 				xEffScroll = System16ScrollX[Page + 2];
@@ -3490,8 +3393,6 @@ static void System18RenderTileLayer(INT32 Page, INT32 PriorityDraw, INT32 Transp
 				if (Page == 1 && PriorityDraw == 1) pTileMapSrc = pSys16BgAltTileMapPri1 + (ySrcOff * 1024);
 				if (Page == 1 && Transparent == 0) pTileMapSrc = pSys16BgAltTileMapOpaque + (ySrcOff * 1024);
 			} else {
-				yEffScroll = yScroll;
-
 				ySrcOff = (y + yEffScroll) & 0x1ff;
 				if (System16ScreenFlip) ySrcOff = (((216 + System16ScreenFlipYoffs) - y) + yEffScroll) & 0x1ff;
 
@@ -3502,9 +3403,23 @@ static void System18RenderTileLayer(INT32 Page, INT32 PriorityDraw, INT32 Transp
 				if (Page == 1 && Transparent == 0) pTileMapSrc = pSys16BgTileMapOpaque + (ySrcOff * 1024);
 			}
 
-			xSrcOff = System16ScreenFlip ? (xFlipBase - xEffScroll) & 0x3ff : (192 - xEffScroll) & 0x3ff;
-			System18RenderTileSpan(pTileMapDest, pPrio, pTileMapSrc, 0, nScreenWidth,
-				xSrcOff, step, Priority, Transparent);
+			for (x = 0; x < nScreenWidth; x++) {
+				xSrcOff = (x - xEffScroll + 192) & 0x3ff;
+
+				if (System16ScreenFlip) xSrcOff = (((312 + System16ScreenFlipXoffs) - x) - xEffScroll + 192) & 0x3ff;
+
+				Pix = pTileMapSrc[xSrcOff];
+
+				if (Transparent) {
+					if (Pix) {
+						pTileMapDest[x] = Pix;
+						pPrio[x] |= Priority;
+					}
+				} else {
+					pTileMapDest[x] = Pix;
+					pPrio[x] |= Priority;
+				}
+			}
 		}
 	}
 }
@@ -3761,11 +3676,6 @@ INT32 System16BAltRender()
 
 INT32 System16BRender()
 {
-	uint32_t s16t0, s16t1;
-	g_s16_us_draw_clear = g_s16_us_draw_map = g_s16_us_draw_tiles = 0;
-	g_s16_us_draw_text = g_s16_us_draw_spr = g_s16_us_draw_merge = g_s16_us_draw_copy = 0;
-
-	s16t0 = h3_hs_timer_lo_us();
 	BurnTransferClear();
 
 	// clear sprite mixer buffer
@@ -3773,10 +3683,7 @@ INT32 System16BRender()
 
 	// tiles_generic priority mixer: mix-all
 	GenericTilesPRIMASK = 0xff;
-	s16t1 = h3_hs_timer_lo_us();
-	g_s16_us_draw_clear = s16t1 - s16t0;
 
-	s16t0 = h3_hs_timer_lo_us();
 	if (!System16IgnoreVideoEnable) {
 		if (!System16VideoEnable) {
 			return 0;
@@ -3795,10 +3702,7 @@ INT32 System16BRender()
 	} else {
 		System16CalcPalette();
 	}
-	s16t1 = h3_hs_timer_lo_us();
-	g_s16_us_draw_map = s16t1 - s16t0;
 
-	s16t0 = h3_hs_timer_lo_us();
 	if (nBurnLayer & 1) System18RenderTileLayer(1, 0, 0, 0);
 	if (nBurnLayer & 1) System18RenderTileLayer(1, 1, 0, 0);
 
@@ -3807,21 +3711,12 @@ INT32 System16BRender()
 
 	if (nBurnLayer & 8)    System18RenderTileLayer(0, 0, 1, 2);
 	if (nSpriteEnable & 1) System18RenderTileLayer(0, 1, 1, 4);
-	s16t1 = h3_hs_timer_lo_us();
-	g_s16_us_draw_tiles = s16t1 - s16t0;
 
-	s16t0 = h3_hs_timer_lo_us();
 	if (nSpriteEnable & 2) System18RenderTextLayer(0, 4);
 	if (nSpriteEnable & 4) System18RenderTextLayer(1, 8);
-	s16t1 = h3_hs_timer_lo_us();
-	g_s16_us_draw_text = s16t1 - s16t0;
 
-	s16t0 = h3_hs_timer_lo_us();
 	if (nSpriteEnable & 8) System18RenderSpriteLayer();
-	s16t1 = h3_hs_timer_lo_us();
-	g_s16_us_draw_spr = s16t1 - s16t0;
 
-	s16t0 = h3_hs_timer_lo_us();
 	for (INT32 y = System16SpriteYOffset; y < (nScreenHeight - System16SpriteYOffset); y++) {
 		for (INT32 x = 0; x < nScreenWidth; x++) {
 			UINT16* pPixel = pSpriteBitmap + ((y - System16SpriteYOffset) * 320);
@@ -3843,13 +3738,7 @@ INT32 System16BRender()
 		}
 	}
 
-	s16t1 = h3_hs_timer_lo_us();
-	g_s16_us_draw_merge = s16t1 - s16t0;
-
-	s16t0 = h3_hs_timer_lo_us();
 	BurnTransferCopy(System16Palette);
-	s16t1 = h3_hs_timer_lo_us();
-	g_s16_us_draw_copy = s16t1 - s16t0;
 
 	AltModeKludge = 0;
 

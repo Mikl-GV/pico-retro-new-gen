@@ -33,8 +33,9 @@ make sd                  # -> build/h3_bare.img (SD-образ)
 рассинхрона макросов/ABI структур). Версия — `rNNN` в `h3_bare/src/main.c`,
 инкремент на каждую компиляцию.
 
-Аркадное ядро 68000: `make` — Musashi (default), `make ARC_CYCLONE=1` — Cyclone
-(CPS-1 проверен на стенде в r1739; см. `docs/ARCADE_PLAN.md`).
+Аркадное ядро 68000: только **Musashi** (эталон FBNeo); Z80 — только **MAME**.
+Cyclone/cz80 удалены в r1767, вендорные файлы возвращены к коммиту `d025cfc`
+(см. `docs/VENDOR.md`).
 
 Запись на флешку (прошивка U-Boot читает `h3_bare.bin` с FAT-раздела):
 

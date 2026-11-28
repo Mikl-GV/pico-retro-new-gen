@@ -95,13 +95,6 @@ enum {
 
 #include "midtunit_dma.h"
 
-// r1665 (временная диагностика порта): разбивка времени кадра T-unit —
-// эмуляция CPU, синтез звука, отрисовка. Читает cps1_host.cpp (CPS: perf).
-#include "h3_hs_timer.h"
-uint32_t g_tu_us_cpu = 0, g_tu_us_snd = 0, g_tu_us_draw = 0;
-// r1669: разбивка cpu-сегмента — интерпретатор, сканлайн-рендер, DCS.
-uint32_t g_tu_us_run = 0, g_tu_us_scan = 0, g_tu_us_dcs = 0;
-
 static INT32 MemIndex()
 {
 	UINT8 *Next; Next = AllMem;
@@ -132,31 +125,19 @@ static INT32 MemIndex()
 }
 
 // dcs sound helpers
-// r1735: DSP исполняется локально на core0; здесь только постановка цели
-// и RPC портов.
-extern "C" void dcs_host_setup(int dcs_game);
-extern "C" void dcs_host_sync(int cyc);
-extern "C" uint32_t dcs_host_total(void);
-extern "C" uint32_t dcs_host_ctrl_read(void);
-extern "C" uint32_t dcs_host_data_read(void);
-extern "C" void dcs_host_data_write(uint32_t v);
-extern "C" void dcs_host_reset_write(uint32_t v);
-extern "C" void dcs_host_newframe(void);
-extern "C" void dcs_host_check_irq(void);   // r1720: IRQ-чек DSP на его ядре
-
 static void dcs_sound_sync()
 {
-	INT32 cyc = ((double)TMS34010TotalCycles() / 63 * 100) - (INT32)dcs_host_total();
+	INT32 cyc = ((double)TMS34010TotalCycles() / 63 * 100) - Dcs2kTotalCycles();
 	if (cyc > 0) {
-		dcs_host_sync(cyc);
+		Dcs2kRun(cyc);
 	}
 }
 
 static void dcs_sound_sync_end()
 {
-	INT32 cyc = ((double)10000000 * 100 / nBurnFPS) - (INT32)dcs_host_total();
+	INT32 cyc = ((double)10000000 * 100 / nBurnFPS) - Dcs2kTotalCycles();
 	if (cyc > 0) {
-		dcs_host_sync(cyc);
+		Dcs2kRun(cyc);
 	}
 }
 
@@ -623,7 +604,7 @@ static UINT16 TUnitSoundStateRead(UINT32 address)
 	if (address >= 0x1d00000 && address <= 0x1d0001f) {
 		if (nSoundType == SOUND_DCS) {
 			dcs_sound_sync();
-			return dcs_host_ctrl_read() >> 4;
+			return Dcs2kControlRead() >> 4;
 		}
 
 		if (DrvFakeSound) {
@@ -640,7 +621,9 @@ static UINT16 TUnitSoundRead(UINT32 address)
 	if (address >= 0x01d01020 && address <= 0x01d0103f) {
 		if (nSoundType == SOUND_DCS) {
 			dcs_sound_sync();
-			return (UINT16)(dcs_host_data_read() & 0xff);   // r1708: RPC, +20 циклов внутри
+			UINT16 dr = Dcs2kDataRead();
+			Dcs2kRun(20); // "sync" in frame will even things out.
+			return dr & 0xff;
 		}
 	}
 	//bprintf(PRINT_NORMAL, _T("Sound Read %x\n"), address);
@@ -664,8 +647,8 @@ static void TUnitSoundWrite(UINT32 address, UINT16 value)
 
 			case SOUND_DCS: {
 				dcs_sound_sync();
-				dcs_host_reset_write(~value & 0x100);
-				dcs_host_data_write(value & 0xff);
+				Dcs2kResetWrite(~value & 0x100);
+				Dcs2kDataWrite(value & 0xff);
 
 				DrvFakeSound = 128;
 				break;
@@ -1258,7 +1241,7 @@ INT32 TUnitDraw()
 
 static void HandleDCSIRQ(INT32 line)
 {
-	if (line == 0 || line == 96 || line == 192) dcs_host_check_irq(); // 3x, r1720: на ядре DSP
+	if (line == 0 || line == 96 || line == 192) DcsCheckIRQ(); // 3x
 }
 
 INT32 TUnitFrame()
@@ -1277,26 +1260,18 @@ INT32 TUnitFrame()
 
 	if (nSoundType == SOUND_DCS) {
 		nCyclesTotal[1] = (INT32)(10000000 / (nBurnFPS/100));
-		dcs_host_setup(1);     // r1708: DSP на CPU1, если он поднят
-		dcs_host_newframe();
-	} else {
-		dcs_host_setup(0);
+		Dcs2kNewFrame();
 	}
 
 	if (nSoundType == SOUND_ADPCM) M6809Open(0);
 	TMS34010Open(0);
 
-	uint32_t tu_t0 = h3_hs_timer_lo_us();
-	uint32_t tu_run = 0, tu_scan = 0, tu_dcs = 0;
 	for (INT32 i = 0; i < nInterleave; i++) {
 		INT32 our_line = (i + 274) % 289; // start at vblank
 
-		uint32_t tu_a = h3_hs_timer_lo_us();
 		CPU_RUN(0, TMS34010);
-		uint32_t tu_b = h3_hs_timer_lo_us();
 
 		TMS34010GenerateScanline(our_line);
-		uint32_t tu_c = h3_hs_timer_lo_us();
 
 		if (nSoundType == SOUND_DCS) {
 			HandleDCSIRQ(i);
@@ -1308,14 +1283,7 @@ INT32 TUnitFrame()
 		if (nSoundType == SOUND_ADPCM && !sound_inreset) {
 			CPU_RUN_TIMER(1);
 		}
-		uint32_t tu_d = h3_hs_timer_lo_us();
-
-		tu_run  += tu_b - tu_a;
-		tu_scan += tu_c - tu_b;
-		tu_dcs  += tu_d - tu_c;
 	}
-
-	uint32_t tu_t1 = h3_hs_timer_lo_us();
 
 	if (pBurnSoundOut) {
 		if (nSoundType == SOUND_ADPCM) {
@@ -1334,18 +1302,9 @@ INT32 TUnitFrame()
 	if (nSoundType == SOUND_ADPCM) M6809Close();
 	TMS34010Close();
 
-	uint32_t tu_t2 = h3_hs_timer_lo_us();
 	if (pBurnDraw) {
 		TUnitDraw();
 	}
-	uint32_t tu_t3 = h3_hs_timer_lo_us();
-
-	g_tu_us_cpu = tu_t1 - tu_t0;
-	g_tu_us_snd = tu_t2 - tu_t1;
-	g_tu_us_draw = tu_t3 - tu_t2;
-	g_tu_us_run = tu_run;
-	g_tu_us_scan = tu_scan;
-	g_tu_us_dcs = tu_dcs;
 
 	return 0;
 }

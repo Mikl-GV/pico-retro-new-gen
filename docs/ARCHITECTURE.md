@@ -586,9 +586,9 @@ SRAM A1 (r957, L=0x1000/R=0x3000, 4096 пар), она была пустой (NO
 `arm-none-eabi-size build/h3_bare.elf`, `arm-none-eabi-readelf -lW`.
 **Числа-размеры плавают с составом прошивки:** актуальные адреса/размеры —
 `docs/MEMORY.md` §2; проверка — `arm-none-eabi-readelf -SW build/h3_bare.elf`
-и `nm -S`. На r1749: `.text` 0xDE5E84, `.rodata` 0x5F23C8, `.data` 0x5425F4,
-`.bss` 0x2E7F520, `.noinit_fbn` 0x7F43900; образ `h3_bare.bin` = 26 348 484 Б.
-Cyclone-сборка (`ARC_CYCLONE=1`) больше и сдвигает `.text` — сверять `nm`.
+и `nm -S`. На r1767: `.text` 0xDE09E4, `.rodata` 0x5F21C8, `.data` 0x5425F4,
+`.bss` 0x2E7F520, `.noinit_fbn` 0x7F43900; образ `h3_bare.bin` = 26 326 276 Б.
+Ядро 68000 — только Musashi (Cyclone удалён в r1767), флагов выбора ядра нет.
 
 ## Загрузочная карта памяти (r502)
 

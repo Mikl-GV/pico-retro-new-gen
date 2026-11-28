@@ -1,8 +1,41 @@
-# HANDOVER — текущее состояние (r1749)
+# HANDOVER — текущее состояние (r1767)
 
 > Исторические ссылки на `docs/AUDIT/*` и старые `docs/AUDIT_2026-*.md` —
 > архив: файлы удалены, актуальный послойный отчёт —
 > `docs/AUDIT_2026-11-27_LAYERS.md`.
+
+## r1767 — чистый FBNeo: откат экспериментов, ре-импорт эталона d025cfc
+
+- Решение владельца: убрать все эксперименты, вернуться к чистому FBNeo и
+  оптимизировать уже его. Вся несохранённая работа r1750–r1766 сохранена
+  вне репозитория: `C:\Users\PCB\AppData\Local\Temp\gigatool\backup-r1766\`
+  (`tracked-r1750-r1766.patch` + untracked cz80 + PLAN-MULTICORE).
+- Удалено из рабочего дерева: ядро **cz80** (`cpu/cz80`, `cz80_intf.*`),
+  ядро **Cyclone** (`cpu/cyclone`, `c68000_intf.cpp`, `m68k_core.h`),
+  флаги `ARC_CYCLONE`/`ARC_CZ80`/`ARC_PROFILE` из Makefile.
+- Из эталона FBNeo `d025cfc` возвращены без наших правок:
+  `sys16_gfx.cpp`, `sys16_run.cpp`, `m68000_intf.cpp`, `adsp2100.cpp`,
+  `d_dec0.cpp`, `d_m72.cpp`, `midtunit.cpp`, `dcs2k.cpp`, `neogeo.cpp`,
+  `m68kfpu.c`, `i8039.cpp/h` — т.е. сняты профилировщик, быстрый fetch
+  ADSP, DCS-на-CPU1, сокращённый interleave M72 и Sega-оптимизации.
+- Профильный код удалён и из `cps1_host.cpp` (счётчики `g_*_us_*`,
+  `arc_prof_emit`, `g_m68k_us_frame`, сбросы и `.bss`-clean под DCS-воркер).
+- Сохранены **только порт-необходимые** патчи (см. `docs/VENDOR.md`):
+  `tchar.h`, пул памяти (`burn_memory.cpp`), точный темп звукового кадра
+  (`burn.cpp`), мягкий лимитер (`burn_sound.h`, `burn_ym2610*`,
+  `burn_ymf278b*`), фикс таймера (`timer.cpp`), `mcs51Idle` (Irem),
+  ядро/совместимость TMS34010 (Midway), палитра NeoGeo (`neo_run.cpp`).
+- 68000 — только **Musashi**, Z80 — только **MAME** (оба эталонные).
+- Сборка r1767: `make clean && make` — **26 326 276 Б**, `linkcheck: OK`,
+  в ELF нет `CycloneRun`/`Cz80_Exec`.
+- **Стенд r1767 (2026-11-29):** CPS-1, CPS-2, NeoGeo — OK; запускаются все
+  игры. Sega (`/roms/segasys`) — все игры идут, но fps низкий, звук искажён и
+  рвётся (не пропадает). Это ожидаемо: эталонный рендер Sega + Musashi + MAME
+  Z80. Sega — цель следующего этапа: замер и оптимизация отдельным слоем,
+  без правки вендорных файлов «по месту».
+- Дальше: стенд (CPS-1/CPS-2/NeoGeo/Sega/Psikyo/Irem/Midway/Namco/Toaplan/
+  Cave/Taito) — убедиться, что чистый эталон запускается, и только затем
+  оптимизировать по профилю.
 
 ## r1749 — buffered-лог всегда с нулевой колонки
 

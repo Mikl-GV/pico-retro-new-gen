@@ -507,9 +507,6 @@ static uint32_t lut_rgb565(uint16_t p) {
 
 // r1512: инициализация LUT RGB565→XRGB8888 вынесена из host_render_frame —
 // её использует и программный путь, и cps_render_frame (GSU). Однократно.
-// r1699: микросекунды 68000 за текущий кадр (пишет m68000_intf.cpp) — чтобы
-// в CPS: perf видеть долю CPU и не гадать, где время.
-uint32_t g_m68k_us_frame = 0;
 
 static void lut_init(void) {
     if (g_lut_ready) return;
@@ -1348,22 +1345,6 @@ static void arc_dip_defaults(void)
 // BurnDrvGetIndex переставал находить драйверы). Вместо этого оставляем
 // pDriver[i]->szShortName константными строками rodata и выставляем
 // nBurnDrvCount = CPS_DRV_COUNT один раз.
-// r1736: машинно-читаемая строка профиля (одна на 120 кадров). Поля:
-// sys,game,fps*10,emu_us,run_us,scan_us,dcs_us,snd_us,draw_us,render_us,cpu68_us.
-// Значения — средние на кадр, мкс. Парсер: tools/arc_profile.ps1.
-static void arc_prof_emit(const char* sys, const char* game, uint32_t dt,
-                          uint32_t emu, uint32_t run, uint32_t scan,
-                          uint32_t dcs, uint32_t snd, uint32_t draw,
-                          uint32_t ren, uint32_t cpu68)
-{
-    emu_log_printf("PROF,%s,%s,%u,%u,%u,%u,%u,%u,%u,%u,%u\n",
-           sys ? sys : "?", game ? game : "?",
-           dt ? (unsigned)(1200000000u / dt) : 0u,
-           (unsigned)(emu / 120u), (unsigned)(run / 120u),
-           (unsigned)(scan / 120u), (unsigned)(dcs / 120u),
-           (unsigned)(snd / 120u), (unsigned)(draw / 120u),
-           (unsigned)(ren / 120u), (unsigned)(cpu68 / 120u));
-}
 
 static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const char* rom_name)
 {
@@ -1615,40 +1596,6 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     // и чёрный кадр — при живом CPU и заполненном pTransDraw.
     BurnRecalcPal();
 
-    // r1710: вынос DCS на CPU1 требует, чтобы воркер видел ВСЕ статики
-    // драйвера (dcs2k: nCtrlReg/sample_rate/указатели банков; adsp2100: карта
-    // и состояние). Core0 держал их в D-cache после Init — воркер читал нули
-    // и уходил в разнос. Один clean всего .bss на входе в игру (~7.6 МБ).
-    {
-        extern char _bstart1[], _bend1[];
-        uint32_t b0 = (uint32_t)(uintptr_t)_bstart1;
-        uint32_t b1 = (uint32_t)(uintptr_t)_bend1;
-        if (b1 > b0) usb_cache_clean(b0, b1 - b0);
-    }
-
-    // r1702: счётчики DEC0 — глобалы драйвера, живут дольше одной игры.
-    // Без сброса строки perf следующей игры показывают чужое «draw».
-    {
-        extern uint32_t g_de_us_snd, g_de_us_draw, g_de_us_clear,
-                        g_de_us_pal, g_de_us_lay, g_de_us_copy;
-        extern uint32_t g_de_us_t1, g_de_us_t2, g_de_us_char, g_de_us_spr;
-        g_de_us_snd = g_de_us_draw = 0;
-        g_de_us_clear = g_de_us_pal = g_de_us_lay = g_de_us_copy = 0;
-        g_de_us_t1 = g_de_us_t2 = g_de_us_char = g_de_us_spr = 0;
-    }
-
-    // r1746: S16-профиль — глобалы System16BFrame; без сброса System16A
-    // (fantzone) печатала бы цифры предыдущей игры.
-    {
-        extern uint32_t g_s16_us_cpu, g_s16_us_snd, g_s16_us_mcu, g_s16_us_draw;
-        extern uint32_t g_s16_us_draw_clear, g_s16_us_draw_map, g_s16_us_draw_tiles;
-        extern uint32_t g_s16_us_draw_text, g_s16_us_draw_spr;
-        extern uint32_t g_s16_us_draw_merge, g_s16_us_draw_copy;
-        g_s16_us_cpu = g_s16_us_snd = g_s16_us_mcu = g_s16_us_draw = 0;
-        g_s16_us_draw_clear = g_s16_us_draw_map = g_s16_us_draw_tiles = 0;
-        g_s16_us_draw_text = g_s16_us_draw_spr = 0;
-        g_s16_us_draw_merge = g_s16_us_draw_copy = 0;
-    }
 
     // NEOGEO: ядро само адресует строки как nNeoScreenWidth (304/320, не
     // 384), поэтому nBurnPitch обязан совпасть с реальной шириной драйвера —
@@ -1966,9 +1913,6 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     emu_esc_hold_reset();
 
     for (;;) {
-        // r1662: временная диагностика производительности (снять после стенда).
-        uint32_t pf_a = h3_hs_timer_lo_us();
-        g_m68k_us_frame = 0;                    // r1699: доля 68000 за кадр
         host_update_input();
         BurnDrvFrame();
 
@@ -2007,7 +1951,6 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
             if (n > 0 && pBurnSoundOut)
                 i2s_push_block(pBurnSoundOut, (uint32_t)n);
         }
-        uint32_t pf_b = h3_hs_timer_lo_us();
         // r1512: аппаратный DE2 GSU — кадр из pBurnDraw → XRGB8888 → GSU
         // (contain на весь экран). r1616: условие было инвертировано —
         // cps_render_frame() (она же поднимает слой и ставит флаг) не вызывалась
@@ -2021,127 +1964,6 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         if (!g_cps_hw_scaler_active)
             host_render_frame();
 
-        // r1662/r1665: временная диагностика: реальный fps окна из 120 кадров,
-        // средние мс на эмуляцию (BurnDrvFrame+звук) и на кадр (GSU/CPU),
-        // плюс внутренняя разбивка TUnitFrame: CPU / звук / TUnitDraw.
-        {
-            extern uint32_t g_tu_us_snd, g_tu_us_draw;
-            extern uint32_t g_tu_us_run, g_tu_us_scan, g_tu_us_dcs;
-            extern uint32_t g_m72_us_cpu, g_m72_us_snd, g_m72_us_draw;
-            extern uint32_t g_de_us_snd, g_de_us_draw;   // r1701: DEC0 (robocop)
-            extern uint32_t g_de_us_clear, g_de_us_pal, g_de_us_lay, g_de_us_copy;
-            extern uint32_t g_de_us_t1, g_de_us_t2, g_de_us_char, g_de_us_spr;
-            extern uint32_t g_s16_us_cpu, g_s16_us_snd, g_s16_us_mcu, g_s16_us_draw;
-            extern uint32_t g_s16_us_draw_clear, g_s16_us_draw_map, g_s16_us_draw_tiles;
-            extern uint32_t g_s16_us_draw_text, g_s16_us_draw_spr;
-            extern uint32_t g_s16_us_draw_merge, g_s16_us_draw_copy;
-            static uint32_t pf_de_clear = 0, pf_de_pal = 0, pf_de_lay = 0, pf_de_copy = 0;
-            static uint32_t pf_de_t1 = 0, pf_de_t2 = 0, pf_de_char = 0, pf_de_spr = 0;
-            static uint32_t pf_t0 = 0, pf_emu = 0, pf_ren = 0;
-            static uint32_t pf_snd = 0, pf_draw = 0;
-            static uint32_t pf_run = 0, pf_scan = 0, pf_dcs = 0;
-            static uint32_t pf_m72_cpu = 0, pf_m72_snd = 0, pf_m72_draw = 0;
-            static uint32_t pf_m68k = 0;             // r1699: доля 68000 за кадр
-            static int pf_n = 0;
-            uint32_t pf_c = h3_hs_timer_lo_us();
-            pf_emu += pf_b - pf_a;
-            pf_ren += pf_c - pf_b;
-            pf_m68k += g_m68k_us_frame;
-            pf_snd += g_tu_us_snd + g_de_us_snd + g_s16_us_snd;
-            pf_draw += g_tu_us_draw + g_de_us_draw + g_s16_us_draw;
-            pf_run += g_tu_us_run + g_s16_us_cpu;
-            pf_scan += g_tu_us_scan;
-            pf_dcs += g_tu_us_dcs + g_s16_us_mcu;
-            pf_m72_cpu += g_m72_us_cpu;
-            pf_m72_snd += g_m72_us_snd;
-            pf_m72_draw += g_m72_us_draw;
-            pf_de_clear += g_de_us_clear;
-            pf_de_pal += g_de_us_pal;
-            pf_de_lay += g_de_us_lay;
-            pf_de_copy += g_de_us_copy;
-            pf_de_t1 += g_de_us_t1;
-            pf_de_t2 += g_de_us_t2;
-            pf_de_char += g_de_us_char;
-            pf_de_spr += g_de_us_spr;
-            pf_n++;
-            if (!pf_t0) pf_t0 = pf_a;
-            // r1700: отчёт раз в 120 кадров (~2 с) — владелец просил чаще,
-            // чем 600 (по этим строкам видно просадки без ожидания 10 с).
-            if (pf_n >= 120) {
-                uint32_t dt = pf_c - pf_t0;
-                if (dt && g_irem) {
-                    emu_log_printf("IRM: perf %.1f fps, emu %.1f ms (cpu %.1f snd %.1f draw %.1f), render %.1f ms\n",
-                           120000000.0f / (float)dt,
-                           (float)pf_emu / 120000.0f,
-                           (float)pf_m72_cpu / 120000.0f, (float)pf_m72_snd / 120000.0f,
-                            (float)pf_m72_draw / 120000.0f,
-                            (float)pf_ren / 120000.0f);
-                    arc_prof_emit(root, game, dt, pf_emu, pf_m72_cpu, 0, 0,
-                                  pf_m72_snd, pf_m72_draw, pf_ren, 0);
-                } else if (dt) {
-                    // r1740: в логе только реально измеренные поля; run/scan/dcs
-                    // остались в PROF (этапы DCS-SMP, для CPS всегда 0).
-                    char pdet[80];
-                    size_t pn = 0;
-                    pdet[0] = 0;
-                    if (pf_snd) {
-                        int w = snprintf(pdet + pn, sizeof(pdet) - pn, "%ssnd %.1f",
-                                         pn ? " " : "", (float)pf_snd / 120000.0f);
-                        if (w > 0) pn += (size_t)w;
-                    }
-                    if (pf_draw) {
-                        int w = snprintf(pdet + pn, sizeof(pdet) - pn, "%sdraw %.1f",
-                                         pn ? " " : "", (float)pf_draw / 120000.0f);
-                        if (w > 0) pn += (size_t)w;
-                    }
-                    if (pf_m68k) {
-                        int w = snprintf(pdet + pn, sizeof(pdet) - pn, "%s68k %.1f",
-                                         pn ? " " : "", (float)pf_m68k / 120000.0f);
-                        if (w > 0) pn += (size_t)w;
-                    }
-                    if (pn)
-                        emu_log_printf("CPS: perf %.1f fps, emu %.1f ms (%s), render %.1f ms\n",
-                               120000000.0f / (float)dt, (float)pf_emu / 120000.0f,
-                               pdet, (float)pf_ren / 120000.0f);
-                    else
-                        emu_log_printf("CPS: perf %.1f fps, emu %.1f ms, render %.1f ms\n",
-                               120000000.0f / (float)dt, (float)pf_emu / 120000.0f,
-                               (float)pf_ren / 120000.0f);
-                    arc_prof_emit(root, game, dt, pf_emu, pf_run, pf_scan, pf_dcs,
-                                  pf_snd, pf_draw, pf_ren, pf_m68k);
-                    // r1742: System16B — CPU/звук/MCU/draw раздельно.
-                    if (g_sega && (pf_run | pf_snd | pf_dcs | pf_draw)) {
-                        emu_log_printf("S16: perf cpu %.1f snd %.1f mcu %.1f draw %.1f ms\n",
-                               (float)pf_run / 120000.0f, (float)pf_snd / 120000.0f,
-                               (float)pf_dcs / 120000.0f, (float)pf_draw / 120000.0f);
-                        if (g_s16_us_draw_clear | g_s16_us_draw_map | g_s16_us_draw_tiles |
-                            g_s16_us_draw_text | g_s16_us_draw_spr | g_s16_us_draw_merge | g_s16_us_draw_copy) {
-                            emu_log_printf("S16D: clear %.2f map %.2f tiles %.2f text %.2f spr %.2f merge %.2f copy %.2f ms\n",
-                                   (float)g_s16_us_draw_clear / 1000.0f, (float)g_s16_us_draw_map / 1000.0f,
-                                   (float)g_s16_us_draw_tiles / 1000.0f, (float)g_s16_us_draw_text / 1000.0f,
-                                   (float)g_s16_us_draw_spr / 1000.0f, (float)g_s16_us_draw_merge / 1000.0f,
-                                   (float)g_s16_us_draw_copy / 1000.0f);
-                        }
-                    }
-                    // r1702: из чего состоит рендер DEC0 (robocop/baddudes).
-                    if (pf_de_lay | pf_de_clear | pf_de_pal | pf_de_copy) {
-                        emu_log_printf("DE: draw clear %.1f pal %.1f lay %.1f copy %.1f ms\n",
-                               (float)pf_de_clear / 120000.0f, (float)pf_de_pal / 120000.0f,
-                               (float)pf_de_lay / 120000.0f, (float)pf_de_copy / 120000.0f);
-                        emu_log_printf("DE: lay t1 %.1f t2 %.1f char %.1f spr %.1f ms\n",
-                               (float)pf_de_t1 / 120000.0f, (float)pf_de_t2 / 120000.0f,
-                               (float)pf_de_char / 120000.0f, (float)pf_de_spr / 120000.0f);
-                    }
-                }
-                pf_t0 = pf_c; pf_emu = 0; pf_ren = 0;
-                pf_snd = 0; pf_draw = 0; pf_n = 0;
-                pf_run = 0; pf_scan = 0; pf_dcs = 0;
-                pf_m72_cpu = 0; pf_m72_snd = 0; pf_m72_draw = 0;
-                pf_de_clear = 0; pf_de_pal = 0; pf_de_lay = 0; pf_de_copy = 0;
-                pf_de_t1 = 0; pf_de_t2 = 0; pf_de_char = 0; pf_de_spr = 0;
-                pf_m68k = 0;              // r1701: иначе «68k» растёт от отчёта к отчёту
-            }
-        }
 
         fb_flush();
         emu_throttle();

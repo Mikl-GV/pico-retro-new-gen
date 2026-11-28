@@ -9,21 +9,6 @@
 #include "mcs51.h"
 #include "dac.h"
 #include "burn_gun.h"
-#include "h3_hs_timer.h"
-
-// r1672: профиль кадра M72 (временный, как TUnitFrame у Midway): мс на кадр по
-// фазам — CPU (V30 + i8751), звук (Z80 + YM2151/DAC), видео (DrvDraw).
-uint32_t g_m72_us_cpu = 0, g_m72_us_snd = 0, g_m72_us_draw = 0;
-
-// r1673/r1674: диагностика звука/темпа. Печать — в хосте (printf из драйвера
-// переполняет стек: в прошивке printf держит 640-байтный буфер + newlib
-// vsnprintf). Здесь только снимок в глобалы.
-static uint32_t s_m72_nmi_acc = 0, s_m72_dac_acc = 0;
-uint32_t g_m72_dbg_nmi = 0, g_m72_dbg_dac = 0, g_m72_dbg_frame = 0;
-uint32_t g_m72_dbg_len = 0, g_m72_dbg_vez = 0, g_m72_dbg_mcu = 0;
-uint32_t g_m72_dbg_mcuflag = 0, g_m72_dbg_first = 0;
-uint32_t g_m72_dbg_mcucalls = 0, g_m72_dbg_mcucycles = 0, g_m72_dbg_mcutarget = 0;
-uint32_t g_m72_dbg_us_v30 = 0, g_m72_dbg_us_mcu = 0, g_m72_dbg_us_scan = 0, g_m72_dbg_us_z80 = 0;
 
 static UINT8 *AllMem;
 static UINT8 *MemEnd;
@@ -773,9 +758,6 @@ static void DrvMCUExit() {
 
 static INT32 DrvMCURun(INT32 cycles)
 {
-	// r1679: диагностика MCU — сколько раз драйвер его зовёт и с какими циклами.
-	g_m72_dbg_mcucalls++;
-	if (cycles > 0) g_m72_dbg_mcucycles += (uint32_t)cycles;
 	return mcs51Run(cycles);
 }
 
@@ -1244,7 +1226,6 @@ static void __fastcall m72_sound_write_port(UINT16 port, UINT8 data)
 			}
 
 			DACSignedWrite(0, data);
-			g_m72_dbg_dac++;
 			sample_address = (sample_address + 1) & 0x3ffff;
 			if (!DrvSndROM[sample_address]) {
 				DACWrite(0, 0); // clear dac @ end of sample, fixes distortion in rtype2 level4 after death while also killing an air-tank
@@ -1814,13 +1795,6 @@ static INT32 DrvExit()
 
 	use_mcu = 0;
 
-	// r1676: сброс диагностики на старте игры (статика живёт между запусками).
-	g_m72_dbg_frame = 0; g_m72_dbg_nmi = 0; g_m72_dbg_dac = 0;
-	g_m72_dbg_len = 0; g_m72_dbg_vez = 0; g_m72_dbg_mcu = 0;
-	g_m72_dbg_mcuflag = 0; g_m72_dbg_first = 0;
-	s_m72_nmi_acc = 0; s_m72_dac_acc = 0;
-	g_m72_dbg_mcucalls = 0; g_m72_dbg_mcucycles = 0;
-
 	return 0;
 }
 
@@ -2132,15 +2106,7 @@ static INT32 DrvFrame()
 
 	compile_inputs();
 
-	if (g_m72_dbg_frame == 0) {
-		g_m72_dbg_first = 1;
-		g_m72_dbg_mcuflag = use_mcu;
-	}
-
-	// r1677: было 3 (852 слайса на кадр) — втрое больше вызовов CPU_RUN и
-	// BurnTimerUpdate на кадр. При multiplier=1 слайсов 284, NMI по-прежнему
-	// 142 за кадр (nSampleInt = 2), scanline-прерывания — на каждую строку.
-	INT32 multiplier = 1;
+	INT32 multiplier = 3;
 	INT32 nInterleave = 284 * multiplier;
 	INT32 nSampleInt = nInterleave / 142;
 	INT32 nCyclesTotal[3] = {
@@ -2169,41 +2135,22 @@ static INT32 DrvFrame()
 		mcs51Idle(nExtraCycles[2]);
 	}
 
-	uint32_t m72_t0 = h3_hs_timer_lo_us();
-	g_m72_dbg_mcucalls = 0;
-	g_m72_dbg_mcucycles = 0;
-	g_m72_dbg_us_v30 = 0; g_m72_dbg_us_mcu = 0;
-	g_m72_dbg_us_scan = 0; g_m72_dbg_us_z80 = 0;
-	g_m72_dbg_mcutarget = (uint32_t)nCyclesTotal[2];
 	for (INT32 i = 0; i < nInterleave; i++)
 	{
-		uint32_t m72_p0 = h3_hs_timer_lo_us();
 		if ((i%multiplier)==0)
 			scanline_interrupts(i/multiplier);
-		uint32_t m72_p1 = h3_hs_timer_lo_us();
 
 		CPU_RUN(0, Vez);
-		uint32_t m72_p2 = h3_hs_timer_lo_us();
 
 		if (use_mcu) {
-			// r1680: через DrvMCURun, а не макросом — иначе диагностика не видит
-			// вызовы (макрос зовёт mcs51Run напрямую).
-			DrvMCURun(((i + 1) * nCyclesTotal[2] / nInterleave) - mcs51TotalCycles());
+			CPU_RUN_SYNCINT(2, mcs51);
 		}
-		uint32_t m72_p3 = h3_hs_timer_lo_us();
 
 		CPU_RUN_TIMER(1);
-		uint32_t m72_p4 = h3_hs_timer_lo_us();
-
-		g_m72_dbg_us_scan += m72_p1 - m72_p0;
-		g_m72_dbg_us_v30  += m72_p2 - m72_p1;
-		g_m72_dbg_us_mcu  += m72_p3 - m72_p2;
-		g_m72_dbg_us_z80  += m72_p4 - m72_p3;
 
 		if (i%nSampleInt == nSampleInt-1) { // 142x per frame
 			if (z80_nmi_enable == Z80_FAKE_NMI && use_mcu == 0) {
 				z80samplecount++;
-				g_m72_dbg_dac++;
 				if (DrvSndROM[sample_address]) {
 					DACSignedWrite(0, DrvSndROM[sample_address]);
 					sample_address = (sample_address + 1) & 0x3ffff;
@@ -2213,7 +2160,6 @@ static INT32 DrvFrame()
 
 			} else if (z80_nmi_enable == Z80_REAL_NMI) {
 				z80samplecount++;
-				g_m72_dbg_nmi++;
 				ZetNmi();
 			}
 		}
@@ -2221,14 +2167,6 @@ static INT32 DrvFrame()
 
 	nExtraCycles[0] = nCyclesDone[0] - nCyclesTotal[0];
 	if (use_mcu) nExtraCycles[2] = mcs51TotalCycles() - nCyclesTotal[2];
-
-	uint32_t m72_t1 = h3_hs_timer_lo_us();
-
-	// r1675: снимок берём до VezClose() — после закрытия ядра VezTotalCycles()
-	// обращается к освобождённому состоянию (краш PC=0x0E в r1674).
-	g_m72_dbg_len = (uint32_t)nBurnSoundLen;
-	g_m72_dbg_vez = (uint32_t)VezTotalCycles();
-	g_m72_dbg_mcu = (uint32_t)mcs51TotalCycles();
 
 	//if (use_mcu) bprintf(0, _T("mcu %d  v30 %d  mcutotalcyc  %d   nectotalcyc  %d\n"), nExtraCycles[2], nExtraCycles[0], mcs51TotalCycles(), VezTotalCycles());
 
@@ -2240,25 +2178,8 @@ static INT32 DrvFrame()
 	VezClose();
 	ZetClose();
 
-	uint32_t m72_t2 = h3_hs_timer_lo_us();
-
 	if (pBurnDraw) {
 		DrvDraw();
-	}
-
-	uint32_t m72_t3 = h3_hs_timer_lo_us();
-
-	g_m72_us_cpu = m72_t1 - m72_t0;
-	g_m72_us_snd = m72_t2 - m72_t1;
-	g_m72_us_draw = m72_t3 - m72_t2;
-
-	g_m72_dbg_frame++;
-	g_m72_dbg_mcuflag = (uint32_t)use_mcu;
-	s_m72_nmi_acc += g_m72_dbg_nmi; g_m72_dbg_nmi = 0;
-	s_m72_dac_acc += g_m72_dbg_dac; g_m72_dbg_dac = 0;
-	if ((g_m72_dbg_frame % 60) == 0) {
-		g_m72_dbg_nmi = s_m72_nmi_acc; s_m72_nmi_acc = 0;
-		g_m72_dbg_dac = s_m72_dac_acc; s_m72_dac_acc = 0;
 	}
 
 	return 0;

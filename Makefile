@@ -1054,7 +1054,7 @@ CPS1 := $(TOP)h3_bare/cores/cps1
 CPS1_ZLIB := $(TOP)h3_bare/cores/fuse/zlib
 CPS1_INC := -I$(CPS1)/src -I$(CPS1)/src/burn -I$(CPS1)/src/burn/devices \
 	-I$(CPS1)/src/burn/snd -I$(CPS1)/src/burn/drv/capcom \
-	-I$(CPS1)/src/cpu -I$(CPS1)/src/cpu/m68k -I$(CPS1)/src/cpu/z80 -I$(CPS1)/src/cpu/cyclone -I$(CPS1)/src/intf/cd \
+	-I$(CPS1)/src/cpu -I$(CPS1)/src/cpu/m68k -I$(CPS1)/src/cpu/z80 -I$(CPS1)/src/intf/cd \
 	-I$(CPS1)/src/cpu/nec -I$(CPS1)/src/cpu/z180 -I$(CPS1)/src/cpu/m6805 -I$(CPS1)/src/cpu/tms32010 \
 	-I$(CPS1)/src/cpu/i8051 -I$(CPS1)/src/cpu/i8039 -I$(CPS1)/src/cpu/upd7810 \
 	-I$(CPS1)/src/burn/drv/sega -I$(CPS1)/src/burn/drv/namco \
@@ -1075,17 +1075,8 @@ CPS1_CXXFLAGS := -mcpu=cortex-a7 -mfpu=neon -mfloat-abi=softfp -marm $(DEPFLAGS)
 	-D__fastcall= -DLSB_FIRST=1 -DEMU_M68K \
 	-fno-exceptions -fno-rtti -fno-threadsafe-statics
 
-# r1738: Cyclone pilot. Default is Musashi; ARC_CYCLONE=1 switches the Sek
-# interface to c68000_intf.cpp + the generated Cyclone.S (68000 only).
-ARC_CYCLONE ?= 0
-ifeq ($(ARC_CYCLONE),1)
-M68K_IFACE_OBJ   := $(BUILD)/c1i_c68000_intf.o
-M68K_CYCLONE_OBJ := $(BUILD)/c1cyc_Cyclone.o
-CPS1_CXXFLAGS += -DARC_CYCLONE=1
-else
+# r1767: чистый FBNeo — единственное ядро 68000 это Musashi.
 M68K_IFACE_OBJ   := $(BUILD)/c1i_m68000_intf.o
-M68K_CYCLONE_OBJ :=
-endif
 
 CPS1_BURN  := burn burn_bitmap burn_gun burn_led burn_memory burn_pal burn_sha1 burn_shift burn_sound cheat debug_track hiscore load tilemap_generic tiles_generic timer
 CPS1_CAP   := cps cps2_crpt cps_config cps_draw cps_mem cps_obj cps_pal cps_run cps_rw cps_scr cpsr cpsrd cpst ctv d_cps1 d_cps2 fcrash_snd kabuki ps ps_m ps_z qs qs_c qs_z sf2mdt_snd
@@ -1113,7 +1104,7 @@ OBJ += $(addprefix $(BUILD)/c1mw_,$(addsuffix .o,$(CPS1_MID)))
 OBJ += $(addprefix $(BUILD)/c1ir_,$(addsuffix .o,$(CPS1_IREM)))
 OBJ += $(CPS1_TUCORE_OBJ) $(BUILD)/c1ads_adsp2100.o $(BUILD)/c1i_adsp2100_intf.o
 OBJ += $(BUILD)/c1m_m68kcpu.o $(BUILD)/c1m_m68kops.o
-OBJ += $(M68K_IFACE_OBJ) $(M68K_CYCLONE_OBJ) $(BUILD)/c1i_z80_intf.o
+OBJ += $(M68K_IFACE_OBJ) $(BUILD)/c1i_z80_intf.o
 OBJ += $(BUILD)/c1x_stubs.o $(BUILD)/c1x_netg.o $(BUILD)/c1x_neostubs.o $(BUILD)/cps1_host.o
 
 # Только объекты CPS-1 (для отладки цели cps1-obj)
@@ -1127,7 +1118,7 @@ CPS1_OBJ := $(addprefix $(BUILD)/c1b_,$(addsuffix .o,$(CPS1_BURN))) \
 	$(addprefix $(BUILD)/c1ir_,$(addsuffix .o,$(CPS1_IREM))) \
 	$(CPS1_TUCORE_OBJ) $(BUILD)/c1ads_adsp2100.o $(BUILD)/c1i_adsp2100_intf.o \
 	$(BUILD)/c1m_m68kcpu.o $(BUILD)/c1m_m68kops.o \
-	$(M68K_IFACE_OBJ) $(M68K_CYCLONE_OBJ) $(BUILD)/c1i_z80_intf.o \
+	$(M68K_IFACE_OBJ) $(BUILD)/c1i_z80_intf.o \
 	$(BUILD)/c1x_stubs.o $(BUILD)/c1x_netg.o $(BUILD)/c1x_neostubs.o $(BUILD)/cps1_host.o
 
 HOSTCC ?= gcc
@@ -1192,10 +1183,6 @@ $(BUILD)/c1z_%.o: $(CPS1)/src/cpu/z80/%.cpp | $(BUILD)
 # CPU-интерфейсы (m68000_intf/z80_intf)
 $(BUILD)/c1i_%.o: $(CPS1)/src/cpu/%.cpp | $(BUILD)
 	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<
-	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
-# r1738: Cyclone.S — готовый сгенерированный исходник (не пересобирается здесь).
-$(BUILD)/c1cyc_Cyclone.o: $(CPS1)/src/cpu/cyclone/Cyclone.S | $(BUILD)
-	$(CC) $(CPS1_CFLAGS) -c -o $@.tmp $<
 	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
 # glue-стабы
 $(BUILD)/c1x_stubs.o: $(CPS1)/src/cps1_stubs.cpp | $(BUILD)

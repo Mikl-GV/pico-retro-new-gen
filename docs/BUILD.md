@@ -54,14 +54,14 @@ Windows (MSYS2 + ARM toolchain в PATH):
 make -j%NUMBER_OF_PROCESSORS%
 ```
 
-### 2.1 Аркадное ядро 68000 (Cyclone)
+### 2.1 Аркадное ядро 68000
 
-- `make` — Musashi (default); `make ARC_CYCLONE=1` — Cyclone
-  (`c68000_intf.cpp` + `cyclone/Cyclone.S`). Флаг **глобальный** для всех 68000.
-- При смене флага делайте `make clean`: список объектов меняется, но старый
-  `build/h3_bare.elf` может быть новее Musashi-объектов, и make не перелинкует.
-- r1749: Musashi `26 348 484 Б`, Cyclone `26 785 756 Б`. CPS-1 проверен
-  (r1739), S16B `goldnaxe` — 45 fps, поэтому default пока Musashi.
+- Только **Musashi** (эталон FBNeo), Z80 — только MAME. Флагов выбора ядра
+  (`ARC_CYCLONE`/`ARC_CZ80`) больше нет: Cyclone и cz80 удалены в r1767
+  (Cyclone ломал FD1094, cz80 накапливал расхождения).
+- Вендорные файлы `cores/cps1/src/**` держатся равными эталону `d025cfc`; см.
+  `docs/VENDOR.md` и `docs/PITFALLS.md` §34.
+- r1767: `make clean && make` — `26 326 276 Б`, `linkcheck: OK`.
 
 ## 3. Флаги, которые нельзя менять без причины
 
