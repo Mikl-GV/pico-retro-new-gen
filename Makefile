@@ -1078,6 +1078,25 @@ CPS1_CXXFLAGS := -mcpu=cortex-a7 -mfpu=neon -mfloat-abi=softfp -marm $(DEPFLAGS)
 # r1767: чистый FBNeo — единственное ядро 68000 это Musashi.
 M68K_IFACE_OBJ   := $(BUILD)/c1i_m68000_intf.o
 
+# r1768: диагностический слой фаз кадра (SekRun/ZetRun/mcs51Run/BurnTimer/
+# BurnDrvRedraw/BurnDrvFrame) через link-time --wrap. В релизе выключен.
+SEGA_PROF ?= 0
+ifeq ($(SEGA_PROF),1)
+SEGA_PROF_OBJ := $(BUILD)/sega_prof.o
+SEGA_PROF_LDFLAGS := -Wl,--wrap=_Z6SekRuni -Wl,--wrap=_Z6ZetRuni \
+	-Wl,--wrap=_Z8mcs51Runi -Wl,--wrap=_Z15BurnTimerUpdatei \
+	-Wl,--wrap=BurnDrvRedraw -Wl,--wrap=BurnDrvFrame \
+	-Wl,--wrap=_Z14System18Renderv -Wl,--wrap=_Z15System16ARenderv
+else
+SEGA_PROF_OBJ :=
+SEGA_PROF_LDFLAGS :=
+endif
+
+# r1770: оптимизированный рендер Sega — отдельный файл-слой
+# (h3_bare/cores/cps1_opt/sys16_gfx_opt.cpp); эталонный файл FBNeo не правится.
+# Откат к эталонному рендеру — `make SEGA_RENDER_OPT=0` (после смены: make clean).
+SEGA_RENDER_OPT ?= 1
+
 CPS1_BURN  := burn burn_bitmap burn_gun burn_led burn_memory burn_pal burn_sha1 burn_shift burn_sound cheat debug_track hiscore load tilemap_generic tiles_generic timer
 CPS1_CAP   := cps cps2_crpt cps_config cps_draw cps_mem cps_obj cps_pal cps_run cps_rw cps_scr cpsr cpsrd cpst ctv d_cps1 d_cps2 fcrash_snd kabuki ps ps_m ps_z qs qs_c qs_z sf2mdt_snd
 CPS1_DEV   := eeprom i2ceeprom timekpr resnet nmk112 watchdog taito_m68705 mc8123 8255ppi
@@ -1104,7 +1123,7 @@ OBJ += $(addprefix $(BUILD)/c1mw_,$(addsuffix .o,$(CPS1_MID)))
 OBJ += $(addprefix $(BUILD)/c1ir_,$(addsuffix .o,$(CPS1_IREM)))
 OBJ += $(CPS1_TUCORE_OBJ) $(BUILD)/c1ads_adsp2100.o $(BUILD)/c1i_adsp2100_intf.o
 OBJ += $(BUILD)/c1m_m68kcpu.o $(BUILD)/c1m_m68kops.o
-OBJ += $(M68K_IFACE_OBJ) $(BUILD)/c1i_z80_intf.o
+OBJ += $(M68K_IFACE_OBJ) $(BUILD)/c1i_z80_intf.o $(SEGA_PROF_OBJ)
 OBJ += $(BUILD)/c1x_stubs.o $(BUILD)/c1x_netg.o $(BUILD)/c1x_neostubs.o $(BUILD)/cps1_host.o
 
 # Только объекты CPS-1 (для отладки цели cps1-obj)
@@ -1184,6 +1203,9 @@ $(BUILD)/c1z_%.o: $(CPS1)/src/cpu/z80/%.cpp | $(BUILD)
 $(BUILD)/c1i_%.o: $(CPS1)/src/cpu/%.cpp | $(BUILD)
 	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<
 	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
+# r1768: диагностический слой (не вендор; только SEGA_PROF=1)
+$(BUILD)/sega_prof.o: $(TOP)h3_bare/cores/sega_prof.cpp | $(BUILD)
+	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@ $<
 # glue-стабы
 $(BUILD)/c1x_stubs.o: $(CPS1)/src/cps1_stubs.cpp | $(BUILD)
 	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<
@@ -1233,6 +1255,12 @@ OBJ += $(addprefix $(BUILD)/c1sg_,$(addsuffix .o,$(CPS1_SEG)))
 $(BUILD)/c1sg_%.o: $(CPS1)/src/burn/drv/sega/%.cpp | $(BUILD)
 	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<
 	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
+ifeq ($(SEGA_RENDER_OPT),1)
+# r1770: sys16_gfx собирается из оптимизированного слоя (эталон не правится).
+$(BUILD)/c1sg_sys16_gfx.o: $(TOP)h3_bare/cores/cps1_opt/sys16_gfx_opt.cpp | $(BUILD)
+	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<
+	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
+endif
 # Namco (r1610): Galaxian/Pac-Man/Rally X/Gaplus/Mappy/Namco System 1/86/Super
 # System 2 — 25 игр из roms/fbneo. CPU: Z80 (есть), M6809+M6800/HD63701
 # (новые), S2650 (galaxian-сеты: s2650, правил 1x); звук namco_snd (WSG),
@@ -2123,7 +2151,7 @@ $(ELF): $(OBJ) $(TOP)h3_bare/platform/linker.ld $(BUILD)/ms1504_renamed.stamp $(
 	$(file >>$(BUILD)/linker.rsp,$(call WINPATH,$(BUILD)/libpom2port.a))
 	$(file >>$(BUILD)/linker.rsp,-lstdc++ -lgcc -lc -lm -lgcc)
 	$(LD) -T $(TOP)h3_bare/platform/linker.ld -nostdlib -Wl,-gc-sections \
-	    -Wl,--allow-multiple-definition \
+	    -Wl,--allow-multiple-definition $(SEGA_PROF_LDFLAGS) \
 	    -o $@ @$(BUILD)/linker.rsp
 
 $(BIN): $(ELF) $(BUILD)/linkcheck.stamp
