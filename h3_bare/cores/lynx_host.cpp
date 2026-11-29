@@ -224,7 +224,9 @@ extern "C" void lynx_run_frame(void) {
     while ((int32_t)(target - gSystemCycleCount) > 0) {
         g_lynx->Update();
         if (++safety > 4000000) {
-            printf("lynx: frame timeout (safety)\n");
+            // r1786: один раз за сессию — иначе таймаут печатался каждый кадр.
+            static int warned = 0;
+            if (!warned) { printf("lynx: frame timeout (safety)\n"); warned = 1; }
             break;
         }
     }

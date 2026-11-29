@@ -663,12 +663,19 @@ void msx_run_frame(void) {
         uint16_t pc_end = RunZ80(&CPU);
         uint32_t el = h3_hs_timer_lo_us() - t0;
         static uint8_t s_last_mode = 0xFF;
+        static uint8_t s_hang_logged = 0;
         if (el > 990000u) {
-            printf("MSX: HANG pc=%04X sp=%04X ScrMode=%d W=%u H=%u el=%ums\n",
-                   (unsigned)pc_end, (unsigned)CPU.SP.W, (unsigned)ScrMode,
-                   (unsigned)image_buffer_width, (unsigned)image_buffer_height,
-                   (unsigned)(el / 1000));
+            // r1786: один раз за непрерывное зависание (иначе печать каждый кадр).
+            if (!s_hang_logged) {
+                printf("MSX: HANG pc=%04X sp=%04X ScrMode=%d W=%u H=%u el=%ums\n",
+                       (unsigned)pc_end, (unsigned)CPU.SP.W, (unsigned)ScrMode,
+                       (unsigned)image_buffer_width, (unsigned)image_buffer_height,
+                       (unsigned)(el / 1000));
+                s_hang_logged = 1;
+            }
             g_ru_hint_until = 0;   // не рисовать OSD поверх диагностики
+        } else {
+            s_hang_logged = 0;
         }
         if (ScrMode != s_last_mode) {
             s_last_mode = ScrMode;

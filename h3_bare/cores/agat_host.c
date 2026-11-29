@@ -597,7 +597,7 @@ static void agat_run_common(int systype, int apple2, const char *label,
 	cs = (struct CPU_STATE*)sr->slots[CONF_CPU].data;
 	vs = get_video_state(sr);
 	if (!cs || !vs) {
-		printf("%s: cpu/video state missing\n", label);
+		// r1786: причина — в emulog, отдельная printf была дублем.
 		emulog_field(apple2 ? "A2" : "AGAT", "init", "FAILED: cpu/video");
 		emulog_end(apple2 ? "A2" : "AGAT");
 		agat_free_system_state(sr);

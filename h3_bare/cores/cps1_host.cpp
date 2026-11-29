@@ -1429,7 +1429,7 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
 
     int idx = BurnDrvGetIndex(game);
     if (idx < 0) {
-        printf("CPS: no driver for '%s' (%d CPS drivers)\n", game, (int)nBurnDrvCount);
+        // r1786: причина — в emulog (ниже), отдельная printf была дублем.
         fb_clear();
         fb_text_center("CPS-1: unknown game", 200, 2, 0x00FF4444);
         fb_text_center(game, 240, 2, 0x00FFFFFF);
@@ -1496,7 +1496,7 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     }
 
     if (check_romset(game)) {
-        printf("CPS: %s incomplete, not starting\n", game);
+        // r1786: причина — в emulog (ниже), отдельная printf была дублем.
         fb_clear();
         fb_text_center("CPS: ROM set incomplete", 210, 2, 0x00FF4444);
         fb_text_center(game, 250, 2, 0x00FFFFFF);
@@ -1607,7 +1607,7 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     BurnSoundInit();
 
     if (BurnDrvInit() != 0) {
-        printf("CPS: %s init failed (check ROM set)\n", game);
+        // r1786: причина — в emulog («FAILED: BurnDrvInit»), printf убрана.
         // что пошло не так: список требуемых драйвером ROM (имена FBNeo)
         for (int r = 0; r < 64; r++) {
             struct BurnRomInfo rri;
@@ -1669,13 +1669,12 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         // g_frame (384×320) — иначе BurnTransferCopy пишет за BSS-массив.
         // Текущий набор: fh≤240 (вертикали 240×320 возвращают fh=240).
         if (fh <= 0 || fh > 320) {
-            printf("TOA: %s full height %d exceeds buffer (320), not starting\n", game, (int)fh);
             fb_clear();
             fb_text_center("FBNeo: frame too tall", 210, 2, 0x00FF4444);
             fb_text_center(game, 250, 2, 0x00FFFFFF);
             fb_flush();
             BurnDrvExit();
-            emulog_field("ARC", "init", "FAILED: frame too tall");
+            emulog_field("ARC", "init", "FAILED: frame too tall (%d)", (int)fh);
             emulog_end("ARC");
             emu_audio_stop();   /* r1278 */
             return;
@@ -1695,13 +1694,12 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         BurnDrvGetFullSize(&fw, &fh);
         // r0.417 (H4): отказ, если кадр не влезает в g_frame (384×320)
         if (fh <= 0 || fh > 320) {
-            printf("CAV: %s full height %d exceeds buffer (320), not starting\n", game, (int)fh);
             fb_clear();
             fb_text_center("FBNeo: frame too tall", 210, 2, 0x00FF4444);
             fb_text_center(game, 250, 2, 0x00FFFFFF);
             fb_flush();
             BurnDrvExit();
-            emulog_field("ARC", "init", "FAILED: frame too tall");
+            emulog_field("ARC", "init", "FAILED: frame too tall (%d)", (int)fh);
             emulog_end("ARC");
             emu_audio_stop();   /* r1278 */
             return;
@@ -1720,13 +1718,12 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         BurnDrvGetFullSize(&fw, &fh);
         // r0.417 (H4): отказ, если кадр не влезает в g_frame (384×320)
         if (fh <= 0 || fh > 320) {
-            printf("S16: %s full height %d exceeds buffer (320), not starting\n", game, (int)fh);
             fb_clear();
             fb_text_center("FBNeo: frame too tall", 210, 2, 0x00FF4444);
             fb_text_center(game, 250, 2, 0x00FFFFFF);
             fb_flush();
             BurnDrvExit();
-            emulog_field("ARC", "init", "FAILED: frame too tall");
+            emulog_field("ARC", "init", "FAILED: frame too tall (%d)", (int)fh);
             emulog_end("ARC");
             emu_audio_stop();   /* r1278 */
             return;
@@ -1746,13 +1743,12 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         BurnDrvGetFullSize(&fw, &fh);
         // Отказ, если кадр не влезает в буфер g_frame (384×320).
         if (fh <= 0 || fh > 320) {
-            printf("NAM: %s full height %d exceeds buffer (320), not starting\n", game, (int)fh);
             fb_clear();
             fb_text_center("FBNeo: frame too tall", 210, 2, 0x00FF4444);
             fb_text_center(game, 250, 2, 0x00FFFFFF);
             fb_flush();
             BurnDrvExit();
-            emulog_field("ARC", "init", "FAILED: frame too tall");
+            emulog_field("ARC", "init", "FAILED: frame too tall (%d)", (int)fh);
             emulog_end("ARC");
             emu_audio_stop();   /* r1278 */
             return;
@@ -1770,13 +1766,12 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         INT32 fw = 0, fh = 0;
         BurnDrvGetFullSize(&fw, &fh);
         if (fh <= 0 || fh > 320) {
-            printf("TAI: %s full height %d exceeds buffer (320), not starting\n", game, (int)fh);
             fb_clear();
             fb_text_center("FBNeo: frame too tall", 210, 2, 0x00FF4444);
             fb_text_center(game, 250, 2, 0x00FFFFFF);
             fb_flush();
             BurnDrvExit();
-            emulog_field("ARC", "init", "FAILED: frame too tall");
+            emulog_field("ARC", "init", "FAILED: frame too tall (%d)", (int)fh);
             emulog_end("ARC");
             emu_audio_stop();   /* r1278 */
             return;
@@ -1793,13 +1788,12 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         INT32 fw = 0, fh = 0;
         BurnDrvGetFullSize(&fw, &fh);
         if (fh <= 0 || fh > 320) {
-            printf("DE: %s full height %d exceeds buffer (320), not starting\n", game, (int)fh);
             fb_clear();
             fb_text_center("FBNeo: frame too tall", 210, 2, 0x00FF4444);
             fb_text_center(game, 250, 2, 0x00FFFFFF);
             fb_flush();
             BurnDrvExit();
-            emulog_field("ARC", "init", "FAILED: frame too tall");
+            emulog_field("ARC", "init", "FAILED: frame too tall (%d)", (int)fh);
             emulog_end("ARC");
             emu_audio_stop();   /* r1278 */
             return;
@@ -1816,13 +1810,12 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         INT32 fw = 0, fh = 0;
         BurnDrvGetFullSize(&fw, &fh);
         if (fh <= 0 || fh > 320) {
-            printf("PSI: %s full height %d exceeds buffer (320), not starting\n", game, (int)fh);
             fb_clear();
             fb_text_center("FBNeo: frame too tall", 210, 2, 0x00FF4444);
             fb_text_center(game, 250, 2, 0x00FFFFFF);
             fb_flush();
             BurnDrvExit();
-            emulog_field("ARC", "init", "FAILED: frame too tall");
+            emulog_field("ARC", "init", "FAILED: frame too tall (%d)", (int)fh);
             emulog_end("ARC");
             emu_audio_stop();   /* r1278 */
             return;
@@ -1840,14 +1833,12 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         INT32 fw = 0, fh = 0;
         BurnDrvGetFullSize(&fw, &fh);
         if (fh <= 0 || fh > 320 || fw <= 0 || fw > CPS_MID_W) {
-            printf("MID: %s full %dx%d exceeds buffer (%dx320), not starting\n",
-                   game, (int)fw, (int)fh, CPS_MID_W);
             fb_clear();
             fb_text_center("FBNeo: frame too big", 210, 2, 0x00FF4444);
             fb_text_center(game, 250, 2, 0x00FFFFFF);
             fb_flush();
             BurnDrvExit();
-            emulog_field("ARC", "init", "FAILED: frame too big");
+            emulog_field("ARC", "init", "FAILED: frame too big (%dx%d)", (int)fw, (int)fh);
             emulog_end("ARC");
             emu_audio_stop();
             return;
@@ -1865,14 +1856,12 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         INT32 fw = 0, fh = 0;
         BurnDrvGetFullSize(&fw, &fh);
         if (fh <= 0 || fh > 320 || fw <= 0 || fw > CPS1_W) {
-            printf("IRM: %s full %dx%d exceeds buffer (%dx320), not starting\n",
-                   game, (int)fw, (int)fh, CPS1_W);
             fb_clear();
             fb_text_center("FBNeo: frame too big", 210, 2, 0x00FF4444);
             fb_text_center(game, 250, 2, 0x00FFFFFF);
             fb_flush();
             BurnDrvExit();
-            emulog_field("ARC", "init", "FAILED: frame too big");
+            emulog_field("ARC", "init", "FAILED: frame too big (%dx%d)", (int)fw, (int)fh);
             emulog_end("ARC");
             emu_audio_stop();
             return;
@@ -1909,28 +1898,27 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     // r1695: печать «CPS: … frame … pitch» убрана — размер и питч уже выводит
     // строка драйвера («<PRE>: game … full=WxH -> WxH pitch=N»).
 
+    // r1786: подсказка одной строкой по таблице систем (было 9 почти
+    // одинаковых printf); NEO и CPS1 отличаются раскладкой — отдельно.
     if (g_neo_input) {
         printf("NEO keys: P1 arrows+Z/X/C(A/B/C) V=D, 1/Enter=Start, S/5=Coin; P2 WASD+J/K/L, 2=Start, 6=Coin; pad A/B/C, X=Coin; ESC=exit\n");
-    } else if (g_toa) {
-        printf("TOA keys: P1 arrows+Z/X/C, 1=Start, 5=Coin; P2 WASD+J/K/L, 2=Start, 6=Coin; ESC x3=exit\n");
-    } else if (g_cave) {
-        printf("CAV keys: P1 arrows+Z/X/C, 1=Start, 5=Coin; P2 WASD+J/K/L, 2=Start, 6=Coin; ESC x3=exit\n");
-    } else if (g_sega) {
-        printf("S16 keys: P1 arrows+Z/X/C, 1=Start, 5=Coin; P2 WASD+J/K/L, 2=Start, 6=Coin; ESC x3=exit\n");
-    } else if (g_nam) {
-        printf("NAM keys: P1 arrows+Z/X/C, 1=Start, 5=Coin, T=Service; P2 WASD+J/K/L, 2=Start, 6=Coin; pad A/B/C, X=Coin; ESC x3=exit\n");
-    } else if (g_taito) {
-        printf("TAI keys: P1 arrows+Z/X/C, 1=Start, 5=Coin, T=Service; P2 WASD+J/K/L, 2=Start, 6=Coin; pad A/B/C, X=Coin; ESC x3=exit\n");
-    } else if (g_de) {
-        printf("DE keys: P1 arrows+Z/X/C, 1=Start, 5=Coin, T=Service; P2 WASD+J/K/L, 2=Start, 6=Coin; pad A/B/C, X=Coin; ESC x3=exit\n");
-    } else if (g_psikyo) {
-        printf("PSI keys: P1 arrows+Z/X/C, 1=Start, 5=Coin, T=Service; P2 WASD+J/K/L, 2=Start, 6=Coin; pad A/B/C, X=Coin; ESC x3=exit\n");
-    } else if (g_mid) {
-        printf("MID keys: P1 arrows+Z/X/C, 1=Start, 5=Coin, T=Service; P2 WASD+J/K/L, 2=Start, 6=Coin; pad A/B/C, X=Coin; ESC x3=exit\n");
-    } else if (g_irem) {
-        printf("IRM keys: P1 arrows+Z/X/C, 1=Start, 5=Coin, T=Service; P2 WASD+J/K/L, 2=Start, 6=Coin; pad A/B/C, X=Coin; ESC x3=exit\n");
     } else {
-        printf("CPS1 keys: P1 arrows+Z/X/C, 1/Enter=Start, S=Coin; P2 WASD+J/K/L, 2=Start, 6=Coin; pad=A/B/C, X=Coin; ESC=exit\n");
+        const char* tag = NULL;
+        int svc = 0;
+        if (g_toa) tag = "TOA";
+        else if (g_cave) tag = "CAV";
+        else if (g_sega) tag = "S16";
+        else if (g_nam) { tag = "NAM"; svc = 1; }
+        else if (g_taito) { tag = "TAI"; svc = 1; }
+        else if (g_de) { tag = "DE"; svc = 1; }
+        else if (g_psikyo) { tag = "PSI"; svc = 1; }
+        else if (g_mid) { tag = "MID"; svc = 1; }
+        else if (g_irem) { tag = "IRM"; svc = 1; }
+        if (tag)
+            printf("%s keys: P1 arrows+Z/X/C, 1=Start, 5=Coin%s; P2 WASD+J/K/L, 2=Start, 6=Coin;%s ESC x3=exit\n",
+                   tag, svc ? ", T=Service" : "", svc ? " pad A/B/C, X=Coin;" : "");
+        else
+            printf("CPS1 keys: P1 arrows+Z/X/C, 1/Enter=Start, S=Coin; P2 WASD+J/K/L, 2=Start, 6=Coin; pad=A/B/C, X=Coin; ESC=exit\n");
     }
 
     // r1695: «ARC: video» убрана — размер кадра печатает драйвер (см. выше).

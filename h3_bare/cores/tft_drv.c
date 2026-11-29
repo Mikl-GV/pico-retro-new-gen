@@ -432,9 +432,9 @@ static int tft_ili_init(void) {
     if (xfer_cmd(CMD_COLMOD) < 0 || xfer_data(0x55) < 0)      { printf("TFT: SPI fail COLMOD\n"); spi_dump(); return -1; }
     if (xfer_cmd(CMD_MADCTL) < 0 || xfer_data(0xE0) < 0)      { printf("TFT: SPI fail MADCTL\n"); spi_dump(); return -1; }
     if (xfer_cmd(0xC2) < 0 || xfer_data(0x44) < 0)            { printf("TFT: SPI fail C2\n"); spi_dump(); return -1; }
-    if (xfer_cmd(0xC5) < 0)                                   { printf("TFT: SPI fail C5\n"); spi_dump(); return -1; }
+    if (xfer_cmd(0xC5) < 0)                                   { printf("TFT: SPI fail C5-cmd\n"); spi_dump(); return -1; }
     for (int z = 0; z < 6; z++)
-        if (xfer_data(0x00) < 0)                              { printf("TFT: SPI fail C5\n"); spi_dump(); return -1; }
+        if (xfer_data(0x00) < 0)                              { printf("TFT: SPI fail C5-d[0]\n"); spi_dump(); return -1; }
     TFT_STAT = 0x14;
 
     {
