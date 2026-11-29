@@ -586,9 +586,11 @@ SRAM A1 (r957, L=0x1000/R=0x3000, 4096 пар), она была пустой (NO
 `arm-none-eabi-size build/h3_bare.elf`, `arm-none-eabi-readelf -lW`.
 **Числа-размеры плавают с составом прошивки:** актуальные адреса/размеры —
 `docs/MEMORY.md` §2; проверка — `arm-none-eabi-readelf -SW build/h3_bare.elf`
-и `nm -S`. На r1767: `.text` 0xDE09E4, `.rodata` 0x5F21C8, `.data` 0x5425F4,
-`.bss` 0x2E7F520, `.noinit_fbn` 0x7F43900; образ `h3_bare.bin` = 26 326 276 Б.
+и `nm -S`. На r1777: `.text` 0xDD187C, `.rodata` 0x5F1D78, `.data` 0x5425F4,
+`.bss` 0x2E81520, `.noinit_fbn` 0x7F43900; образ `h3_bare.bin` = 26 263 348 Б.
 Ядро 68000 — только Musashi (Cyclone удалён в r1767), флагов выбора ядра нет.
+Рендер Sega — отдельный слой `cores/cps1_opt/sys16_gfx_opt.cpp`; звук аркад —
+адаптивный ресемплер `host_audio_push()` в `cps1_host.cpp`.
 
 ## Загрузочная карта памяти (r502)
 

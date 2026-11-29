@@ -56,12 +56,16 @@ make -j%NUMBER_OF_PROCESSORS%
 
 ### 2.1 Аркадное ядро 68000
 
-- Только **Musashi** (эталон FBNeo), Z80 — только MAME. Флагов выбора ядра
-  (`ARC_CYCLONE`/`ARC_CZ80`) больше нет: Cyclone и cz80 удалены в r1767
-  (Cyclone ломал FD1094, cz80 накапливал расхождения).
-- Вендорные файлы `cores/cps1/src/**` держатся равными эталону `d025cfc`; см.
-  `docs/VENDOR.md` и `docs/PITFALLS.md` §34.
-- r1767: `make clean && make` — `26 326 276 Б`, `linkcheck: OK`.
+- Только **Musashi** (эталон FBNeo), Z80 — только MAME (`-mthumb -Os`,
+  `Z80_OPT`; A/B — `make Z80_OPT=-O2`, после смены `make clean`). Флагов
+  выбора ядра 68000 (`ARC_CYCLONE`/`ARC_CZ80`) больше нет: Cyclone и cz80
+  удалены в r1767.
+- Рендер Sega: отдельный слой `cores/cps1_opt/sys16_gfx_opt.cpp`
+  (`SEGA_RENDER_OPT=1` по умолчанию; `=0` — эталонный рендер, после смены
+  `make clean`). Вендорные файлы `cores/cps1/src/**` равны эталону `d025cfc`;
+  см. `docs/VENDOR.md`, `docs/PITFALLS.md` §34.
+- Звук: `host_audio_push()` — адаптивный ресемплер под реальное время кадра.
+- r1777: `make -j8` — `26 263 348 Б`, `linkcheck: OK`.
 
 ## 3. Флаги, которые нельзя менять без причины
 

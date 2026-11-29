@@ -1346,6 +1346,48 @@ static void arc_dip_defaults(void)
 // pDriver[i]->szShortName константными строками rodata и выставляем
 // nBurnDrvCount = CPS_DRV_COUNT один раз.
 
+// r1776: адаптивный ресемплер звука. Драйвер отдаёт n сэмплов за
+// эмулированный кадр; если реальный кадр длиннее номинала (fps ниже), кольцо
+// I2S пустеет. Тянем блок линейно до 48000*dt реального времени: звук идёт
+// синхронно с игрой (лёгкое понижение тона при просадке), кольцо не пустеет.
+static int16_t s_rs_buf[2 * 2600];
+static uint32_t s_last_audio_us;
+
+static void host_audio_push(const int16_t* src, int n)
+{
+    if (!src || n <= 1) return;
+
+    uint32_t now = h3_hs_timer_lo_us();
+    uint32_t dt = s_last_audio_us ? (now - s_last_audio_us) : (uint32_t)emu_period_us;
+    s_last_audio_us = now;
+
+    int target = (int)(((uint64_t)48000u * (uint64_t)dt + 500000u) / 1000000u);
+    int lo = n - (n >> 3);          // -12.5%
+    int hi = n + (n >> 2);          // +25%
+    if (target < lo) target = lo;
+    if (target > hi) target = hi;
+    if (target < 2) target = 2;
+
+    if (target == n) {
+        i2s_push_block(src, (uint32_t)n);
+        return;
+    }
+
+    uint32_t step = ((uint32_t)(n - 1) << 16) / (uint32_t)(target - 1);
+    uint32_t pos = 0;
+    for (int i = 0; i < target; i++) {
+        uint32_t idx = pos >> 16;
+        uint32_t frac = pos & 0xffffu;
+        uint32_t idx2 = (idx + 1 < (uint32_t)n) ? idx + 1 : (uint32_t)n - 1;
+        int32_t l0 = src[2 * idx],  r0 = src[2 * idx + 1];
+        int32_t l1 = src[2 * idx2], r1 = src[2 * idx2 + 1];
+        s_rs_buf[2 * i]     = (int16_t)(l0 + (int32_t)(((int64_t)(l1 - l0) * frac) >> 16));
+        s_rs_buf[2 * i + 1] = (int16_t)(r0 + (int32_t)(((int64_t)(r1 - r0) * frac) >> 16));
+        pos += step;
+    }
+    i2s_push_block(s_rs_buf, (uint32_t)target);
+}
+
 static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const char* rom_name)
 {
     (void)rom; (void)size;
@@ -1949,7 +1991,7 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
                 }
             }
             if (n > 0 && pBurnSoundOut)
-                i2s_push_block(pBurnSoundOut, (uint32_t)n);
+                host_audio_push(pBurnSoundOut, n);
         }
         // r1512: аппаратный DE2 GSU — кадр из pBurnDraw → XRGB8888 → GSU
         // (contain на весь экран). r1616: условие было инвертировано —
