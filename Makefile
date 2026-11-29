@@ -1083,6 +1083,11 @@ M68K_IFACE_OBJ   := $(BUILD)/c1i_m68000_intf.o
 # Откат к эталонному рендеру — `make SEGA_RENDER_OPT=0` (после смены: make clean).
 SEGA_RENDER_OPT ?= 1
 
+# r1783: System 2 — быстрый путь слоёв в opt-копии драйвера
+# (h3_bare/cores/cps1_opt/d_namcos2_opt.cpp); вендорный d_namcos2.cpp не
+# правится. Откат: `make NAMCO_OPT=0` (после смены флага — make clean).
+NAMCO_OPT ?= 1
+
 CPS1_BURN  := burn burn_bitmap burn_gun burn_led burn_memory burn_pal burn_sha1 burn_shift burn_sound cheat debug_track hiscore load tilemap_generic tiles_generic timer
 CPS1_CAP   := cps cps2_crpt cps_config cps_draw cps_mem cps_obj cps_pal cps_run cps_rw cps_scr cpsr cpsrd cpst ctv d_cps1 d_cps2 fcrash_snd kabuki ps ps_m ps_z qs qs_c qs_z sf2mdt_snd
 CPS1_DEV   := eeprom i2ceeprom timekpr resnet nmk112 watchdog taito_m68705 mc8123 8255ppi
@@ -1260,6 +1265,12 @@ OBJ += $(addprefix $(BUILD)/c1na_,$(addsuffix .o,$(CPS1_NAM)))
 $(BUILD)/c1na_%.o: $(CPS1)/src/burn/drv/namco/%.cpp | $(BUILD)
 	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<
 	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
+ifeq ($(NAMCO_OPT),1)
+# r1783: System 2 — оптимизированная копия драйвера (вендорный файл эталонен).
+$(BUILD)/c1na_d_namcos2.o: $(TOP)h3_bare/cores/cps1_opt/d_namcos2_opt.cpp | $(BUILD)
+	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<
+	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
+endif
 # Namco звук/устройства (c1nm_): WSG namco_snd, SN76496, flt_rc, digitalk,
 # namcoio (ввод), earom. M6809/M6800 (HD63701) — ядра из cpu/m6809|m6800
 # (c1cpu_): op-файлы 6809ops.c включаются в m6809.cpp, отдельно не собираются.

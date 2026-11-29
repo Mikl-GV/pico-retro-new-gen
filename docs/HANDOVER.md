@@ -1,8 +1,111 @@
-# HANDOVER — текущее состояние (r1777)
+# HANDOVER — текущее состояние (r1785)
 
 > Исторические ссылки на `docs/AUDIT/*` и старые `docs/AUDIT_2026-*.md` —
 > архив: файлы удалены, актуальный послойный отчёт —
 > `docs/AUDIT_2026-11-27_LAYERS.md`.
+
+## r1785 — релиз: Namco принят, диагностика убрана
+
+- Итог стенда: Z80/6809-игры (digdug2, amidar, galaga, skykid) — frame
+  5–7.2 мс. System 2: dsaber 22.6 → ~18.1, rthun2 22.5 → ~16.9–17.1
+  (лучшие кадры 14.8–16.2), звук непрерывен (`under=1`, ресемплер).
+  Основной выигрыш — NEON-строки слоёв в opt-копии драйвера (r1783):
+  `draw` rthun2 10.2 → 4.5–4.7, построчные слои dsaber ~7.6 → ~2.6.
+- Thumb-2 `-Os` для M6809/M6800/M6805 (r1784) выигрыша не дал
+  (`tmr` 4.13 vs 4.15, `6805` 1.40 vs 1.36 — шум) — флаги откатаны на `-O3`.
+- `NAMCO_PROF`/`namco_prof.cpp` удалены; `NAMCO_OPT=1` оставлен.
+  Релиз: `make -j4` — **26 258 228 Б**, `linkcheck: OK`, `__wrap_*` и
+  `NAMP` в ELF нет.
+- Открыто (не привязано к Namco): редкое зависание стенда, в т.ч. на простое
+  ~40 мин; нужен отдельный лог/воспроизведение.
+
+## r1784 — Namco: Thumb-2 `-Os` для M6809/M6800/M6805
+
+- Стенд r1783: слои System 2 ускорены — dsaber frame 22.6 → ~18.0,
+  rthun2 22.5 → ~16.9 (лучшие 16.1). Остались `68k 6.2`, `tmr 4.1`
+  (в нём исполняется M6809, привязанный к таймеру), `6805 1.4`,
+  `clr 1.03`.
+- Флаги `M6809_OPT/M6800_OPT/M6805_OPT ?= -mthumb -Os` (target-specific,
+  как `Z80_OPT` в r1774): коды 54/35/19 КБ ARM не влезают в L1I 32 КБ.
+- A/B: `make M6809_OPT= M6800_OPT= M6805_OPT=` + `make clean`.
+  После смены флагов объекты этих ядер удалять (Makefile не видит флаги).
+
+## r1783 — Namco System 2: быстрый путь слоёв (`NAMCO_OPT=1`)
+
+- Замер r1782: rthun2 `draw 10.2` = `clr 1.03` + `xfer 0.6` + слои/спрайты
+  ~8.5; dsaber построчные слои ~7.6. Основная цена — попиксельная проверка
+  маски и пересчёт приоритета в `draw_layer_with_masking*`.
+- Добавлена opt-копия драйвера `h3_bare/cores/cps1_opt/d_namcos2_opt.cpp`
+  (вендорный `d_namcos2.cpp` не тронут), флаг `NAMCO_OPT ?= 1`; при `0`
+  собирается эталон. В обеих функциях слоёв:
+  - приоритет считается один раз на вызов/линию (было — на пиксель);
+  - маска строки читается один раз; `0x00` — строка пропускается;
+  - `0xFF` и строка внутри клипа — NEON: 8 байт gfx → 8×u16 + цвет одним
+    `vst1q_u16`, приоритет — одним `vst1_u8` (flipscreen — `vrev64_u8`).
+- Сборка замера: `make -j8 NAMCO_PROF=1 NAMCO_OPT=1`. Смена `NAMCO_OPT` —
+  только с `make clean` (объект `c1na_d_namcos2.o` общий для обоих правил).
+
+## r1782 — Namco: звук и вывод в замере `NAMP`
+
+- Стенд r1781: Z80/6809-игры (digdug2, amidar, galaga, skykid) укладываются
+  в 16.67 мс (frame 5–7.2). System 2 — 21–22.6 мс: dsaber `68k 6.2`,
+  `6805 1.4`, `tmr 4.3`, `draw 0.7`, frame 22.6 → ~10 мс вне фаз;
+  rthun2 `68k 6.0`, `6805 1.4`, `tmr 3.1`, `draw 8.7`, frame 21.4.
+- В `namco_prof.cpp` добавлены `BurnYM2151Render`, `c140_update`,
+  `BurnTransferCopy`, `BurnTransferClear`: колонки `ym`, `c140`, `xfer`,
+  `clr`. Цель — отделить звук от построчного рендера (`pDrvDrawLine`
+  в System 2 — static-указатель, `--wrap` его не берёт).
+
+## r1781 — Namco: System 2 (68000) в замере `NAMP`
+
+- Стенд r1780 (System 2: dsaber, rthun2) показал `z80/6809/6800/…= 0.00`,
+  `tmr 2–4`, `draw 0.7–10`, `frame 21–24`: у System 2 основной CPU — два
+  68000 (`CPU_RUN(0, Sek)` / `CPU_RUN(1, Sek)`) и `m6805` (CPU_RUN(3)),
+  они не были обёрнуты.
+- В `namco_prof.cpp` добавлены `SekRun` и `m6805Run`; строка `NAMP:` теперь
+  содержит колонки `68k` и `6805`. Флаг тот же: `make -j8 NAMCO_PROF=1`.
+
+## r1780 — Namco: замерочный слой `NAMP`
+
+- Добавлен диагностический слой `h3_bare/cores/namco_prof.cpp` и флаг
+  `NAMCO_PROF ?= 0` (тот же подход, что SEGAP/IREMP, `--wrap`, вендор не
+  правится): Z80 (`ZetRun`), M6809, M6800/HD63701 (`HD63701Run` =
+  `M6800Run`), S2650, `BurnTimerUpdate`, `BurnDrvRedraw`, `BurnDrvFrame`.
+  Строка `NAMP: z80 … 6809 … 6800 … s2650 … tmr … draw … frame … ms` раз в
+  120 кадров.
+- Сборка замера: `make -j8 NAMCO_PROF=1`; релиз — без флага.
+- План: по цифрам выбрать ускорение (M6809/M6800 — A/B `-mthumb`/`-Os`;
+  `draw` — спаны/NEON; Z80 — уже Thumb; при доминировании `frame` над суммой
+  фаз — искать хост-накладные).
+
+## r1779 — релиз: диагностика Irem убрана, Psikyo принят
+
+- Стенд r1778 (`IREMP`): dbreed (M81) v30 2.9–4.1, snd 4.2–5.6, frame
+  17.0–20.0 (бюджет 18.18), `AUDIO-END under=1`; rtype2 (M82) v30 1.9–4.4,
+  snd 4.2–5.6, frame 15.9–20.1, under=0. loht (M72) тяжёлый (v30 до 44 мс,
+  frame до 59) — отдельная история, владелец принял.
+- Диагностический слой `irem_prof.cpp` и флаг `IREM_PROF` удалены из дерева.
+- Сборка r1779 (релиз): `make -j8` — **26 263 348 Б**, `linkcheck: OK`,
+  в ELF нет `__wrap_*`/`IREMP`.
+- Psikyo: владелец подтвердил «ОК», оптимизация не требуется.
+- Следующий слой — **Namco** (Galaxian/Pac-Man/Rally X/Gaplus/Mappy/
+  System 1/86/Super System 2): замер и методы ускорения.
+
+## r1778 — Irem M72: замерочный слой `IREMP`
+
+- Цель — следующий слой оптимизации после Sega. Прежние данные (r1682, до
+  чистого отката): imgfight/loht `cpu 18.7` из `emu 20.6` при 43 fps,
+  dbreed/rtype 50–55; в CPU доминировали V30/i8751/scanline/Z80.
+- Добавлен `h3_bare/cores/irem_prof.cpp` (сборка `make IREM_PROF=1`,
+  в релизе 0): `-Wl,--wrap` для `VezRun` (V30), `mcs51Run` (i8751),
+  `BurnTimerUpdate` (Z80+YM), `BurnDrvFrame`. Раз в 120 кадров:
+  `IREMP: v30 <ms> mcu <ms> snd <ms> frame <ms>`.
+- Сборка r1778: `26 264 884 Б`, `linkcheck: OK`, `IREMP:` и обёртки в ELF.
+- Стенд: rtype, rtype2, dbreed, imgfight — прислать `IREMP:` и `AUDIO-END`.
+- Кандидаты ускорения по коду: (1) слайсы M72 852→284
+  (`multiplier` 3→1, r1677) — снимает 3× накладных на `VezRun`/`mcs51Run`/
+  `BurnTimerUpdate`; оформляется build-time правкой копии `d_m72.cpp`
+  (вендор не трогаем); (2) MCU/scanline-вызовы; (3) V30 уже `-O3`.
 
 ## r1777 — релиз: диагностика удалена, итог по Sega
 

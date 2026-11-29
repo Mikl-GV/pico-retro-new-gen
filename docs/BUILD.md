@@ -64,8 +64,12 @@ make -j%NUMBER_OF_PROCESSORS%
   (`SEGA_RENDER_OPT=1` по умолчанию; `=0` — эталонный рендер, после смены
   `make clean`). Вендорные файлы `cores/cps1/src/**` равны эталону `d025cfc`;
   см. `docs/VENDOR.md`, `docs/PITFALLS.md` §34.
+- Namco System 2: opt-копия драйвера `cores/cps1_opt/d_namcos2_opt.cpp`
+  (`NAMCO_OPT=1` по умолчанию; `=0` — эталон `d_namcos2.cpp`, после смены
+  `make clean`): NEON-строки слоёв по маске 0x00/0xFF и приоритет один раз
+  на вызов. Вендорный файл не меняется.
 - Звук: `host_audio_push()` — адаптивный ресемплер под реальное время кадра.
-- r1777: `make -j8` — `26 263 348 Б`, `linkcheck: OK`.
+- r1785: `make -j4` — `26 258 228 Б`, `linkcheck: OK`.
 
 ## 3. Флаги, которые нельзя менять без причины
 
