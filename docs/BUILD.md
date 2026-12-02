@@ -63,7 +63,7 @@ make -j%NUMBER_OF_PROCESSORS%
 - Рендер Sega: отдельный слой `cores/cps1_opt/sys16_gfx_opt.cpp`
   (`SEGA_RENDER_OPT=1` по умолчанию; `=0` — эталонный рендер, после смены
   `make clean`). Вендорные файлы `cores/cps1/src/**` равны эталону `d025cfc`;
-  см. `docs/VENDOR.md`, `docs/PITFALLS.md` §34.
+  см. `docs/ARCHITECTURE.md`, `docs/PITFALLS.md` §34.
 - Namco System 2: opt-копия драйвера `cores/cps1_opt/d_namcos2_opt.cpp`
   (`NAMCO_OPT=1` по умолчанию; `=0` — эталон `d_namcos2.cpp`, после смены
   `make clean`): NEON-строки слоёв по маске 0x00/0xFF и приоритет один раз

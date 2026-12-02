@@ -2315,6 +2315,25 @@ extern struct BurnDriver BurnDrvSitv;
 extern struct BurnDriver BurnDrvOzmawars;
 extern struct BurnDriver BurnDrvOzmawars2;
 extern struct BurnDriver BurnDrvOzmawars3;
+// r1803: драйверы собраны, но не были в списке; их ROM лежат в roms/fbneo.
+extern struct BurnDriver BurnDrvArmorcar;
+extern struct BurnDriver BurnDrvBongo;
+extern struct BurnDriver BurnDrvFrogger;
+extern struct BurnDriver BurnDrvScobra;
+extern struct BurnDriver BurnDrvScramble;
+extern struct BurnDriver BurnDrvlizwiz;
+extern struct BurnDriver BurnDrvpengo;
+extern struct BurnDriver BurnDrvDrgnbstr;
+extern struct BurnDriver BurnDrvDigdug;
+extern struct BurnDriver BurnDrvLocomotn;
+extern struct BurnDriver BurnDrvSxevious;
+extern struct BurnDriver BurnDrvBlswhstl;
+extern struct BurnDriver BurnDrvPunkshot2;
+extern struct BurnDriver BurnDrvTmht2pj;
+extern struct BurnDriver BurnDrvNbajamte;
+extern struct BurnDriver BurnDrvNspirit;
+extern struct BurnDriver BurnDrvSlyspy;
+extern struct BurnDriver BurnDrvSonicfgt;
 
 static struct BurnDriver* pDriver[] = {
     &BurnDrvGalaxian,
@@ -4610,6 +4629,25 @@ static struct BurnDriver* pDriver[] = {
     &BurnDrvOzmawars,
     &BurnDrvOzmawars2,
     &BurnDrvOzmawars3,
+    // r1803: Galaxian, Pac-Man, Namco MISC, Konami 68K, T-unit, M72, DEC0, C2
+    &BurnDrvArmorcar,
+    &BurnDrvBongo,
+    &BurnDrvFrogger,
+    &BurnDrvScobra,
+    &BurnDrvScramble,
+    &BurnDrvlizwiz,
+    &BurnDrvpengo,
+    &BurnDrvDrgnbstr,
+    &BurnDrvLocomotn,
+    &BurnDrvSxevious,
+    &BurnDrvDigdug,
+    &BurnDrvBlswhstl,
+    &BurnDrvPunkshot2,
+    &BurnDrvTmht2pj,
+    &BurnDrvNbajamte,
+    &BurnDrvNspirit,
+    &BurnDrvSlyspy,
+    &BurnDrvSonicfgt,
 };
 #define CPS_DRV_COUNT (sizeof(pDriver) / sizeof(pDriver[0]))
 typedef struct { char* game_name; char* sourcefile; } game_sourcefile_entry;

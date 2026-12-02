@@ -1,8 +1,57 @@
-# HANDOVER — текущее состояние (r1801)
+# HANDOVER — текущее состояние (r1804)
 
 > Исторические ссылки на `docs/AUDIT/*` и старые `docs/AUDIT_2026-*.md` —
-> архив: файлы удалены, актуальный послойный отчёт —
-> `docs/AUDIT_2026-11-27_LAYERS.md`.
+> архив: файлы удалены, выводы перенесены в записи ниже;
+> (файл `AUDIT_2026-11-27_LAYERS.md` удалён).
+
+## r1804 — digdug: драйвер в списке, система по папке ROM
+
+- Стенд r1803: `DIGDUG.ZIP` в `/roms/namco` → `init FAILED: no driver`.
+  Причина: в `driverlist.h` был только `BurnDrvDigdug2` (Dig Dug 2), а
+  `BurnDrvDigdug` — нет: проверка r1803 искала подстроку и дала ложное
+  «в меню». `BurnDrvDigdug` добавлен (extern + массив).
+- Host: HARDWARE_MISC_PRE90S делят Arcade (dkong/invaders) и Namco (digdug,
+  skykid, rallyx — тоже DRV_SYSTEM «Miscellaneous»). Теперь `g_arcade`
+  включается по папке `/roms/arcade` (`g_root_arcade`), а не по DRV_SYSTEM;
+  digdug из `/roms/namco` идёт по Namco-ветке кадра/ввода.
+- Сборка: **27 265 324 Б**, `linkcheck: OK`, `r1804` в образе,
+  `BurnDrvDigdug` в ELF.
+- По-прежнему без родителей: `tmnt2pj` (tmnt), `punkshot2` (punkshot),
+  `slyspy` (secretag).
+
+## r1803 — включены 17 собранных драйверов (ROM-план, этап 1)
+
+- `driverlist.h`: 17 записей — Galaxian (`armorcar`, `bongo`, `frogger`,
+  `scobra`, `scramble`), Pac-Man (`lizwiz`, `pengo`), Namco MISC (`drgnbstr`,
+  `locomotn`, `sxevious`), Konami (`blswhstl`, `punkshot2`, `tmnt2pj`),
+  T-unit (`nbajamte`), M72 (`nspirit`), DEC0 (`slyspy`), C2 (`sonicfgt`).
+  Host-фильтры (`g_nam`, `g_kon`, `g_mid`, `g_irem`, `g_de`, `g_c2`) уже
+  покрывали эти HARDWARE — правки host не потребовались.
+- Имена структур по факту: `BurnDrvlizwiz`, `BurnDrvpengo`,
+  `BurnDrvTmht2pj` (не `BurnDrvTmnt2pj`).
+- ROM разнесены из `roms/fbneo`: namco +10 (33), konami +3 (9), midway +1 (3),
+  irem +1 (8), dataeast +1 (5), segac2 +1 (5). В папках 301 zip, с драйвером
+  300 (только `mmatrix` без).
+- Сборка: **27 265 116 Б**, `linkcheck: OK`, `r1803` в образе, все 17 символов
+  в ELF. Стенд не проверялся — нужен запуск по одной игре.
+
+## r1802 — документация: план ROM и консолидация (24 → 13 файлов)
+
+- Новый `docs/ROM_PLAN.md` — план поддержки ROM: принципы (zip на SD, имена
+  файлов = драйвер, `driverlist` = доступность), покрытие на r1802 (284 zip,
+  283 с драйвером — только `mmatrix` без), 17 собранных без записи в
+  `driverlist`, 263 в `fbneo` без драйверов, этапы (17 → V4 Data East 68K →
+  V6 6502/6809 → System 32/Scaler), критерии и лог-проверки.
+- Консолидация документов (содержимое влито, ничего не потеряно):
+  `MEMORY` + `VENDOR` → `ARCHITECTURE`; `PINOUT` + `CONTROLS` +
+  `BUTTON_MAPPING` → `HARDWARE`; `ARC_PROFILE` → `ARCADE_PLAN`;
+  `FBNEO-ROMS` → `ROM_PLAN` (раздел 8); `AUDIO_REFERENCE` + `STRATEGY_AUDIO`
+  + `PLAN-AUDIO-CPU2` → `AUDIO`; `avatto-i8-pro-*` → `AVATTO_I8_PRO`;
+  `PORT_HANDHELD_RETRO` + `FORMAT_HANDHELD_QUAKE` → `HANDHELD_QUAKE`;
+  `HANDOVER_-r1192` + `HANDOVER_r1192-r1268` → `HANDOVER_ARCHIVE`.
+- Ссылки в `AGENTS.md`, `README.md` и `docs/` переписаны на новые имена;
+  BOM из слитых файлов убран.
+- Код не менялся; версия r1802 — только для синхронизации точки сохранения.
 
 ## r1801 — Arcade: сет invaders под имена FBNeo, пункт меню латиницей
 
@@ -17,6 +66,9 @@
   `9316b-0856_m739g.g1`, `9316b-0855_m739f.f1`, `9316b-0854_m739e.e1`
   (по 2048 Б).
 - Пункт меню: `Arcade (классика)` → `Arcade (Classic)` (`systems.h`).
+- ROM разнесены из `roms/fbneo` в `segasys1` (+6: choplift, nob, seganinj,
+  upndown, wbml, wboy) и `namco` (+1: digdug) — все сеты с драйверами в
+  `driverlist` теперь лежат в папках своих систем.
 - Сборка (чистая, `-j20`): **27 265 052 Б**, `linkcheck: OK`, `r1801` в образе;
   строка `Arcade (Classic)` в образе присутствует.
 
@@ -49,7 +101,7 @@
 - `src/cpu/i8051/mcs51.*` возвращены к эталону целиком: раньше стоял урезанный
   порт с ручной `mcs51Idle`. Эталон содержит её и multi-CPU API
   (`mcs51Init/mcs51Open/mcs51Close`), нужный `d_sys1.cpp` (i8751 Congo Bongo,
-  Choplift). Одиночный API DEC0/Karnov/M72 сохранён — `docs/VENDOR.md`.
+  Choplift). Одиночный API DEC0/Karnov/M72 сохранён — `docs/ARCHITECTURE.md`.
 - `Makefile`: `CPS1_SYS1 := d_sys1 d_zaxxon`, правило `c1s1_%` (drv/sega).
   Объекты: `c1s1_d_sys1.o` 245 316 Б, `c1s1_d_zaxxon.o` 50 028 Б.
 - `driverlist.h`: 103 extern + 103 записи `pDriver` (91 + 12). Проверено:
@@ -572,7 +624,7 @@
   ADSP, DCS-на-CPU1, сокращённый interleave M72 и Sega-оптимизации.
 - Профильный код удалён и из `cps1_host.cpp` (счётчики `g_*_us_*`,
   `arc_prof_emit`, `g_m68k_us_frame`, сбросы и `.bss`-clean под DCS-воркер).
-- Сохранены **только порт-необходимые** патчи (см. `docs/VENDOR.md`):
+- Сохранены **только порт-необходимые** патчи (см. `docs/ARCHITECTURE.md`):
   `tchar.h`, пул памяти (`burn_memory.cpp`), точный темп звукового кадра
   (`burn.cpp`), мягкий лимитер (`burn_sound.h`, `burn_ym2610*`,
   `burn_ymf278b*`), фикс таймера (`timer.cpp`), `mcs51Idle` (Irem),
@@ -759,7 +811,7 @@
 - **tools/arc_profile.ps1:** парсер UART-лога — сводка по системе/игре,
   `Headroom_us`, `Load_pct`, `Bottleneck`; `-Csv` для выгрузки, `-SkipFirst`
   (по умолчанию 1) отбрасывает прогрев.
-- **docs/ARC_PROFILE.md:** поля, порядок снятия, матрица систем/игр (по 1–3
+- **docs/ARCADE_PLAN.md:** поля, порядок снятия, матрица систем/игр (по 1–3
   игры), критерии приёмки итерации.
 - Сборка: `make -j20` → `linkcheck: OK`, `h3_bare.bin` = 26 338 676 Б,
   метка `r1736`; парсер проверен на тестовом логе (3 системы, сводка/CSV).
@@ -783,21 +835,21 @@
 
 ## r1734 — M-01 (.ep_bss), M-02/M-03 (MEMORY), H-01/H-05 (доки), H-02 (build.log)
 
-Шестой пакет плана из `docs/AUDIT_2026-11-27_LAYERS.md` §3 (пункты 12–13).
+Шестой пакет плана из `AUDIT_2026-11-27_LAYERS.md (удалён)` §3 (пункты 12–13).
 
 - **linker.ld / startup.S — M-01:** удалена пустая `.ep_bss` (SIZE 0,
   единственная NOLOAD-PROGBITS) и её no-op цикл обнуления. EP-кадр `ep_rgb32`
   (884 КБ) живёт в `.noinit_fbn` (0x5517B900 на r1733) — комментарии/ASSERT
   исправлены.
-- **MEMORY.md — M-02:** строка «свободно 0x4479D520..0x4A400000 ≈92 МБ» была
+- **ARCHITECTURE.md — M-02:** строка «свободно 0x4479D520..0x4A400000 ≈92 МБ» была
   неверна: ZIP_BUF_BIG начинается с 0x44C00000 (≤88 МБ) и перекрывает зону;
   свободно только от `_bend1` до `0x44C00000`.
-- **MEMORY.md — M-03:** `.noinit_fbn` ≈127 МиБ; пул `pool_mem` (0x55343900,
+- **ARCHITECTURE.md — M-03:** `.noinit_fbn` ≈127 МиБ; пул `pool_mem` (0x55343900,
   0x06C00000 = 108 МиБ) — лишь часть секции, а не вся она.
 - **ARCHITECTURE.md — H-05:** карта памяти приведена к r1733 (text/rodata/data/
   bss/noinit/bin), убрано ложное «`.ep_bss` отдельно», битая ссылка на
-  `AUDIT_2026-10-29_r848_FIXPLAN.md` заменена на `MEMORY.md` §3.
-- **VENDOR.md — H-01:** снята битая ссылка на `docs/AUDIT/SUMMARY.md`;
+  `AUDIT_2026-10-29_r848_FIXPLAN.md` (архив удалён) заменена на `ARCHITECTURE.md` §3.
+- **ARCHITECTURE.md — H-01:** снята битая ссылка на `docs/AUDIT/SUMMARY.md`;
   в HANDOVER добавлена пометка об архивных ссылках.
 - **H-02:** `build.log` (87 МБ, untracked) вынесен в temp (логи сохранены);
   `503III/` оставлен — SHA256 дампов не совпадает с `fMSX/ROMs` (не дубли).
@@ -806,7 +858,7 @@
 
 ## r1733 — D-04..D-07: мнимое R/W (Fuse, Frodo, UAE4All, EP)
 
-Пятый пакет плана из `docs/AUDIT_2026-11-27_LAYERS.md` §3 (пункт 7) —
+Пятый пакет плана из `AUDIT_2026-11-27_LAYERS.md (удалён)` §3 (пункт 7) —
 единый принцип: `fs_layer` отдаёт `fopen("r+b")`, но `fwrite` всегда 0, поэтому
 ядро не должно считать образ записываемым.
 
@@ -829,7 +881,7 @@
 
 ## r1732 — D-01 (fat_scratch в F12), D-09 (PXT readonly), D-10 (overflow HDD)
 
-Четвёртый пакет плана из `docs/AUDIT_2026-11-27_LAYERS.md` §3 (пункты 5–7).
+Четвёртый пакет плана из `AUDIT_2026-11-27_LAYERS.md (удалён)` §3 (пункты 5–7).
 
 - **disk_swap.c — D-01:** выбранная запись копируется в `fat_entry_t sel` до
   `fat_find()`, который перезаписывает общий `fat_scratch()` (там же лежал
@@ -849,7 +901,7 @@
 
 ## r1731 — U-05 (interrupt после recover), U-08 (found/type в .coherent)
 
-Третий пакет плана из `docs/AUDIT_2026-11-27_LAYERS.md` §3 (пункт 4).
+Третий пакет плана из `AUDIT_2026-11-27_LAYERS.md (удалён)` §3 (пункт 4).
 
 - **usb_kbd.c — U-05:** новая `usb_kbd_restart_intr_base(base)` перемонтирует
   interrupt-кольца устройств на указанном PHY: клавиатура — слот 0 (включает
@@ -866,7 +918,7 @@
 
 ## r1730 — U-02 (SD write), U-03 (bulk TD), U-04 (CSW residue); U-01 проверен
 
-Второй пакет плана из `docs/AUDIT_2026-11-27_LAYERS.md` §3 (пункты 1–3).
+Второй пакет плана из `AUDIT_2026-11-27_LAYERS.md (удалён)` §3 (пункты 1–3).
 
 - **sd.c — U-02:** `mmc_write_data()` больше не кастует `const uint8_t*` в
   `uint32_t*` (LDR с невыровненного адреса = Data Abort). Буфер `g_wr.secbuf`
@@ -888,7 +940,7 @@
 
 ## r1729 — K-01 (clean почты 0x28), V-03 (dsb sy DCS), L-01 (сброс EMA)
 
-Первый пакет плана исправлений из `docs/AUDIT_2026-11-27_LAYERS.md` §3
+Первый пакет плана исправлений из `AUDIT_2026-11-27_LAYERS.md (удалён)` §3
 (пункты 8, 10, 11 — безопасные однострочные правки).
 
 - **cps1_host.cpp:1127 — K-01:** `usb_cache_clean(0x9000u, 0x80u)` заменён на
@@ -909,7 +961,7 @@
 
 ## r1728 — аудит: DK-6 (PXT HDD), UB-1 (MBR-буферы), ME-1..3 (карта памяти)
 
-Применён предложенный порядок из `docs/AUDIT_2026-11-27_LAYERS.md`.
+Применён предложенный порядок из `AUDIT_2026-11-27_LAYERS.md (удалён)`.
 
 - **pxt_host.c — DK-6:** `pxt_mount_hdd` теперь снимает слот целиком ДО поиска
   файла (`g_hdd_size[i]=0`, `g_hdd[i].size=0`, `pxt_disk_set_stream(unit,0,0)`).
@@ -922,7 +974,7 @@
   (pre-enum, EHCI, OHCI) заменены одним `g_mbr` (0x4A402300). Pre-enum читал
   сектор «в никуда» (содержимое не разбиралось). Экономия 1024 Б `.coherent`,
   поведение не меняется: пути выполняются последовательно.
-- **docs/MEMORY.md §2 — ME-1..3:** таблица переснята на r1728: `.text`
+- **docs/ARCHITECTURE.md §2 — ME-1..3:** таблица переснята на r1728: `.text`
   0x40000000/0xDE415C, `.rodata` 0x40DE4180/0x5F24D8, `.data`
   0x413DC9A0/0x5425E4, `.bss` 0x4191F000..0x4479D520, `_coherent_end`
   0x4A402A40, `.rgb_hi` 0x53000000..0x531B8000 (**1.72 МБ**, прежние
@@ -940,7 +992,7 @@
 
 ## r1727 — межъядерный обмен: развод magic CPU1/CPU2, сужение кэш-диапазона почты
 
-- **Аудит послойный:** `docs/AUDIT_2026-11-27_LAYERS.md` — слои память,
+- **Аудит послойный:** `AUDIT_2026-11-27_LAYERS.md (удалён)` — слои память,
   USB/MSD, диски, звук, хвосты. Открыто: OHCI, INT13h/disks-h3, эталоны (N),
   клавиатура (M).
 - **h3_smp.c / startup.S:** у CPU1 теперь своя ячейка magic `0xC4`, у CPU2 — `0x20`.
@@ -953,9 +1005,9 @@
   (`0x9040..0x9058`), ACTLR (`0x9070`) и счётчики CPU1; при включении конвейера это
   был тот же false sharing, что чинили r1726 для DCS-почты.
 - **i2s.c:** комментарий карты SRAM приведён к фактам (данные кольца — в SRAM с r957,
-  полная таблица — `docs/MEMORY.md §3`).
+  полная таблица — `docs/ARCHITECTURE.md §3`).
 - **startup.S:** устаревший комментарий «кольцо/почта в .coherent» исправлен на SRAM A1.
-- **docs/MEMORY.md §3:** добавлены `0x74` (игра активна), `0xA4/0xA8` (пауза/актив),
+- **docs/ARCHITECTURE.md §3:** добавлены `0x74` (игра активна), `0xA4/0xA8` (пауза/актив),
   `0xAC/0xB0/0xB4` (FW/SKIP/BEAT), `0xB8/0xBC` (CMD/ACK), `0xC4` (magic CPU1),
   `0x9070` (ACTLR), уточнён статус CPU1 `0x24`; «правило печати» переформулировано
   как **опыт r1687** (не догма).
@@ -1096,7 +1148,7 @@
   core0) и `DCS_ECHO` (слово 14 — что прочитал CPU1 после `refresh`);
   лог таймаута печатает `ping=` и `echo=`. Это разделяет две гипотезы:
   «ядро не видит» (echo < ping) и «видит, но не выполняет» (echo ≈ ping).
-- `startup.S`/`MEMORY.md`: исправлена формулировка про размеры в LPAE —
+- `startup.S`/`ARCHITECTURE.md`: исправлена формулировка про размеры в LPAE —
   запись L0 покрывает 512 ГБ, запись L1 — 1 ГБ; DRAM стенда 512 МБ
   (2 × K4B2G16 по 256 МБ), а не «1 ГБ на запись L0».
 - Сборка 26 340 420 Б, метка `r1717`.
@@ -1528,7 +1580,7 @@
 
 - CPU1 в игре свободен (tft_core_main при `0x74==1` только спит 30 мс), поэтому
   конверсия кадра RGB565→XRGB8888 ушла на него: core0 отдаёт задачу по почте в
-  SRAM A1 (`0x9000..0x9024`, см. `docs/MEMORY.md`) и не ждёт; DE2 показывает
+  SRAM A1 (`0x9000..0x9024`, см. `docs/ARCHITECTURE.md`) и не ждёт; DE2 показывает
   предыдущий готовый буфер (`cps_rgb32[2]` в `.rgb_hi`, 2×480 КБ).
 - `h3_de2_ui_set_addr()` — переключение только `TOP_LADDR` + `DBUFFER`, без
   перестройки слоя/скейлера (перекалибровка по-прежнему при смене w/h, r1506).
@@ -1761,7 +1813,7 @@
   `tms34010.cpp/h` + 9 `*.h`, `tms34010_optable.cpp`). `dasm`/`new_dasm` не
   собираются — порту они не нужны. Старое `src/cpu/tms34/`, `tms34_intf.*` и
   `tms34_fast.h` удалены, ветка `make TU_CORE=old` и правило `c1t34_%` — тоже.
-- Правки нового кода (все в `docs/VENDOR.md`): карта памяти в `BurnMalloc`
+- Правки нового кода (все в `docs/ARCHITECTURE.md`): карта памяти в `BurnMalloc`
   (8 МБ статикой не влезали — `.bss` до `0x44C00000`), shift-колбэки через
   trampoline (`tms::dword` = `unsigned long`, `UINT32` = `unsigned int`),
   `TMS34010ScanConfig`/`TMS34010Exit` в `cpu_core_config` порта,
@@ -1895,15 +1947,15 @@
   пустая строка).
 - Сверка с эталоном `d025cfc` (2026-11-25): `d_psikyo.cpp`, `fm.c`,
   `ymf278b.c`, `cps_run.cpp` совпадают побайтово; расхождения — только
-  описанные в `VENDOR.md` правки порта (лимитер YM2610/YMF278B, A-05).
+  описанные в `ARCHITECTURE.md` правки порта (лимитер YM2610/YMF278B, A-05).
 - Апстрим после `d025cfc` ушёл на 494 коммита; по нашим путям значимо только
   `419854d` (fix raster CPS1) и `0f02e70` (старт кадра с vblank) — брать по
-  жалобе. Подробности — `VENDOR.md`, раздел «Актуальность эталона».
+  жалобе. Подробности — `ARCHITECTURE.md`, раздел «Актуальность эталона».
 - Сборка 25 524 108 Б, метка `r1659` @ 0xE70880. `linkcheck: OK`.
 - Сравнение с релизом FBNeo на ПК (тот же ROM с SD): в порту звук есть,
   картинка без «расплывания» — разница в хост-слое (I2S, DE2 GSU, период),
   драйвер побайтово эталонный. Правило «не откатывать хост к эталону» —
-  `docs/VENDOR.md`; итог аудита — `docs/AUDIT/SUMMARY.md`.
+  `docs/ARCHITECTURE.md`; итог аудита — `docs/AUDIT/SUMMARY.md`.
 
 ## r1658 — A-07: SNES hi-res 512 усредняется до 256, а не обрезается
 
@@ -2388,14 +2440,14 @@ garou работают, падений нет. A-02 закрыт на стенд
 работает штатно. «Грязный» тембр — отдельная задача (качество микса OPL4),
 не блокирует.
 
-`VENDOR.md` перенесён владельцем из `h3_bare/cores/cps1/` в `docs/VENDOR.md`;
+`ARCHITECTURE.md` перенесён владельцем из `h3_bare/cores/cps1/` в `docs/ARCHITECTURE.md`;
 ссылок на старый путь в документации не было.
 
 - Версия: `g_fw_version = "r1633"`.
 
-## r1632-doc — MEMORY.md актуализирован под реальную карту (документация)
+## r1632-doc — ARCHITECTURE.md актуализирован под реальную карту (документация)
 
-Правка только `docs/MEMORY.md` (код прошивки не изменялся, сборка не
+Правка только `docs/ARCHITECTURE.md` (код прошивки не изменялся, сборка не
 проводилась → `g_fw_version` в `h3_bare/src/main.c` остаётся "r1632").
 
 Что было неактуально и исправлено (снято с `readelf -SW` / `nm -S -n`

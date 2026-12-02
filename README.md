@@ -39,7 +39,7 @@ make sd                  # -> build/h3_bare.img (SD-образ)
 
 Аркадное ядро 68000: только **Musashi** (эталон FBNeo); Z80 — только **MAME**
 (`-mthumb -Os`). Cyclone/cz80 удалены в r1767, вендорные файлы возвращены к
-коммиту `d025cfc` (см. `docs/VENDOR.md`). Рендер Sega — отдельный NEON-слой
+коммиту `d025cfc` (см. `docs/ARCHITECTURE.md`). Рендер Sega — отдельный NEON-слой
 `cores/cps1_opt/sys16_gfx_opt.cpp`; звук аркад — адаптивный ресемплер под
 реальное время кадра (`host_audio_push`).
 
@@ -57,14 +57,14 @@ ROM — в `/roms/<id>/` на SD: `.a26`, `.a52`, `.a78`, `.nes`, `.sms`, `.gg`,
 `.rk`/`.rkr`/`.gam`/`.pki`/`.bin`/`.rom` (Радио-86РК: готовые программы с заголовком start/end или сырой образ ОЗУ; образ ПЗУ ≤2К заменяет монитор).
 PC/XT-286 (`/roms/pxt/`): `.img`/`.ima`/`.dsk`/`.rom` — образ загрузочного флоппи/HDD (RAM-образ, INT13).
 Аркады — папка с сырыми дампами чипов или `.zip` сета в
-`/roms/<cps1|cps2|neogeo|toaplan|cave|segasys|fbneo>/` (список игр — `docs/FBNEO-ROMS.md`).
+`/roms/<cps1|cps2|neogeo|toaplan|cave|segasys|fbneo>/` (список игр — `docs/ROM_PLAN.md`).
 
 ## Управление
 
 Меню: ↑/↓ — выбор, Enter — открыть, ESC — назад. В эмуляторе: ESC (удержание ~1 с)
 или Start+Select (геймпад) — выход. **F12** — смена дискеты на ходу (Apple II,
 Агат, ZX, CPC, C64, Amiga, Atari 800, MSX, Enterprise). Полная карта кнопок —
-`docs/CONTROLS.md`.
+`docs/HARDWARE.md`.
 
 ### Смена дискет по F12 (мультидисковые игры)
 
@@ -108,13 +108,16 @@ F12 там не действует.
 
 ## Документация
 
-- `docs/ARCHITECTURE.md` — устройство кода, карта памяти, масштабирование
-- `docs/HANDOVER.md` — текущее состояние и последние дельты
-- `docs/ROADMAP.md` — статус систем, очередь, аркады
-- `docs/CONTROLS.md` — полная карта управления
+- `docs/ARCHITECTURE.md` — устройство: слои, карта памяти, вендоринг
+- `docs/HARDWARE.md` — железо, пинаут, управление и маппинг кнопок
+- `docs/PITFALLS.md` — что ломает систему (проверено на стенде)
 - `docs/BUILD.md` — сборка (Linux/Windows) и флаги
-- `docs/HARDWARE.md` — железо, распиновка
-- `docs/AUDIO_REFERENCE.md` — звуковой тракт I2S0/CPU2
-- `docs/FBNEO-ROMS.md` — каталог аркадных ROM
-- `docs/AUDIT_2026-11-08.md` — аудит и реестр исправлений
-- `docs/AUDIT_2026-11-01_SOUND_FULL.md` — аудит звука
+- `docs/ARCADE_PLAN.md` — аркадные системы: анализ и план по системам
+- `docs/ROM_PLAN.md` — поддержка ROM: покрытие, этапы, каталог сето́в
+- `docs/AUDIO.md` — звук I2S0/CPU2: пособие, стратегия, план
+- `docs/AVATTO_I8_PRO.md` — USB-донгл Avatto i8 Pro
+- `docs/HANDHELD_QUAKE.md` — порт и формат Handheld Quake
+- `docs/DISK_WRITE_PLAN.md` — PC/XT-286: запись и чтение дисков
+- `docs/ROADMAP.md` — статус систем, очередь, аркады
+- `docs/HANDOVER.md` — текущее состояние и последние дельты
+- `docs/HANDOVER_ARCHIVE.md` — архив HANDOVER r500–r1268

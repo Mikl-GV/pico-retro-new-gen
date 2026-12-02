@@ -1,4 +1,95 @@
-# FB Neo — каталог ROM-сетов по системам
+# ROM_PLAN — поддержка ROM-сетов аркад (r1802)
+
+> Источник истины по составу: `h3_bare/cores/systems.h` (меню), `driverlist.h`
+> (доступные драйверы), `Makefile` (что собрано), `cps1_host.cpp` (каталог
+> каждой системы). Каталог сето́в по системам — раздел 8.
+
+## 1. Принципы (архитектура проекта)
+
+- Аркадные ROM лежат на SD: `/roms/<система>/<сет>.zip`. Имя файла = имя сета
+  FBNeo; **имена файлов внутри zip обязаны совпадать с драйвером** (r1801:
+  `invaders.zip` содержал `invaders.e/f/g/h`, а `BurnDrvInvaders` ищет
+  `9316b-085*` — при совпадении CRC достаточно пересобрать архив).
+- BIOS/ROM консолей вшиты в прошивку (правило владельца 4), с SD не грузятся.
+- Каталог системы выбирает host-слой `cps1_host.cpp` (`g_*` по
+  `HARDWARE_*`/`DRV_SYSTEM`); меню читает `systems.h` напрямую.
+- Драйвер запускается, только если он вписан в `driverlist.h` (`pDriver`):
+  наличие кода в образе без записи в списке = «нет драйвера» в ROM-браузере.
+- `BRF_NODUMP` пропускается при проверке сета (r1628): файл, объявленный
+  драйвером, но не имеющий дампа, не блокирует запуск.
+- Родительские сеты (`DRV_PARENT`) кладутся рядом с клоном в ту же папку.
+
+## 2. Покрытие на r1802
+
+| Система | Каталог | zip | С драйвером | Примечание |
+|---|---|---:|---:|---|
+| CPS-1 | `cps1` | 29 | 29 | — |
+| CPS-2 | `cps2` | 37 | 36 | `mmatrix.zip` есть, драйвер не вендорен |
+| Neo Geo | `neogeo` | 101 | 101 | `2020bb`, `tophuntr` добавлены |
+| Sega System 16/18 | `segasys` | 16 | 16 | — |
+| Toaplan | `toaplan` | 17 | 17 | `batrider`, `grindstm` добавлены |
+| Cave 68K | `cave` | 10 | 10 | `agallet`, `ddonpach`, `sailormn` добавлены |
+| Psikyo PS3 | `psikyo` | 3 | 3 | — |
+| Data East DEC0 | `dataeast` | 5 | 5 | +`slyspy` (r1803) |
+| Irem M72 | `irem` | 8 | 8 | +`nspirit` (r1803) |
+| Midway T-unit | `midway` | 3 | 3 | +`nbajamte` (r1803) |
+| Namco | `namco` | 33 | 33 | +10 (r1803) |
+| Konami | `konami` | 9 | 9 | +3 (r1803) |
+| Sega System C2/24 | `segac2` | 5 | 5 | +`sonicfgt` (r1803) |
+| Sega System 1/Zaxxon | `segasys1` | 9 | 9 | +6 (r1801) |
+| Arcade | `arcade` | 4 | 4 | — |
+| **Итого** | | **301** | **300** | без драйвера только `mmatrix` |
+
+## 3. Собраны, но не в меню (0; закрыто в r1803)
+
+17 драйверов включены в `driverlist.h` и разнесены по папкам систем:
+Galaxian/Pac-Man/Namco MISC (`armorcar`, `bongo`, `frogger`, `scobra`,
+`scramble`, `lizwiz`, `pengo`, `drgnbstr`, `locomotn`, `sxevious` → `namco`),
+Konami (`blswhstl`, `punkshot2`, `tmnt2pj` → `konami`), T-unit (`nbajamte` →
+`midway`), M72 (`nspirit` → `irem`), DEC0 (`slyspy` → `dataeast`), C2
+(`sonicfgt` → `segac2`).
+
+## 4. Остаток `roms/fbneo` (263 без драйверов)
+
+| Категория | Сетов | Что нужно |
+|---|---:|---|
+| 6502/6809/custom (`MISC_PRE90S`, Konami) | ~123 | V6: новые CPU |
+| 68K/Z80-платы (Data East, Taito, Technos, Irem M62, Konami 68K, Psikyo) | ~113 | V4/V5: драйверы, CPU уже есть |
+| Классификация неполная (1942/1943 и подобные) | ~20 | проверить вручную |
+| Тяжёлый рендер (System 32, Super Scaler) | 7 | спрайтовый слой |
+
+## 5. Этапы
+
+1. **r1803 — включить 17 собранных (выполнено).** `driverlist.h` +
+   host-фильтры уже покрывали эти HARDWARE; ROM разнесены, сборка
+   `linkcheck: OK`. Осталась проверка на стенде.
+2. **V4 — Data East 68K (~20 сетов).** Вендоринг драйверов и рендера DEC0,
+   профиль `draw`.
+3. **V6 — 6502/6809/custom (~123).** По подгруппам: Galaxian (Z80), Konami
+   6809, Atari/Williams. Каждая подгруппа — отдельная версия.
+4. **Тяжёлый рендер — System 32 и Super Scaler (7).** CPU 68K уже есть,
+   оптимизировать спрайты; сравнить с System 16/18 (60 Гц).
+
+Критерий готовности системы: `roms N/N ok` в логе, кадр по паспорту,
+звук без underrun, стабильные 60 Гц на стенде, отсутствие регрессий.
+
+## 6. Учёт и проверка
+
+- Лог ROM-браузера: `RS <сет>: N ok / M total (K missing, B bad size)`;
+  ошибки — `MISSING <файл>` и `init FAILED: romset`.
+- Новый сет: положить zip в папку системы, имя = имя сета; сверить имена
+  файлов внутри zip с драйвером; проверить `roms N/N ok`.
+- Таблица раздела 2 обновляется при каждом изменении состава.
+
+## 7. Что не входит
+
+- 3D/DSP-платы (CPS-3, Model 1/2, NAOMI) — вне возможностей H3.
+- Консоли и бытовые компьютеры — `docs/ROADMAP.md`.
+- Вендоринг новых систем — `docs/ARCADE_PLAN.md` §4–5.
+
+## 8. Каталог сето́в по системам
+
+### FB Neo — каталог ROM-сетов по системам
 
 Сгенерировано из папки `roms/fbneo` сверкой с драйверами прошивки
 и каталогом MAME/FBNeo (mame2003-plus).
@@ -11,8 +102,8 @@ _Обновление r0.388:_ из fbneo вынесены поддержива�
 - **Cave (68K)** → `/roms/cave` (donpachi, ddonpach, esprade, guwange, feversos и др.).
 
 _Обновление r1610–r1627:_
-- **Namco** → `/roms/namco` (22 сета: Galaxian, Pac-Man, Rally X, Galaga, Gaplus,
-  Mappy, Pac-Land, System 1/86/2);
+- **Namco** → `/roms/namco` (23 сета: Galaxian, Pac-Man, Rally X, Galaga, Gaplus,
+  Mappy, Pac-Land, Dig Dug, System 1/86/2);
 - **Taito** → `/roms/taito` (rastan, rbisland, volfied, bublbobl, arkanoid);
 - **Data East** → `/roms/dataeast` (robocop, baddudes, hbarrel, karnov);
 - **Psikyo PS3** → `/roms/psikyo` (s1945, gunbird, tengai).
@@ -63,19 +154,25 @@ Atari System 1 не интегрирована (r1798): сетов нет ни �
 прерывания — `pic8259`). Нет сетов: uccops (Undercover Cops), gunforc2
 (Gunforce 2), majtitl2, thndblst — при наличии кладутся рядом, в `/roms/m92`.
 
-`/roms/segasys1` собрана из `roms/fbneo` — 3 сета, ≈150 КБ (r1799):
+`/roms/segasys1` собрана из `roms/fbneo` — 9 сетов, ≈870 КБ (r1799, дополнено r1801):
 
 | Сет | Игра | Размер |
 |-----|------|-------:|
 | flicky | Flicky (System 1) | 56 КБ |
 | congo | Congo Bongo (Zaxxon hardware) | 55 КБ |
 | szaxxon | Super Zaxxon (bootleg) | 38 КБ |
+| seganinj | Sega Ninja | 91 КБ |
+| upndown | Up'n Down | 61 КБ |
+| wboy | Wonder Boy | 88 КБ |
+| wbml | Wonder Boy Monster Land | 202 КБ |
+| choplift | Choplifter | 135 КБ |
+| nob | Nob | 141 КБ |
 
 Система подключена в r1799 (`d_sys1` — 91 драйвер, `d_zaxxon` — 12; CPU Z80 +
 i8751 `mcs51`, звук SN76496/сэмплы). Нет сетов: zaxxon (обычный), myhero,
-wboy, choplift, teddybb, nprinces и остальные — при наличии кладутся рядом,
-в `/roms/segasys1`. `pengo.zip` лежит в `roms/fbneo`, но его драйвер —
-`d_pacman.cpp`, в сборку не включён.
+teddybb, nprinces и остальные — при наличии кладутся рядом, в `/roms/segasys1`.
+`pengo.zip` лежит в `roms/fbneo`, но его драйвер — `d_pacman.cpp` — не входит
+в `driverlist`.
 
 `/roms/arcade` собрана из `roms/fbneo` — 4 сета, ≈100 КБ (r1800):
 
@@ -110,17 +207,20 @@ CPU Z80 + i8035 `mcs48`, звук TMS5110/NES APU). Хак-версии DK (`dko
 Hot Rod (`hotrod`) и Bonanza Bros (`bnzabros`) в `roms/fbneo` отсутствуют:
 драйверы включены в r1788, в меню игра появится после добавления zip.
 
-В fbneo остались ONLY сети, для которых драйверов в нашей прошивке НЕТ (чужие платы).
-Ниже — чем их реально запускать вне прошивки.
+После r1801 разнесены все поддерживаемые сеты: в `fbneo` остаются 263 без
+драйверов и 17 собранных, но не вписанных в `driverlist` (armorcar, blswhstl,
+bongo, drgnbstr, frogger, lizwiz, locomotn, nbajamte, nspirit, pengo, punkshot2,
+scobra, scramble, slyspy, sonicfgt, sxevious, tmnt2pj). Ниже — чем запускать
+остаток вне прошивки.
 
-## Играбельно сейчас (драйвер в прошивке)
+#### Играбельно сейчас (драйвер в прошивке)
 
 | Игра | Название | Год | Производитель |
 |---|---|---|---|
 | batrider | Armed Police Batrider (Japan, version B) | 1998 | Raizing / Eighting |
 | bgaregga | bgaregga | ? | ? |
 
-## Чем запускать остаток (вне прошивки)
+#### Чем запускать остаток (вне прошивки)
 
 Все оставшиеся в `/roms/fbneo` сеты — чужие платы, поддержанные только в
 ПОЛНОМ эмуляторе (драйверы в нашу прошивку пока не вендорены, см. ROADMAP.md → «Аркады»).
@@ -147,13 +247,13 @@ Hot Rod (`hotrod`) и Bonanza Bros (`bnzabros`) в `roms/fbneo` отсутств
 > точнее, но тяжёлый. Для портирования в прошивку релевантны только платы с
 > CPU 68K/Z80 (у нас уже есть), остальные — после вехи V6 (новий 6809/6502).
 
-## Без драйвера — по категориям (система/производитель)
+#### Без драйвера — по категориям (система/производитель)
 
 Эти игры в прошивке не запустятся: платы этих систем не добавлены (нужен
 до-вендор board-драйверов, часто CPU 6809/6502/custom). Категория по
 производителю = по сути «система».
 
-### Konami (39)
+##### Konami (39)
 
 | Игра | Название | Год |
 |---|---|---|
@@ -197,7 +297,7 @@ Hot Rod (`hotrod`) и Bonanza Bros (`bnzabros`) в `roms/fbneo` отсутств
 | xexex | Xexex (World) | 1991 |
 | yiear | Yie Ar Kung-Fu (set 1) | 1985 |
 
-### Sega (30)
+##### Sega (30)
 
 | Игра | Название | Год |
 |---|---|---|
@@ -232,7 +332,7 @@ Hot Rod (`hotrod`) и Bonanza Bros (`bnzabros`) в `roms/fbneo` отсутств
 | thndrbld | Thunder Blade (upright) (bootleg of FD1094 317-0056 set) | 1987 |
 | upndown | Up'n Down | 1983 |
 
-### Namco (24)
+##### Namco (24)
 
 | Игра | Название | Год |
 |---|---|---|
@@ -261,7 +361,7 @@ Hot Rod (`hotrod`) и Bonanza Bros (`bnzabros`) в `roms/fbneo` отсутств
 | todruaga | Tower of Druaga (New Ver.) | 1984 |
 | valkyrie | Valkyrie No Densetsu (Japan) | 1989 |
 
-### Taito Corporation Japan (17)
+##### Taito Corporation Japan (17)
 
 | Игра | Название | Год |
 |---|---|---|
@@ -283,7 +383,7 @@ Hot Rod (`hotrod`) и Bonanza Bros (`bnzabros`) в `roms/fbneo` отсутств
 | thundfox | Thunder Fox (World) | 1990 |
 | volfied | Volfied (World) | 1989 |
 
-### Irem (17)
+##### Irem (17)
 
 | Игра | Название | Год |
 |---|---|---|
@@ -305,7 +405,7 @@ Hot Rod (`hotrod`) и Bonanza Bros (`bnzabros`) в `roms/fbneo` отсутств
 | uccops | Undercover Cops (World) | 1992 |
 | xmultipl | X Multiply (Japan) | 1989 |
 
-### Capcom (16)
+##### Capcom (16)
 
 | Игра | Название | Год |
 |---|---|---|
@@ -326,7 +426,7 @@ Hot Rod (`hotrod`) и Bonanza Bros (`bnzabros`) в `roms/fbneo` отсутств
 | srumbler | The Speed Rumbler (set 1) | 1986 |
 | trojan | Trojan (US) | 1986 |
 
-### Data East Corporation (15)
+##### Data East Corporation (15)
 
 | Игра | Название | Год |
 |---|---|---|
@@ -346,7 +446,7 @@ Hot Rod (`hotrod`) и Bonanza Bros (`bnzabros`) в `roms/fbneo` отсутств
 | tumblep | Tumble Pop (World) | 1991 |
 | wizdfire | Wizard Fire (US v1.1) | 1992 |
 
-### Atari (15)
+##### Atari (15)
 
 | Игра | Название | Год |
 |---|---|---|
@@ -366,7 +466,7 @@ Hot Rod (`hotrod`) и Bonanza Bros (`bnzabros`) в `roms/fbneo` отсутств
 | starwars | Star Wars (rev 2) | 1983 |
 | tempest | Tempest (rev 3) | 1980 |
 
-### Taito Corporation (13)
+##### Taito Corporation (13)
 
 | Игра | Название | Год |
 |---|---|---|
@@ -384,7 +484,7 @@ Hot Rod (`hotrod`) и Bonanza Bros (`bnzabros`) в `roms/fbneo` отсутств
 | superman | Superman | 1988 |
 | tnzs | The NewZealand Story (Japan, new version) (P0-043A PCB) | 1988 |
 
-### Atari Games (10)
+##### Atari Games (10)
 
 | Игра | Название | Год |
 |---|---|---|
@@ -399,7 +499,7 @@ Hot Rod (`hotrod`) и Bonanza Bros (`bnzabros`) в `roms/fbneo` отсутств
 | toobin | Toobin' (rev 3) | 1988 |
 | xybots | Xybots (rev 2) | 1987 |
 
-### Data East USA (9)
+##### Data East USA (9)
 
 | Игра | Название | Год |
 |---|---|---|
@@ -413,7 +513,7 @@ Hot Rod (`hotrod`) и Bonanza Bros (`bnzabros`) в `roms/fbneo` отсутств
 | slyspy | Sly Spy (US revision 3) | 1989 |
 | twocrude | Two Crude (US) | 1990 |
 
-### Williams (8)
+##### Williams (8)
 
 | Игра | Название | Год |
 |---|---|---|
@@ -426,7 +526,7 @@ Hot Rod (`hotrod`) и Bonanza Bros (`bnzabros`) в `roms/fbneo` отсутств
 | sinistar | Sinistar (revision 3) | 1982 |
 | smashtv | Smash T.V. (rev 8.00) | 1990 |
 
-### Banpresto (8)
+##### Banpresto (8)
 
 | Игра | Название | Год |
 |---|---|---|
@@ -439,7 +539,7 @@ Hot Rod (`hotrod`) и Bonanza Bros (`bnzabros`) в `roms/fbneo` отсутств
 | macrossp | Macross Plus | 1996 |
 | sailormn | Pretty Soldier Sailor Moon (95-03-22B) | 1995 |
 
-### Midway (8)
+##### Midway (8)
 
 | Игра | Название | Год |
 |---|---|---|
@@ -452,7 +552,7 @@ Hot Rod (`hotrod`) и Bonanza Bros (`bnzabros`) в `roms/fbneo` отсутств
 | totcarn | Total Carnage (rev LA1 03-10-92) | 1992 |
 | umk3 | Ultimate Mortal Kombat 3 (rev 1.2) | 1994 |
 
-### Psikyo (7)
+##### Psikyo (7)
 
 | Игра | Название | Год |
 |---|---|---|
@@ -464,7 +564,7 @@ Hot Rod (`hotrod`) и Bonanza Bros (`bnzabros`) в `roms/fbneo` отсутств
 | s1945iii | Strikers 1945 III (World) - Strikers 1999 (Japan) | 1999 |
 | tengai | Tengai - Sengoku Blade - Sengoku Ace Episode II | 1996 |
 
-### Bally Midway (7)
+##### Bally Midway (7)
 
 | Игра | Название | Год |
 |---|---|---|
@@ -476,7 +576,7 @@ Hot Rod (`hotrod`) и Bonanza Bros (`bnzabros`) в `roms/fbneo` отсутств
 | tapper | Tapper (Budweiser) | 1983 |
 | tron | Tron (set 1) | 1982 |
 
-### Technos (5)
+##### Technos (5)
 
 | Игра | Название | Год |
 |---|---|---|
@@ -486,7 +586,7 @@ Hot Rod (`hotrod`) и Bonanza Bros (`bnzabros`) в `roms/fbneo` отсутств
 | ddragon3 | Double Dragon 3 - The Rosetta Stone (US) | 1990 |
 | vball | U.S. Championship V'ball (set 1) | 1988 |
 
-### Jaleco (4)
+##### Jaleco (4)
 
 | Игра | Название | Год |
 |---|---|---|
@@ -495,7 +595,7 @@ Hot Rod (`hotrod`) и Bonanza Bros (`bnzabros`) в `roms/fbneo` отсутств
 | citycon | City Connection (set 1) | 1985 |
 | stdragon | Saint Dragon | 1989 |
 
-### Nintendo (4)
+##### Nintendo (4)
 
 | Игра | Название | Год |
 |---|---|---|
@@ -504,7 +604,7 @@ Hot Rod (`hotrod`) и Bonanza Bros (`bnzabros`) в `roms/fbneo` отсутств
 | punchout | Punch-Out!! | 1984 |
 | spnchout | Super Punch-Out!! | 1984 |
 
-### Sega / Westone (4)
+##### Sega / Westone (4)
 
 | Игра | Название | Год |
 |---|---|---|
@@ -513,7 +613,7 @@ Hot Rod (`hotrod`) и Bonanza Bros (`bnzabros`) в `roms/fbneo` отсутств
 | wb3 | Wonder Boy III - Monster Lair (set 1) | 1988 |
 | wbml | Wonder Boy in Monster Land (Japan New Ver.) | 1987 |
 
-### Technos Japan (4)
+##### Technos Japan (4)
 
 | Игра | Название | Год |
 |---|---|---|
@@ -522,7 +622,7 @@ Hot Rod (`hotrod`) и Bonanza Bros (`bnzabros`) в `roms/fbneo` отсутств
 | wwfsstar | WWF Superstars (US) | 1989 |
 | wwfwfest | WWF WrestleFest (US) | 1991 |
 
-### Nintendo of America (4)
+##### Nintendo of America (4)
 
 | Игра | Название | Год |
 |---|---|---|
@@ -531,7 +631,7 @@ Hot Rod (`hotrod`) и Bonanza Bros (`bnzabros`) в `roms/fbneo` отсутств
 | dkongjr | Donkey Kong Junior (US) | 1982 |
 | mario | Mario Bros. (US, Revision G) | 1983 |
 
-### Tecmo (4)
+##### Tecmo (4)
 
 | Игра | Название | Год |
 |---|---|---|
@@ -540,7 +640,7 @@ Hot Rod (`hotrod`) и Bonanza Bros (`bnzabros`) в `roms/fbneo` отсутств
 | solomon | Solomon's Key (Japan) | 1986 |
 | wildfang | Wild Fang - Tecmo Knight | 1989 |
 
-### Irem (licensed from Broderbund) (4)
+##### Irem (licensed from Broderbund) (4)
 
 | Игра | Название | Год |
 |---|---|---|
@@ -549,7 +649,7 @@ Hot Rod (`hotrod`) и Bonanza Bros (`bnzabros`) в `roms/fbneo` отсутств
 | ldrun3 | Lode Runner III - The Golden Labyrinth | 1985 |
 | ldrun4 | Lode Runner IV - Teikoku Karano Dasshutsu | 1986 |
 
-### Tad (3)
+##### Tad (3)
 
 | Игра | Название | Год |
 |---|---|---|
@@ -557,7 +657,7 @@ Hot Rod (`hotrod`) и Bonanza Bros (`bnzabros`) в `roms/fbneo` отсутств
 | heatbrl | Heated Barrel (World) | 1992 |
 | toki | Toki (World set 1) | 1989 |
 
-### Nichibutsu (3)
+##### Nichibutsu (3)
 
 | Игра | Название | Год |
 |---|---|---|
@@ -565,7 +665,7 @@ Hot Rod (`hotrod`) и Bonanza Bros (`bnzabros`) в `roms/fbneo` отсутств
 | galivan | Galivan - Cosmo Police (12-16-1985) | 1985 |
 | horekid | Kid no Hore Hore Daisakusen | 1987 |
 
-### Kaneko (3)
+##### Kaneko (3)
 
 | Игра | Название | Год |
 |---|---|---|
@@ -573,7 +673,7 @@ Hot Rod (`hotrod`) и Bonanza Bros (`bnzabros`) в `roms/fbneo` отсутств
 | gtmr2 | Mille Miglia 2 - Great 1000 Miles Rally | 1995 |
 | mgcrystl | Magical Crystals (World) | 1991 |
 
-### Taito America Corporation (3)
+##### Taito America Corporation (3)
 
 | Игра | Название | Год |
 |---|---|---|
@@ -581,7 +681,7 @@ Hot Rod (`hotrod`) и Bonanza Bros (`bnzabros`) в `roms/fbneo` отсутств
 | qix | Qix (set 1) | 1981 |
 | zookeep | Zoo Keeper (set 1) | 1982 |
 
-### SNK (3)
+##### SNK (3)
 
 | Игра | Название | Год |
 |---|---|---|
@@ -589,297 +689,297 @@ Hot Rod (`hotrod`) и Bonanza Bros (`bnzabros`) в `roms/fbneo` отсутств
 | ikari3 | Ikari III - The Rescue (US, Rotary Joystick) | 1989 |
 | pow | P.O.W. - Prisoners of War (US) | 1988 |
 
-### Video System Co. (2)
+##### Video System Co. (2)
 
 | Игра | Название | Год |
 |---|---|---|
 | aerofgt | Aero Fighters | 1992 |
 | pipedrm | Pipe Dream (US) | 1990 |
 
-### Gaelco (2)
+##### Gaelco (2)
 
 | Игра | Название | Год |
 |---|---|---|
 | aligator | Alligator Hunt | 1994 |
 | biomtoy | Biomechanical Toy (unprotected) | 1995 |
 
-### Stern (2)
+##### Stern (2)
 
 | Игра | Название | Год |
 |---|---|---|
 | armorcar | Armored Car (set 1) | 1981 |
 | berzerk | Berzerk (set 1) | 1980 |
 
-### Tehkan (2)
+##### Tehkan (2)
 
 | Игра | Название | Год |
 |---|---|---|
 | bombjack | Bomb Jack (set 1) | 1984 |
 | pleiads | Pleiads (Tehkan) | 1981 |
 
-### Universal (2)
+##### Universal (2)
 
 | Игра | Название | Год |
 |---|---|---|
 | docastle | Mr. Do's Castle (set 1) | 1983 |
 | mrdo | Mr. Do! | 1982 |
 
-### Visco (2)
+##### Visco (2)
 
 | Игра | Название | Год |
 |---|---|---|
 | galmedes | Galmedes (Japan) | 1992 |
 | stmblade | Storm Blade (US) | 1996 |
 
-### NMK / Tecmo (2)
+##### NMK / Tecmo (2)
 
 | Игра | Название | Год |
 |---|---|---|
 | gunnail | GunNail | 1993 |
 | sabotenb | Saboten Bombers (set 1) | 1992 |
 
-### Gottlieb (2)
+##### Gottlieb (2)
 
 | Игра | Название | Год |
 |---|---|---|
 | krull | Krull | 1983 |
 | qbert | Q*bert (US set 1) | 1982 |
 
-### Mitchell (2)
+##### Mitchell (2)
 
 | Игра | Название | Год |
 |---|---|---|
 | osman | Osman (World) | 1996 |
 | puzzloop | Puzz Loop (Europe) | 1998 |
 
-### Banpresto / Gazelle (1)
+##### Banpresto / Gazelle (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | agallet | Air Gallet | 1996 |
 
-### Kyugo (1)
+##### Kyugo (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | airwolf | Airwolf | 1987 |
 
-### [Sanritsu] Sega (1)
+##### [Sanritsu] Sega (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | bankp | Bank Panic | 1984 |
 
-### Data East USA (Bally Midway license) (1)
+##### Data East USA (Bally Midway license) (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | bnj | Bump 'n' Jump | 1982 |
 
-### Rare (1)
+##### Rare (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | btoads | Battle Toads | 1994 |
 
-### Tad Corporation (1)
+##### Tad Corporation (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | cabal | Cabal (World, Joystick version) | 1988 |
 
-### [Technos] (Taito Romstar license) (1)
+##### [Technos] (Taito Romstar license) (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | chinagat | China Gate (US) | 1988 |
 
-### Falcon (1)
+##### Falcon (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | ckong | Crazy Kong (set 1) | 1981 |
 
-### Irem (Data East Corporation license) (1)
+##### Irem (Data East Corporation license) (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | dsoccr94 | Dream Soccer '94 | 1994 |
 
-### Sammy (1)
+##### Sammy (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | dynagear | Dyna Gears | 1994 |
 
-### ???? (1)
+##### ???? (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | fantzn2 | Fantasy Zone 2 | 198? |
 
-### [Data East] (Mitchell license) (1)
+##### [Data East] (Mitchell license) (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | funkyjet | Funky Jet | 1992 |
 
-### Noise Factory (1)
+##### Noise Factory (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | gaia | Gaia Crusaders | 1999 |
 
-### Alpha Denshi Co. (1)
+##### Alpha Denshi Co. (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | gangwars | Gang Wars (US) | 1989 |
 
-### [Namco] (Gremlin license) (1)
+##### [Namco] (Gremlin license) (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | geebeeg | Gee Bee (Gremlin) | 1978 |
 
-### Fuuki (1)
+##### Fuuki (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | gogomile | Go Go! Mile Smile | 1995 |
 
-### Sun Electronics (1)
+##### Sun Electronics (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | kangaroo | Kangaroo | 1982 |
 
-### Techstar (Sunn license) (1)
+##### Techstar (Sunn license) (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | lizwiz | Lizard Wizard | 1985 |
 
-### Konami (Centuri license) (1)
+##### Konami (Centuri license) (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | locomotn | Loco-Motion | 1982 |
 
-### Banpresto/Dynamic Pl. Toei Animation (1)
+##### Banpresto/Dynamic Pl. Toei Animation (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | mazinger | Mazinger Z | 1994 |
 
-### Banpresto/Pandorabox (1)
+##### Banpresto/Pandorabox (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | metmqstr | Metamoqester | 1995 |
 
-### Irem America (1)
+##### Irem America (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | nbbatman | Ninja Baseball Batman (US) | 1993 |
 
-### Rock-ola (1)
+##### Rock-ola (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | nibbler | Nibbler (set 1) | 1982 |
 
-### UPL (1)
+##### UPL (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | ninjakd2 | Ninja-Kid II (set 1) | 1987 |
 
-### [UPL] (Taito license) (1)
+##### [UPL] (Taito license) (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | ninjakun | Ninjakun Majou no Bouken | 1984 |
 
-### [Namco] (Midway license) (1)
+##### [Namco] (Midway license) (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | pacman | Pac-Man (Midway) | 1980 |
 
-### Subsino (1)
+##### Subsino (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | penbros | Penguin Brothers (Japan) | 2000 |
 
-### Amstar (1)
+##### Amstar (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | phoenix | Phoenix (Amstar) | 1980 |
 
-### Compile (Sega license) (1)
+##### Compile (Sega license) (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | puyopuy2 | Puyo Puyo 2 (Japan) | 1994 |
 
-### Seibu Kaihatsu (1)
+##### Seibu Kaihatsu (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | raiden2 | Raiden 2 | 1993 |
 
-### Taito Europe Corporation (1)
+##### Taito Europe Corporation (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | rambo3 | Rambo III (Europe set 1) | 1989 |
 
-### Technos (Taito America license) (1)
+##### Technos (Taito America license) (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | renegade | Renegade (US) | 1986 |
 
-### Nichibutsu + Alice (1)
+##### Nichibutsu + Alice (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | seicross | Seicross | 1984 |
 
-### Toaplan (1)
+##### Toaplan (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | snowbros | Snow Bros. - Nick &amp; Tom (set 1) | 1990 |
 
-### Jaleco / The Tetris Company (1)
+##### Jaleco / The Tetris Company (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | tetrisp2 | Tetris Plus 2 (World[Q]) | 1997 |
 
-### Arika (1)
+##### Arika (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | tgm2p | Tetris the Absolute The Grand Master 2 Plus | 2000 |
 
-### Capcom (Romstar license) (1)
+##### Capcom (Romstar license) (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | tigeroad | Tiger Road (US) | 1987 |
 
-### Sega (Escape license) (1)
+##### Sega (Escape license) (1)
 
 | Игра | Название | Год |
 |---|---|---|
 | wboy | Wonder Boy (set 1, new encryption) | 1986 |
 
-## Не найдено в каталоге (26)
+#### Не найдено в каталоге (26)
 
 bongo, choplift, ckongpt2, ddcrew2, ddux, dmnfrnt, gauntlet2p, gstream, mainevt2p, moomesa, mwalk, nob, punkshot2, puyo, rampart2p, rbisland, seawolft, sf, simpsons2p, solrwarr, sonicfgt, spidman, ssridersubc, tmnt22pu, vendetta2pu, xmen2pa

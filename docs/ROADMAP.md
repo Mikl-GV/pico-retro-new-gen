@@ -65,7 +65,7 @@ NEOGEO / MVS, Sega System 16, Toaplan 1 (68K), Cave (68K), **Namco** (r1610,
 Volfied, Bubble Bobble, Arkanoid), **Data East** (r1626, `/roms/dataeast`:
 Robocop, Bad Dudes, Heavy Barrel, Karnov), **Psikyo PS3** (r1627,
 `/roms/psikyo`: Strikers 1945, Tengai), сводный FB Neo (`/roms/fbneo`).
-Каталог ROM — `docs/FBNEO-ROMS.md`.
+Каталог ROM — `docs/ROM_PLAN.md`.
 
 Паттерн порта семейства:
 
@@ -105,7 +105,7 @@ ROM-каталоги — `/roms/konami`, `/roms/segac2`, `/roms/irem` (M72),
 ## Аркады: оптимизация (r1735–r1749)
 
 - DCS-SMP Midway (DCS на CPU1) удалён в r1735 — DSP снова локально на core0.
-- Профилировщик r1736: `PROF` + `tools/arc_profile.ps1` (`docs/ARC_PROFILE.md`).
+- Профилировщик r1736: `PROF` + `tools/arc_profile.ps1` (`docs/ARCADE_PLAN.md`).
 - Cyclone 68000 r1739: CPS-1 проверен на стенде — `dino`/`sf2`/`punisher`
   59.6 fps, `emu` 4.4–10.0 мс. Default пока Musashi; сборка — `ARC_CYCLONE=1`.
 - **Следующая — Sega System 16B:** `goldnaxe` на r1740 даёт 45 fps,

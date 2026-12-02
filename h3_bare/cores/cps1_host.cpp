@@ -958,6 +958,7 @@ static int g_s24     = 0;    // активен Sega System 24 (gground/hotrod/bn
 static int g_sys1    = 0;    // активен Sega System 1 (flicky/myhero/congo, r1799)
 static int g_zax     = 0;    // активен Sega Zaxxon (zaxxon/szaxxon/futspy/ixion, r1799)
 static int g_arcade  = 0;    // активен Arcade-классика (dkong/invaders, r1800)
+static int g_root_arcade = 0; // r1804: корень ROM /roms/arcade — система по папке
 static int g_nam_log_done = 0;   // диагностика name-based ввода: слоты уже напечатаны
 static int g_cps_hw_tried = 0;      // попытка поднять DE2 GSU уже была
 static int g_cps_scaler_logged = 0; // r1789: путь рендера (hw/sw) выведен в лог
@@ -1407,6 +1408,9 @@ static void host_audio_push(const int16_t* src, int n)
 static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const char* rom_name)
 {
     (void)rom; (void)size;
+    // r1804: систему задаёт папка ROM: /roms/arcade (dkong/invaders) или
+    // /roms/namco (digdug/skykid/rallyx — тот же HARDWARE_MISC_PRE90S).
+    g_root_arcade = (root && !strcmp(root, "/roms/arcade")) ? 1 : 0;
     emu_prepare();
     emulog_begin("ARC");
     emulog_field("ARC", "sys", "%s", root);
@@ -1573,7 +1577,9 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     g_zax  = (hw == HARDWARE_SEGA_MISC && !strcmp(BurnDrvGetTextA(DRV_SYSTEM), "Zaxxon")) ? 1 : 0;
     // r1800: Arcade-классика (Donkey Kong, Space Invaders) — тот же код
     // MISC_PRE90S, что у Namco; отличаем по DRV_SYSTEM «Miscellaneous».
-    g_arcade = (hw == HARDWARE_MISC_PRE90S && !strcmp(BurnDrvGetTextA(DRV_SYSTEM), "Miscellaneous")) ? 1 : 0;
+    // r1804: MISC_PRE90S делят Arcade (dkong/invaders) и Namco (digdug,
+    // skykid, rallyx — тоже «Miscellaneous»): систему задаёт папка ROM.
+    g_arcade = (hw == HARDWARE_MISC_PRE90S && g_root_arcade) ? 1 : 0;
     g_c2   = (hw == HARDWARE_SEGA_MISC && !g_zax) ? 1 : 0;
     g_sys1 = (hw == HARDWARE_SEGA_SYSTEM1) ? 1 : 0;
     g_s24  = (hw == HARDWARE_SEGA_SYSTEM24) ? 1 : 0;
