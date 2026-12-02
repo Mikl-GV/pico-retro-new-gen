@@ -1216,6 +1216,10 @@ arm-none-eabi-nm build/h3_bare.elf | grep -E "_bstart1|_bend1|_gb_heap|_coherent
 > r1811: `d_darkseal` (Dark Seal / Gate of Doom).
 > r1812: `d_dassault` (Desert Assault / Thunder Zone).
 > r1813: `d_cbuster` (Crude Buster / Two Crude); Data East закрыт, кроме DECO32 (ARM).
+> r1814: `d_taitosj` (Taito SJ — Jungle King, Elevator Action).
+> r1815: `d_chaknpop`, `d_lkage` (Taito).
+> r1816: `d_tnzs`, `tnzs_prot` (TNZS, Arkanoid 2, Dr. Toppel).
+> r1817: `d_qix`, `6821pia` (Qix, Zoo Keeper, Slither).
 
 ## CPS-1 (Capcom Play System 1) — вендор для H3 bare-metal
 

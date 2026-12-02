@@ -1,8 +1,74 @@
-# HANDOVER — текущее состояние (r1813)
+# HANDOVER — текущее состояние (r1819)
 
 > Исторические ссылки на `docs/AUDIT/*` и старые `docs/AUDIT_2026-*.md` —
 > архив: файлы удалены, выводы перенесены в записи ниже;
 > (файл `AUDIT_2026-11-27_LAYERS.md` удалён).
+
+## r1819 — ввод: маппинг по `szInfo`, а не по `szName`
+
+- Причина «не работает управление» в `qix`/`zookeep`: `nam_write_input` читал
+  `szName` («Test Next Line», «Test Advance»), а сервисные входы у Taito
+  объявлены в `szInfo` («service2», «service», «service3/4»). Ни T, ни Slew
+  не находились.
+- Теперь имя для маппинга берётся из `szInfo` (если есть), иначе `szName`;
+  нормализация к нижнему регистру — как раньше. Это же чинит другие
+  драйверы, где `szName` — человекочитаемое название.
+- Сборка: **27 726 732 Б**, `linkcheck: OK`, `r1819` в образе.
+- Стенд не проверялся.
+
+## r1818 — сервисные входы Test Next Line / Slew Up / Slew Down
+
+- Стенд: `qix` и `zookeep` открывают setup-экраны (язык / название локации),
+  но host отправлял только `Service` (T); входы «service2/3/4» (Test Next
+  Line, Slew Up, Slew Down) не маппились — пройти экран было нельзя.
+- `nam_write_input`: слотов 13 → 16 (`dst`, `s_nam_idle`, `v`); «service2» →
+  13, «service3» → 14, «service4» → 15; значения — пад A/B/C.
+  Управление в setup: A/B — Slew Up/Down, C — Next Line, T — Advance.
+- Сборка: **27 726 668 Б**, `linkcheck: OK`, `r1818` в образе.
+- Стенд не проверялся.
+
+## r1817 — Taito MISC: плата Qix (Qix, Zoo Keeper, Slither)
+
+- Вендорены `d_qix.cpp` (17 драйверов: qix/…, zookeep/…, sdungeon,
+  elecyoyo, kram, complexx, slither + клоны) и `6821pia` (PIA).
+  Зависимости (M6809, M6800, taito_m68705, DAC, SN76496, burn_gun) уже были.
+- `Makefile`: `CPS1_DEV := … 6821pia`; `CPS1_TAI := … d_qix …`;
+  `driverlist.h` +17.
+- ROM: `qix.zip`, `zookeep.zip` → `roms/taito` (14 zip).
+- Сборка: **27 726 348 Б**, `linkcheck: OK`, `r1817` в образе.
+- Стенд не проверялся.
+
+## r1816 — Taito MISC: плата TNZS (TNZS, Arkanoid 2, Dr. Toppel)
+
+- Вендорены `d_tnzs.cpp` (34 драйвера: plumppop, extrmatn, arknoid2,
+  drtoppel, kageki, chukatai, tnzs, kabukiz, insectx, jpopnics + клоны) и
+  `tnzs_prot` (протектор). Зависимости (Z80, YM2203/2151, DAC, burn_gun)
+  уже в сборке.
+- `Makefile`: `CPS1_TAI := … d_tnzs tnzs_prot …`; `driverlist.h` +34.
+- ROM: `tnzs.zip`, `arknoid2.zip`, `drtoppel.zip` → `roms/taito` (12 zip).
+- Сборка: **27 697 332 Б**, `linkcheck: OK`, `r1816` в образе.
+- Стенд не проверялся.
+
+## r1815 — Taito MISC: chaknpop и lkage
+
+- Вендорены `d_chaknpop.cpp` (chaknpop; Z80 + m68705 + AY8910) и
+  `d_lkage.cpp` (lkage + клоны, bygone; Z80 + YM2203). Новых зависимостей
+  нет.
+- `Makefile`: `CPS1_TAI := … d_chaknpop d_lkage …`; `driverlist.h` +9.
+- ROM: `chaknpop.zip`, `lkage.zip` → `roms/taito` (9 zip).
+- Сборка: **27 642 820 Б**, `linkcheck: OK`, `r1815` в образе.
+- Стенд не проверялся.
+
+## r1814 — Taito MISC: плата Taito SJ (Jungle King, Elevator Action)
+
+- Вендорен `d_taitosj.cpp` (29 драйверов: spaceskr/spacecr, junglek/…,
+  alpine/adcanoe, timetunl, wwestern, frontlin, elevator/…, tinstar,
+  waterski, bioatack, sfposeid, hwrace, kikstart). Зависимости (Z80, m6805,
+  AY8910, DAC, watchdog) уже в сборке.
+- `Makefile`: `CPS1_TAI := … d_taitosj …`; `driverlist.h` +29.
+- ROM: `junglek.zip`, `elevator.zip` → `roms/taito` (7 zip).
+- Сборка: **27 622 340 Б**, `linkcheck: OK`, `r1814` в образе.
+- Стенд не проверялся.
 
 ## r1813 — Data East: плата cbuster (Crude Buster / Two Crude)
 

@@ -35,10 +35,11 @@
 | Midway T-unit | `midway` | 3 | 3 | +`nbajamte` (r1803) |
 | Namco | `namco` | 33 | 33 | +10 (r1803) |
 | Konami | `konami` | 9 | 9 | +3 (r1803) |
+| Taito | `taito` | 14 | 14 | +`junglek`, `elevator`, `chaknpop`, `lkage`, `tnzs`, `arknoid2`, `drtoppel`, `qix`, `zookeep` (r1814–r1817) |
 | Sega System C2/24 | `segac2` | 5 | 5 | +`sonicfgt` (r1803) |
 | Sega System 1/Zaxxon | `segasys1` | 9 | 9 | +6 (r1801) |
 | Arcade | `arcade` | 4 | 4 | — |
-| **Итого** | | **314** | **313** | без драйвера только `mmatrix` |
+| **Итого** | | **323** | **322** | без драйвера только `mmatrix` |
 
 ## 3. Собраны, но не в меню (0; закрыто в r1803)
 
@@ -67,7 +68,9 @@ Konami (`blswhstl`, `punkshot2`, `tmnt2pj` → `konami`), T-unit (`nbajamte` →
    (`boogwing`, `funkyjet`), CNinja (`edrandy`, `robocop2`), Rohga (`rohga`,
    `wizdfire`, `nitrobal`), `actfancr`, `brkthru`, `darkseal`, `dassault`,
    `cbuster`. DECO32 отложена (нужен ARM CPU).
-3. **Taito MISC (~20).** Z80/68K — CPU уже есть, нужны драйверы и рендер.
+3. **Taito MISC (r1814–r1817):** Taito SJ, `chaknpop`, `lkage`, TNZS,
+   Qix (`qix`, `zookeep`) в сборе. Далее — Asuka (`galmedes`), F3
+   (9 сето́в), Taito L (`d_taitol`).
 4. **Irem M62 (~7).** Z80 уже есть; вендоринг `d_m62`.
 5. **Atari System 1 (26 сето́в).** ROM готовы в `roms/AtariST1`; нужны
    68010 и звуковой тракт платы.

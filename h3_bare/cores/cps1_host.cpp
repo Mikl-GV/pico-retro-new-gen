@@ -1034,7 +1034,7 @@ static void toa_write_input(const HostPad* p1, const HostPad* p2)
 // драйверов (Galaga: input.ports[].current.bits) стартует с 0xff — там
 // нажатие = 0. Полярность определяем по значению поля до первой записи:
 // 0 → активная единица, иначе → активный ноль. Сбрасывается на каждую игру.
-static UINT8 s_nam_idle[2][13];   // значение «отпущено» для каждого слота
+static UINT8 s_nam_idle[2][16];   // значение «отпущено» для каждого слота (r1818: 16)
 static int   s_nam_pol_ready = 0;
 
 static void nam_input_reset(void) {
@@ -1045,7 +1045,8 @@ static void nam_input_reset(void) {
 static void nam_write_input(const HostPad* p1, const HostPad* p2)
 {
     const HostPad* hp[2] = { p1, p2 };
-    UINT8* dst[2][13];  // 0..3 направления, 4..9 B1..B6, 10 Coin, 11 Start, 12 Service
+    UINT8* dst[2][16];  // 0..3 направления, 4..9 B1..B6, 10 Coin, 11 Start,
+                        // 12 Service, 13..15 Test Next/Slew Up/Slew Down (r1818)
     INT16* an[2] = { NULL, NULL };   // r1624: аналоговая ось (весло Arkanoid)
     memset(dst, 0, sizeof(dst));
 
@@ -1054,6 +1055,10 @@ static void nam_write_input(const HostPad* p1, const HostPad* p2)
         memset(&ii, 0, sizeof(ii));
         if (BurnDrvGetInputInfo(&ii, i)) break;      // 1 = конец списка
         if (!ii.szName || !ii.szName[0]) break;
+        // r1819: маппим по szInfo («p1 up», «service2»), а не по szName
+        // («Test Next Line»): у Taito сервисные входы названы только там.
+        const char* src = (ii.szInfo && ii.szInfo[0]) ? ii.szInfo : ii.szName;
+        if (!src || !src[0]) break;
         const int is_dig = (ii.nType & BIT_DIGITAL) != 0;
         const int is_rel = (ii.nType & BIT_ANALOG_REL) != 0;
         if (!is_dig && !is_rel) continue;            // DIP и абсолютные оси — не сюда
@@ -1062,7 +1067,7 @@ static void nam_write_input(const HostPad* p1, const HostPad* p2)
 
         char nm[64];
         int k = 0;
-        for (const char* s = ii.szName; *s && k < (int)sizeof(nm) - 1; s++)
+        for (const char* s = src; *s && k < (int)sizeof(nm) - 1; s++)
             nm[k++] = (*s >= 'A' && *s <= 'Z') ? (char)(*s + 32) : *s;
         nm[k] = 0;
 
@@ -1105,6 +1110,11 @@ static void nam_write_input(const HostPad* p1, const HostPad* p2)
         else if (!strcmp(base, "coin"))     slot = 10;
         else if (!strcmp(base, "start"))    slot = 11;
         else if (!strcmp(base, "service") || !strcmp(base, "service mode")) slot = 12;
+        // r1818: setup-экраны Qix/Zoo Keeper — Test Next Line / Slew Up/Down.
+        // A/B/C панели: C — следующая строка, A/B — перебор значения.
+        else if (!strcmp(base, "service2")) slot = 13;
+        else if (!strcmp(base, "service3")) slot = 14;
+        else if (!strcmp(base, "service4")) slot = 15;
 
         // r1614: в galaxian-семействе (Amidar, Galaga, Kingball, Galaxian) имена
         // идут без префикса игрока: «Up»/«Fire 1» — это P1, а P2 там
@@ -1140,16 +1150,17 @@ static void nam_write_input(const HostPad* p1, const HostPad* p2)
     // активная единица, их поведение не трогаем.
     if (g_nam && !s_nam_pol_ready) {
         for (int pl = 0; pl < 2; pl++)
-            for (int s = 0; s < 13; s++)
+            for (int s = 0; s < 16; s++)
                 if (dst[pl][s]) s_nam_idle[pl][s] = *dst[pl][s];
         s_nam_pol_ready = 1;
     }
 
     for (int pl = 0; pl < 2; pl++) {
-        unsigned v[13] = { hp[pl]->up, hp[pl]->down, hp[pl]->left, hp[pl]->right,
+        unsigned v[16] = { hp[pl]->up, hp[pl]->down, hp[pl]->left, hp[pl]->right,
                            hp[pl]->a, hp[pl]->b, hp[pl]->c,
                            hp[pl]->kick1, hp[pl]->kick2, hp[pl]->kick3,
-                           hp[pl]->select, hp[pl]->start, hp[pl]->service };
+                           hp[pl]->select, hp[pl]->start, hp[pl]->service,
+                           hp[pl]->a, hp[pl]->b, hp[pl]->c };
         // r1624: кадр переворачивается на 180° (BDF_ORIENTATION_FLIPPED) —
         // направления зеркалим, иначе «вверх» уводит вниз.
         if (g_arc_flip) {
@@ -1157,7 +1168,7 @@ static void nam_write_input(const HostPad* p1, const HostPad* p2)
             t = v[0]; v[0] = v[1]; v[1] = t;
             t = v[2]; v[2] = v[3]; v[3] = t;
         }
-        for (int s = 0; s < 13; s++) {
+        for (int s = 0; s < 16; s++) {
             if (!dst[pl][s]) continue;
             if (g_nam) {
                 UINT8 idle = s_nam_idle[pl][s];

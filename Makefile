@@ -1098,7 +1098,7 @@ M92_OPT ?= 1
 
 CPS1_BURN  := burn burn_bitmap burn_gun burn_led burn_memory burn_pal burn_sha1 burn_shift burn_sound cheat debug_track hiscore load tilemap_generic tiles_generic timer
 CPS1_CAP   := cps cps2_crpt cps_config cps_draw cps_mem cps_obj cps_pal cps_run cps_rw cps_scr cpsr cpsrd cpst ctv d_cps1 d_cps2 fcrash_snd kabuki ps ps_m ps_z qs qs_c qs_z sf2mdt_snd
-CPS1_DEV   := eeprom i2ceeprom timekpr resnet nmk112 watchdog taito_m68705 mc8123 8255ppi dtimer
+CPS1_DEV   := eeprom i2ceeprom timekpr resnet nmk112 watchdog taito_m68705 mc8123 8255ppi dtimer 6821pia
 CPS1_SND   := burn_ym2151 burn_ym2203 msm5205 msm6295 samples dac segapcm upd7759 burn_ym2413 burn_ym2612 rf5c68
 CPS1_SNDC  := fm ym2151 fmopl ym2413 ym2612 ay8910
 CPS1_Z80   := z80 z80ctc z80daisy z80pio
@@ -1388,7 +1388,7 @@ $(BUILD)/c1cpu_upd7810.o: $(CPS1)/src/cpu/upd7810/upd7810.cpp | $(BUILD)
 # Taito (r1623): d_taitomisc (Rastan, Rainbow Islands, Volfied) + d_bublbobl +
 # d_arkanoid. IC-модули Taito (taito_ic/cchip/tc*) — общие для всех плат этой
 # ветки; звук YM3526 (только bublbobl). CPU: M68K/Z80/M6805 — уже в дереве.
-CPS1_TAI := d_taitomisc d_bublbobl d_arkanoid taito taito_ic cchip pc080sn \
+CPS1_TAI := d_taitomisc d_bublbobl d_arkanoid d_taitosj d_chaknpop d_lkage d_tnzs d_qix tnzs_prot taito taito_ic cchip pc080sn \
             pc090oj tc0100scn tc0110pcr tc0140syt tc0150rod tc0180vcu \
             tc0220ioc tc0280grd tc0360pri tc0480scp tc0510nio tc0640fio
 OBJ += $(addprefix $(BUILD)/c1ta_,$(addsuffix .o,$(CPS1_TAI)))

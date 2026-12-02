@@ -2420,6 +2420,99 @@ extern struct BurnDriver BurnDrvCbusterw;
 extern struct BurnDriver BurnDrvCbusterj;
 extern struct BurnDriver BurnDrvTwocrude;
 extern struct BurnDriver BurnDrvTwocrudea;
+// r1814: Taito SJ (Z80 + m6805) — Jungle King, Elevator Action и др.
+extern struct BurnDriver BurnDrvSpaceskr;
+extern struct BurnDriver BurnDrvSpacecr;
+extern struct BurnDriver BurnDrvJunglek;
+extern struct BurnDriver BurnDrvJunglekas;
+extern struct BurnDriver BurnDrvJungleby;
+extern struct BurnDriver BurnDrvJunglekj2;
+extern struct BurnDriver BurnDrvJunglekj2a;
+extern struct BurnDriver BurnDrvJungleh;
+extern struct BurnDriver BurnDrvJunglehbr;
+extern struct BurnDriver BurnDrvJungleha;
+extern struct BurnDriver BurnDrvPiratpet;
+extern struct BurnDriver BurnDrvAlpine;
+extern struct BurnDriver BurnDrvAlpinea;
+extern struct BurnDriver BurnDrvAdcanoe;
+extern struct BurnDriver BurnDrvTimetunl;
+extern struct BurnDriver BurnDrvWwestern;
+extern struct BurnDriver BurnDrvWwestern1;
+extern struct BurnDriver BurnDrvFrontlin;
+extern struct BurnDriver BurnDrvFrontlina;
+extern struct BurnDriver BurnDrvElevator;
+extern struct BurnDriver BurnDrvElevatora;
+extern struct BurnDriver BurnDrvElevatorb;
+extern struct BurnDriver BurnDrvTinstar;
+extern struct BurnDriver BurnDrvTinstara;
+extern struct BurnDriver BurnDrvWaterski;
+extern struct BurnDriver BurnDrvBioatack;
+extern struct BurnDriver BurnDrvSfposeid;
+extern struct BurnDriver BurnDrvHwrace;
+extern struct BurnDriver BurnDrvKikstart;
+// r1815: Taito — chaknpop (Z80+m68705), lkage (Z80+YM2203).
+extern struct BurnDriver BurnDrvChaknpop;
+extern struct BurnDriver BurnDrvLkage;
+extern struct BurnDriver BurnDrvLkagea;
+extern struct BurnDriver BurnDrvLkageb;
+extern struct BurnDriver BurnDrvLkagebl1;
+extern struct BurnDriver BurnDrvLkagebl2;
+extern struct BurnDriver BurnDrvLkagebl3;
+extern struct BurnDriver BurnDrvLkagebl4;
+extern struct BurnDriver BurnDrvBygone;
+// r1816: Taito TNZS (Z80+YM2203/2151) — tnzs/arknoid2/drtoppel и др.
+extern struct BurnDriver BurnDrvPlumppop;
+extern struct BurnDriver BurnDrvExtrmatn;
+extern struct BurnDriver BurnDrvExtrmatu;
+extern struct BurnDriver BurnDrvExtrmatur;
+extern struct BurnDriver BurnDrvExtrmatj;
+extern struct BurnDriver BurnDrvArknoid2;
+extern struct BurnDriver BurnDrvArknid2u;
+extern struct BurnDriver BurnDrvArknid2j;
+extern struct BurnDriver BurnDrvArknid2b;
+extern struct BurnDriver BurnDrvDrtoppel;
+extern struct BurnDriver BurnDrvDrtoppela;
+extern struct BurnDriver BurnDrvDrtopplu;
+extern struct BurnDriver BurnDrvDrtopplj;
+extern struct BurnDriver BurnDrvKageki;
+extern struct BurnDriver BurnDrvKagekiu;
+extern struct BurnDriver BurnDrvKagekij;
+extern struct BurnDriver BurnDrvKagekih;
+extern struct BurnDriver BurnDrvChukatai;
+extern struct BurnDriver BurnDrvChukatau;
+extern struct BurnDriver BurnDrvChukataj;
+extern struct BurnDriver BurnDrvChukataja;
+extern struct BurnDriver BurnDrvtnzs;
+extern struct BurnDriver BurnDrvtnzsj;
+extern struct BurnDriver BurnDrvTnzsjo;
+extern struct BurnDriver BurnDrvTnzsuo;
+extern struct BurnDriver BurnDrvTnzso;
+extern struct BurnDriver BurnDrvTnzsoa;
+extern struct BurnDriver BurnDrvTnzsop;
+extern struct BurnDriver BurnDrvKabukiz;
+extern struct BurnDriver BurnDrvKabukizj;
+extern struct BurnDriver BurnDrvInsectx;
+extern struct BurnDriver BurnDrvInsectxj;
+extern struct BurnDriver BurnDrvInsectxbl;
+extern struct BurnDriver BurnDrvJpopnics;
+// r1817: Taito Qix (M6809+M6800, 6821PIA) — qix/zookeep/slither и др.
+extern struct BurnDriver BurnDrvQix;
+extern struct BurnDriver BurnDrvQixa;
+extern struct BurnDriver BurnDrvQixb;
+extern struct BurnDriver BurnDrvQixo;
+extern struct BurnDriver BurnDrvQix2;
+extern struct BurnDriver BurnDrvZookeep;
+extern struct BurnDriver BurnDrvZookeep2;
+extern struct BurnDriver BurnDrvZookeep3;
+extern struct BurnDriver BurnDrvSdungeon;
+extern struct BurnDriver BurnDrvSdungeona;
+extern struct BurnDriver BurnDrvElecyoyo;
+extern struct BurnDriver BurnDrvElecyoyoa;
+extern struct BurnDriver BurnDrvKram;
+extern struct BurnDriver BurnDrvKrama;
+extern struct BurnDriver BurnDrvComplexx;
+extern struct BurnDriver BurnDrvSlither;
+extern struct BurnDriver BurnDrvSlithera;
 extern struct BurnDriver BurnDrvSonicfgt;
 
 static struct BurnDriver* pDriver[] = {
@@ -4812,6 +4905,95 @@ static struct BurnDriver* pDriver[] = {
     &BurnDrvCbusterj,
     &BurnDrvTwocrude,
     &BurnDrvTwocrudea,
+    &BurnDrvSpaceskr,
+    &BurnDrvSpacecr,
+    &BurnDrvJunglek,
+    &BurnDrvJunglekas,
+    &BurnDrvJungleby,
+    &BurnDrvJunglekj2,
+    &BurnDrvJunglekj2a,
+    &BurnDrvJungleh,
+    &BurnDrvJunglehbr,
+    &BurnDrvJungleha,
+    &BurnDrvPiratpet,
+    &BurnDrvAlpine,
+    &BurnDrvAlpinea,
+    &BurnDrvAdcanoe,
+    &BurnDrvTimetunl,
+    &BurnDrvWwestern,
+    &BurnDrvWwestern1,
+    &BurnDrvFrontlin,
+    &BurnDrvFrontlina,
+    &BurnDrvElevator,
+    &BurnDrvElevatora,
+    &BurnDrvElevatorb,
+    &BurnDrvTinstar,
+    &BurnDrvTinstara,
+    &BurnDrvWaterski,
+    &BurnDrvBioatack,
+    &BurnDrvSfposeid,
+    &BurnDrvHwrace,
+    &BurnDrvKikstart,
+    &BurnDrvChaknpop,
+    &BurnDrvLkage,
+    &BurnDrvLkagea,
+    &BurnDrvLkageb,
+    &BurnDrvLkagebl1,
+    &BurnDrvLkagebl2,
+    &BurnDrvLkagebl3,
+    &BurnDrvLkagebl4,
+    &BurnDrvBygone,
+    &BurnDrvPlumppop,
+    &BurnDrvExtrmatn,
+    &BurnDrvExtrmatu,
+    &BurnDrvExtrmatur,
+    &BurnDrvExtrmatj,
+    &BurnDrvArknoid2,
+    &BurnDrvArknid2u,
+    &BurnDrvArknid2j,
+    &BurnDrvArknid2b,
+    &BurnDrvDrtoppel,
+    &BurnDrvDrtoppela,
+    &BurnDrvDrtopplu,
+    &BurnDrvDrtopplj,
+    &BurnDrvKageki,
+    &BurnDrvKagekiu,
+    &BurnDrvKagekij,
+    &BurnDrvKagekih,
+    &BurnDrvChukatai,
+    &BurnDrvChukatau,
+    &BurnDrvChukataj,
+    &BurnDrvChukataja,
+    &BurnDrvtnzs,
+    &BurnDrvtnzsj,
+    &BurnDrvTnzsjo,
+    &BurnDrvTnzsuo,
+    &BurnDrvTnzso,
+    &BurnDrvTnzsoa,
+    &BurnDrvTnzsop,
+    &BurnDrvKabukiz,
+    &BurnDrvKabukizj,
+    &BurnDrvInsectx,
+    &BurnDrvInsectxj,
+    &BurnDrvInsectxbl,
+    &BurnDrvJpopnics,
+    &BurnDrvQix,
+    &BurnDrvQixa,
+    &BurnDrvQixb,
+    &BurnDrvQixo,
+    &BurnDrvQix2,
+    &BurnDrvZookeep,
+    &BurnDrvZookeep2,
+    &BurnDrvZookeep3,
+    &BurnDrvSdungeon,
+    &BurnDrvSdungeona,
+    &BurnDrvElecyoyo,
+    &BurnDrvElecyoyoa,
+    &BurnDrvKram,
+    &BurnDrvKrama,
+    &BurnDrvComplexx,
+    &BurnDrvSlither,
+    &BurnDrvSlithera,
     &BurnDrvSonicfgt,
 };
 #define CPS_DRV_COUNT (sizeof(pDriver) / sizeof(pDriver[0]))
