@@ -108,6 +108,9 @@ SYS("m92",        "Irem M92/M107",                ARCADE,   READY),
 // Zaxxon (Zaxxon, Super Zaxxon, Futspy, Ixion, Tip Top) — Z80 + i8751,
 // звук SN76496/сэмплы, папка /roms/segasys1.
 SYS("segasys1",   "Sega System 1/Zaxxon",          ARCADE,   READY),
+// r1800: Arcade-классика (Donkey Kong 1-3, Space Invaders, Ozma Wars) —
+// Z80 + i8035 (mcs48), 8257 DMA, TMS5110/NES APU, папка /roms/arcade.
+SYS("arcade",     "Arcade (Classic)",              ARCADE,   READY),
     SYS("cave",       "Cave (68K) STGs",              ARCADE,   READY),
     // -- Компьютеры --
     SYS("zxspectrum", "ZX Spectrum 48k/128k",        COMPUTER, READY),

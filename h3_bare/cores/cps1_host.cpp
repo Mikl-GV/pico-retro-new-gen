@@ -957,6 +957,7 @@ static int g_c2      = 0;    // активен Sega System C2 (columns/puyo, r17
 static int g_s24     = 0;    // активен Sega System 24 (gground/hotrod/bnzabros, r1788)
 static int g_sys1    = 0;    // активен Sega System 1 (flicky/myhero/congo, r1799)
 static int g_zax     = 0;    // активен Sega Zaxxon (zaxxon/szaxxon/futspy/ixion, r1799)
+static int g_arcade  = 0;    // активен Arcade-классика (dkong/invaders, r1800)
 static int g_nam_log_done = 0;   // диагностика name-based ввода: слоты уже напечатаны
 static int g_cps_hw_tried = 0;      // попытка поднять DE2 GSU уже была
 static int g_cps_scaler_logged = 0; // r1789: путь рендера (hw/sw) выведен в лог
@@ -1310,7 +1311,7 @@ static void host_update_input(void)
         toa_write_input(&p1, &p2);
 
     // --- Namco/Taito/Data East/Psikyo: по списку входов драйвера каждый кадр ---
-    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_c2 || g_s24 || g_sys1 || g_zax) nam_write_input(&p1, &p2);
+    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_c2 || g_s24 || g_sys1 || g_zax || g_arcade) nam_write_input(&p1, &p2);
 }
 
 // снять суффикс .zip/.ZIP
@@ -1570,6 +1571,9 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     // DRV_SYSTEM («C» у C2, «Zaxxon» у Zaxxon/Super Zaxxon/Futspy/Ixion/
     // Congo Bongo); System 1 идёт отдельным HARDWARE_SEGA_SYSTEM1 (0x0309).
     g_zax  = (hw == HARDWARE_SEGA_MISC && !strcmp(BurnDrvGetTextA(DRV_SYSTEM), "Zaxxon")) ? 1 : 0;
+    // r1800: Arcade-классика (Donkey Kong, Space Invaders) — тот же код
+    // MISC_PRE90S, что у Namco; отличаем по DRV_SYSTEM «Miscellaneous».
+    g_arcade = (hw == HARDWARE_MISC_PRE90S && !strcmp(BurnDrvGetTextA(DRV_SYSTEM), "Miscellaneous")) ? 1 : 0;
     g_c2   = (hw == HARDWARE_SEGA_MISC && !g_zax) ? 1 : 0;
     g_sys1 = (hw == HARDWARE_SEGA_SYSTEM1) ? 1 : 0;
     g_s24  = (hw == HARDWARE_SEGA_SYSTEM24) ? 1 : 0;
@@ -1579,7 +1583,7 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     // NeoGeo/Toaplan/Cave/Sega: у них свои регистры ввода.
     {
         INT32 pf = BurnDrvGetHardwareCode() & 0xFF000000;
-        g_nam = (!g_neo_input && !g_toa && !g_cave && !g_sega &&
+        g_nam = (!g_neo_input && !g_toa && !g_cave && !g_sega && !g_arcade &&
                  (pf == HARDWARE_PREFIX_MISC_PRE90S || pf == HARDWARE_PREFIX_MISC_POST90S ||
                   pf == HARDWARE_PREFIX_PACMAN || pf == HARDWARE_PREFIX_GALAXIAN)) ? 1 : 0;
         // r1623: Taito — свой префикс (HARDWARE_TAITO_* = 0x0Bxxxxxx); ввод у
@@ -1614,7 +1618,7 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     // Namco/Taito/Data East/Psikyo: дефолты из таблиц драйвера
     // (Service Mode/Coinage/Free Play). Остальным не включаем — годами жили
     // с нулевыми DIP.
-    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_c2 || g_s24 || g_sys1 || g_zax)
+    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_c2 || g_s24 || g_sys1 || g_zax || g_arcade)
         arc_dip_defaults();
 
     // r1654: Normal-путь FBNeo для YM2610 (gunbird): чип рендерится сразу в
@@ -1995,6 +1999,27 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         printf("%s: game %s full=%dx%d -> %dx%d pitch=%d\n",
                g_zax ? "ZAX" : "S1", game, (int)fw, (int)fh,
                g_frame_w, g_frame_h, (int)nBurnPitch);
+    } else if (g_arcade) {
+        // r1800: Arcade-классика (Donkey Kong, Space Invaders) — кадр 224×256,
+        // монитор вертикальный; драйвер отдаёт его BurnTransferCopy как есть.
+        INT32 fw = 0, fh = 0;
+        BurnDrvGetFullSize(&fw, &fh);
+        if (fh <= 0 || fh > CPS_MAX_H || fw <= 0 || fw > CPS_MAX_W) {
+            fb_clear();
+            fb_text_center("FBNeo: frame too big", 210, 2, 0x00FF4444);
+            fb_text_center(game, 250, 2, 0x00FFFFFF);
+            fb_flush();
+            BurnDrvExit();
+            emulog_field("ARC", "init", "FAILED: frame too big (%dx%d)", (int)fw, (int)fh);
+            emulog_end("ARC");
+            emu_audio_stop();
+            return;
+        }
+        nBurnPitch = fw * 2;
+        g_frame_w = fw;
+        g_frame_h = fh;
+        printf("ARC: game %s full=%dx%d -> %dx%d pitch=%d\n",
+               game, (int)fw, (int)fh, g_frame_w, g_frame_h, (int)nBurnPitch);
     } else {
         nBurnPitch = CPS1_W * 2;
         g_frame_h = CPS1_H;
@@ -2045,6 +2070,7 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         else if (g_s24) { tag = "S24"; svc = 1; }
         else if (g_sys1) { tag = "S1"; svc = 1; }
         else if (g_zax) { tag = "ZAX"; svc = 1; }
+        else if (g_arcade) { tag = "ARC"; svc = 1; }
         if (tag)
             printf("%s keys: P1 arrows+Z/X/C, 1=Start, 5=Coin%s; P2 WASD+J/K/L, 2=Start, 6=Coin;%s ESC x3=exit\n",
                    tag, svc ? ", T=Service" : "", svc ? " pad A/B/C, X=Coin;" : "");
@@ -2245,6 +2271,13 @@ void emu_run_m92(const uint8_t* rom, uint32_t size, const char* rom_name)
 void emu_run_segasys1(const uint8_t* rom, uint32_t size, const char* rom_name)
 {
     run_cps("/roms/segasys1", rom, size, rom_name);
+}
+
+// Arcade-классика (r1800): d_dkong (Donkey Kong 1-3, хак-версии) и
+// d_invaders (Space Invaders, Ozma Wars) — корень /roms/arcade.
+void emu_run_arcade(const uint8_t* rom, uint32_t size, const char* rom_name)
+{
+    run_cps("/roms/arcade", rom, size, rom_name);
 }
 
 // Konami 68000 (r1787): d_tmnt (TMNT, Sunset Riders), d_xmen, d_simpsons,

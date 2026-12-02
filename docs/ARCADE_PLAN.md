@@ -92,7 +92,7 @@
 | Sega System 1/Zaxxon | `roms/segasys1` | 3 | 3 | `zaxxon`, `myhero`, `wboy`, `choplift` и др. |
 | Namco | `roms/namco` | 22 | 22 | — |
 | Taito | `roms/taito` | 5 | 5 | — |
-| Arcade (мелочь) | `roms/arcade` | 2 | 0 | `dkong`, `invaders` — нет системы и драйверов |
+| Arcade (классика) | `roms/arcade` | 4 | 4 | — |
 | FB Neo (сводный) | `roms/fbneo` | 333 | 25 | остальные — чужие платы; 25 — дубли перенесённых систем |
 
 Важно: у отсутствующих наборов **нет исходников драйверов** в `cores/cps1/src`
@@ -212,7 +212,7 @@
 | **Midway T-unit** | 2/2 | `mk`, `mk2` | да | 42–54.7 / 25–37 fps | **нет; цель 50+** | TMS34010, DCS speedhack; DCS локально, кадр 54.7; сложно |
 | **Namco** | 22/22 | `pacman`, `galaga`, `galaxian`, `mappy`, `rthunder` | да | замеров нет; лёгкие | **да** | baseline; фильтр fbneo-мусора |
 | **Taito** | 5/5 | `rastan`, `rbisland`, `volfied`, `bublbobl`, `arkanoid` | да | замеров нет; лёгкие | **да** | baseline |
-| **Arcade** | 0/2 | `dkong`, `invaders` | **нет** | — | — | добавить систему+драйверы или убрать папку |
+| **Arcade** | 4/4 | `dkong`, `dkongjr`, `dkong3`, `invaders` | да (r1800) | Z80 3 МГц + i8035, лёгкое железо | **да** | сделано: `d_dkong` + `d_invaders`; хак-версии DK без ROM |
 
 ## 5. Разбор по системам
 
@@ -415,7 +415,7 @@
 | 9 | Psikyo | Musashi-020, звук | 60 fps 3 сета |
 | 10 | Midway | TMS34010, DCS speedhack (DCS локально) | 50+ fps MK/MK2 |
 | 11 | Namco/Taito | Baseline | 60 fps |
-| 12 | Arcade | `dkong`/`invaders` — добавить или убрать | Решение владельца |
+| 12 | Arcade | сделано (r1800): `d_dkong` + `d_invaders` | 60 fps, стенд |
 
 ## 8. Риски и открытые вопросы
 

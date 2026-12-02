@@ -2238,6 +2238,84 @@ extern struct BurnDriver BurnDrvCongo;
 extern struct BurnDriver BurnDrvCongoa;
 extern struct BurnDriver BurnDrvTiptop;
 
+// Arcade-классика (r1800): d_dkong (65) и d_invaders (10). Папка /roms/arcade;
+// HARDWARE_MISC_PRE90S + DRV_SYSTEM "Miscellaneous", кадр 224×256.
+extern struct BurnDriver BurnDrvRadarscp;
+extern struct BurnDriver BurnDrvRadarscpc;
+extern struct BurnDriver BurnDrvRadarscp1;
+extern struct BurnDriver BurnDrvDkong;
+extern struct BurnDriver BurnDrvDkonghrd;
+extern struct BurnDriver BurnDrvDkongo;
+extern struct BurnDriver BurnDrvDkongj;
+extern struct BurnDriver BurnDrvDkongjo;
+extern struct BurnDriver BurnDrvDkongjo1;
+extern struct BurnDriver BurnDrvDkongf;
+extern struct BurnDriver BurnDrvDkcbarrel;
+extern struct BurnDriver BurnDrvDkfreerun;
+extern struct BurnDriver BurnDrvDkongran1;
+extern struct BurnDriver BurnDrvDkongchm;
+extern struct BurnDriver BurnDrvDkongchm1;
+extern struct BurnDriver BurnDrvDkongst;
+extern struct BurnDriver BurnDrvDkongst2;
+extern struct BurnDriver BurnDrvDkongss;
+extern struct BurnDriver BurnDrvDkongotr;
+extern struct BurnDriver BurnDrvDkongitd;
+extern struct BurnDriver BurnDrvDkongtj;
+extern struct BurnDriver BurnDrvDkongbp;
+extern struct BurnDriver BurnDrvDkongbp1;
+extern struct BurnDriver BurnDrvDkongpe;
+extern struct BurnDriver BurnDrvDkrainbow;
+extern struct BurnDriver BurnDrvKong2600;
+extern struct BurnDriver BurnDrvDkongrev;
+extern struct BurnDriver BurnDrvdkrndmzr;
+extern struct BurnDriver BurnDrvdkwizardry;
+extern struct BurnDriver BurnDrvdkhrthnt;
+extern struct BurnDriver BurnDrvdkaccel;
+extern struct BurnDriver BurnDrvdkpmx;
+extern struct BurnDriver BurnDrvdkong40y;
+extern struct BurnDriver BurnDrvdkduel;
+extern struct BurnDriver BurnDrvDkbowser;
+extern struct BurnDriver BurnDrvDkongx;
+extern struct BurnDriver BurnDrvDkongx11;
+extern struct BurnDriver BurnDrvDkremix;
+extern struct BurnDriver BurnDrvDkchrmx;
+extern struct BurnDriver BurnDrvDkchrte;
+extern struct BurnDriver BurnDrvDkongte;
+extern struct BurnDriver BurnDrvDkspkyrmx;
+extern struct BurnDriver BurnDrvDkspkyte;
+extern struct BurnDriver BurnDrvDkongp;
+extern struct BurnDriver BurnDrvDkrdemo;
+extern struct BurnDriver BurnDrvDkongpac;
+extern struct BurnDriver BurnDrvDktrainer;
+extern struct BurnDriver BurnDrvDkpace;
+extern struct BurnDriver BurnDrvDkongjr;
+extern struct BurnDriver BurnDrvDkongjr2;
+extern struct BurnDriver BurnDrvDkongjrj;
+extern struct BurnDriver BurnDrvDkongjnrj;
+extern struct BurnDriver BurnDrvDkongjrb;
+extern struct BurnDriver BurnDrvJrking;
+extern struct BurnDriver BurnDrvDkingjr;
+extern struct BurnDriver BurnDrvPestplce;
+extern struct BurnDriver BurnDrvDkong3;
+extern struct BurnDriver BurnDrvDkong3j;
+extern struct BurnDriver BurnDrvDkong3b;
+extern struct BurnDriver BurnDrvHerbiedk;
+extern struct BurnDriver BurnDrvHerodk;
+extern struct BurnDriver BurnDrvHerodku;
+extern struct BurnDriver BurnDrvDrakton;
+extern struct BurnDriver BurnDrvDrktnjr;
+extern struct BurnDriver BurnDrvJammin;
+extern struct BurnDriver BurnDrvInvaders;
+extern struct BurnDriver BurnDrvSisv1;
+extern struct BurnDriver BurnDrvSisv2;
+extern struct BurnDriver BurnDrvSisv3;
+extern struct BurnDriver BurnDrvSisv;
+extern struct BurnDriver BurnDrvSitv1;
+extern struct BurnDriver BurnDrvSitv;
+extern struct BurnDriver BurnDrvOzmawars;
+extern struct BurnDriver BurnDrvOzmawars2;
+extern struct BurnDriver BurnDrvOzmawars3;
+
 static struct BurnDriver* pDriver[] = {
     &BurnDrvGalaxian,
     &BurnDrvGalaxiana,
@@ -4456,6 +4534,82 @@ static struct BurnDriver* pDriver[] = {
     &BurnDrvCongo,
     &BurnDrvCongoa,
     &BurnDrvTiptop,
+    // Arcade-классика (r1800)
+    &BurnDrvRadarscp,
+    &BurnDrvRadarscpc,
+    &BurnDrvRadarscp1,
+    &BurnDrvDkong,
+    &BurnDrvDkonghrd,
+    &BurnDrvDkongo,
+    &BurnDrvDkongj,
+    &BurnDrvDkongjo,
+    &BurnDrvDkongjo1,
+    &BurnDrvDkongf,
+    &BurnDrvDkcbarrel,
+    &BurnDrvDkfreerun,
+    &BurnDrvDkongran1,
+    &BurnDrvDkongchm,
+    &BurnDrvDkongchm1,
+    &BurnDrvDkongst,
+    &BurnDrvDkongst2,
+    &BurnDrvDkongss,
+    &BurnDrvDkongotr,
+    &BurnDrvDkongitd,
+    &BurnDrvDkongtj,
+    &BurnDrvDkongbp,
+    &BurnDrvDkongbp1,
+    &BurnDrvDkongpe,
+    &BurnDrvDkrainbow,
+    &BurnDrvKong2600,
+    &BurnDrvDkongrev,
+    &BurnDrvdkrndmzr,
+    &BurnDrvdkwizardry,
+    &BurnDrvdkhrthnt,
+    &BurnDrvdkaccel,
+    &BurnDrvdkpmx,
+    &BurnDrvdkong40y,
+    &BurnDrvdkduel,
+    &BurnDrvDkbowser,
+    &BurnDrvDkongx,
+    &BurnDrvDkongx11,
+    &BurnDrvDkremix,
+    &BurnDrvDkchrmx,
+    &BurnDrvDkchrte,
+    &BurnDrvDkongte,
+    &BurnDrvDkspkyrmx,
+    &BurnDrvDkspkyte,
+    &BurnDrvDkongp,
+    &BurnDrvDkrdemo,
+    &BurnDrvDkongpac,
+    &BurnDrvDktrainer,
+    &BurnDrvDkpace,
+    &BurnDrvDkongjr,
+    &BurnDrvDkongjr2,
+    &BurnDrvDkongjrj,
+    &BurnDrvDkongjnrj,
+    &BurnDrvDkongjrb,
+    &BurnDrvJrking,
+    &BurnDrvDkingjr,
+    &BurnDrvPestplce,
+    &BurnDrvDkong3,
+    &BurnDrvDkong3j,
+    &BurnDrvDkong3b,
+    &BurnDrvHerbiedk,
+    &BurnDrvHerodk,
+    &BurnDrvHerodku,
+    &BurnDrvDrakton,
+    &BurnDrvDrktnjr,
+    &BurnDrvJammin,
+    &BurnDrvInvaders,
+    &BurnDrvSisv1,
+    &BurnDrvSisv2,
+    &BurnDrvSisv3,
+    &BurnDrvSisv,
+    &BurnDrvSitv1,
+    &BurnDrvSitv,
+    &BurnDrvOzmawars,
+    &BurnDrvOzmawars2,
+    &BurnDrvOzmawars3,
 };
 #define CPS_DRV_COUNT (sizeof(pDriver) / sizeof(pDriver[0]))
 typedef struct { char* game_name; char* sourcefile; } game_sourcefile_entry;

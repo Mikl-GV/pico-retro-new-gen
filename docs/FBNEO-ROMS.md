@@ -77,6 +77,24 @@ wboy, choplift, teddybb, nprinces и остальные — при наличи�
 в `/roms/segasys1`. `pengo.zip` лежит в `roms/fbneo`, но его драйвер —
 `d_pacman.cpp`, в сборку не включён.
 
+`/roms/arcade` собрана из `roms/fbneo` — 4 сета, ≈100 КБ (r1800):
+
+| Сет | Игра | Размер |
+|-----|------|-------:|
+| dkong | Donkey Kong (US set 1) | 22 КБ |
+| dkongjr | Donkey Kong Jr. | 30 КБ |
+| dkong3 | Donkey Kong 3 | 42 КБ |
+| invaders | Space Invaders | 5 КБ |
+
+Система подключена в r1800 (`d_dkong` — 65 драйверов, `d_invaders` — 10;
+CPU Z80 + i8035 `mcs48`, звук TMS5110/NES APU). Хак-версии DK (`dkonghrd`,
+`dkongx`…) и Ozma Wars (`ozmawars`) в наборе отсутствуют — при наличии
+кладутся рядом, в `/roms/arcade`.
+
+В `roms/fbneo/invaders.zip` файлы названы `invaders.e/f/g/h` (CRC те же, что
+у драйвера); в `/roms/arcade` архив пересобран под имена `9316b-*`, которые
+ждёт `BurnDrvInvaders` (r1801).
+
 `/roms/segac2` собрана из `roms/fbneo` — 4 сета, 2.3 МБ:
 
 | Сет | Игра | Размер |

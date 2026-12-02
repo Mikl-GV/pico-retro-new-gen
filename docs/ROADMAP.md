@@ -10,7 +10,7 @@
 |--------|-----------------|
 | Портативные | Game Boy / GBC (binjgb), Game Gear (GPGX), GBA (mGBA-core, r1133), Atari Lynx (Handy), Neo Geo Pocket / Color (RACE) |
 | Консоли | Atari 2600 (Stella 2014), Atari 5200, Atari 7800 (ProSystem), Master System (GPGX), NES / Famicom (FCEUmm), ColecoVision (Gearcoleco), PC Engine / TurboGrafx (Beetle PCE Fast), SNES (Snes9x 2005), Mega Drive / Genesis (GPGX), Sega 32X (PicoDrive, r1147), GCE Vectrex (vecx) |
-| Аркады (FinalBurn Neo) | CPS-1, CPS-2, NEOGEO / MVS, Sega System 16, Toaplan 1 (68K), Cave (68K), Namco, Taito, Data East, Psikyo PS3, Midway T-unit, **Irem M72 (R-Type, r1670)**, **Irem M92/M107 (r1793)**, **Konami 68000 (r1787)**, **Sega System C2/24 (r1788)**, FB Neo (сводный) |
+| Аркады (FinalBurn Neo) | CPS-1, CPS-2, NEOGEO / MVS, Sega System 16, Toaplan 1 (68K), Cave (68K), Namco, Taito, Data East, Psikyo PS3, Midway T-unit, **Irem M72 (R-Type, r1670)**, **Irem M92/M107 (r1793)**, **Konami 68000 (r1787)**, **Sega System C2/24 (r1788)**, **Sega System 1/Zaxxon (r1799)**, **Arcade-классика (DK, Space Invaders, r1800)**, FB Neo (сводный) |
 | Компьютеры | ZX Spectrum (Fuse), MSX / MSX2 (fMSX), Atari 8-bit (400/800/XL/XE, звук r975), Amstrad CPC (Caprice32), Commodore 64 (Frodo, r1284), БК-0010/0011М (libretro-bk), **Радио-86РК (порт RK8266, r1185)**, Atari Portfolio (Fake86), МС 1504 (Fake86), **Enterprise 64/128 (ep128emu, r1354: автозагрузка, мультифайловые игры)**, **Apple II+ (ядра POM2, r1388; образы .dsk/.do/.po/.nib/.woz, hot-swap по F12 r1396)** |
 
 Планируются (PLANNED в systems.h): —
@@ -99,7 +99,8 @@ Robocop, Bad Dudes, Heavy Barrel, Karnov), **Psikyo PS3** (r1627,
 `drv/irem/d_m92|d_m107`, устройства — `k052109`, `k053251`, `k053260`,
 `iremga20`, `pic8259`.
 ROM-каталоги — `/roms/konami`, `/roms/segac2`, `/roms/irem` (M72),
-`/roms/m92` (M92/M107, r1793), `/roms/segasys1` (r1799).
+`/roms/m92` (M92/M107, r1793), `/roms/segasys1` (r1799), `/roms/arcade`
+(DK/Space Invaders, r1800).
 
 ## Аркады: оптимизация (r1735–r1749)
 

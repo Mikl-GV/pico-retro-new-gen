@@ -191,6 +191,8 @@ static void run_emulator(const char* sys_id, uint8_t* rom, uint32_t size,
         emu_run_m92(rom, size, sel_name);       // Irem M92/M107 — /roms/m92 (r1793)
     else if (strcmp(sys_id, "segasys1") == 0)
         emu_run_segasys1(rom, size, sel_name);  // Sega System 1/Zaxxon — /roms/segasys1 (r1799)
+    else if (strcmp(sys_id, "arcade") == 0)
+        emu_run_arcade(rom, size, sel_name);    // Arcade-классика — /roms/arcade (r1800)
     else if (strcmp(sys_id, "fbneo") == 0)
         emu_run_fbneo(rom, size, sel_name);     // общий FBNeo-корень
     else if (strcmp(sys_id, "atari800") == 0)

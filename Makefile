@@ -1056,7 +1056,7 @@ CPS1_INC := -I$(CPS1)/src -I$(CPS1)/src/burn -I$(CPS1)/src/burn/devices \
 	-I$(CPS1)/src/burn/snd -I$(CPS1)/src/burn/drv/capcom \
 	-I$(CPS1)/src/cpu -I$(CPS1)/src/cpu/m68k -I$(CPS1)/src/cpu/z80 -I$(CPS1)/src/intf/cd \
 	-I$(CPS1)/src/cpu/nec -I$(CPS1)/src/cpu/z180 -I$(CPS1)/src/cpu/m6805 -I$(CPS1)/src/cpu/tms32010 \
-	-I$(CPS1)/src/cpu/i8051 -I$(CPS1)/src/cpu/i8039 -I$(CPS1)/src/cpu/upd7810 \
+	-I$(CPS1)/src/cpu/i8051 -I$(CPS1)/src/cpu/i8039 -I$(CPS1)/src/cpu/i8x41 -I$(CPS1)/src/cpu/upd7810 \
 	-I$(CPS1)/src/burn/drv/sega -I$(CPS1)/src/burn/drv/namco \
 	-I$(CPS1)/src/burn/drv/taito -I$(CPS1)/src/burn/drv/dataeast \
 	-I$(CPS1)/src/burn/drv/psikyo -I$(CPS1)/src/burn/drv/midway \
@@ -1127,6 +1127,13 @@ CPS1_M92S := iremga20
 # уже в сборке); звук SN76496/сэмплы; MC-8123, 8255PPI, dtimer — в CPS1_DEV.
 # ROM-каталог /roms/segasys1; кадр 256×224 (System 1) и 224×256 (Zaxxon).
 CPS1_SYS1 := d_sys1 d_zaxxon
+# Arcade-классика (r1800): d_dkong (65 драйверов) и d_invaders (10) —
+# Z80 + i8035 (mcs48), 8257 DMA, TMS5110, NES APU; кадр 224×256 (вертикальный).
+# ROM-каталог /roms/arcade; HARDWARE_MISC_PRE90S + DRV_SYSTEM "Miscellaneous".
+CPS1_ARCD  := d_dkong d_invaders
+CPS1_ARCDD := 8257dma
+CPS1_ARCPS := tms5110 nes_apu
+CPS1_ARCC  := mcs48
 # r1666: ядро TMS34010 — src/cpu/tms34010 (переписанное ядро FBNeo).
 # Старое src/cpu/tms34 удалено вместе с переходом (r1667).
 CPS1_TUCORE_OBJ := $(BUILD)/c1t34n_tms34010.o $(BUILD)/c1t34n_tms34010_optable.o \
@@ -1144,6 +1151,10 @@ OBJ += $(addprefix $(BUILD)/c1ir_,$(addsuffix .o,$(CPS1_M92)))
 OBJ += $(addprefix $(BUILD)/c1d_,$(addsuffix .o,$(CPS1_M92D)))
 OBJ += $(addprefix $(BUILD)/c1s_,$(addsuffix .o,$(CPS1_M92S)))
 OBJ += $(addprefix $(BUILD)/c1s1_,$(addsuffix .o,$(CPS1_SYS1)))
+OBJ += $(addprefix $(BUILD)/c1pk_,$(addsuffix .o,$(CPS1_ARCD)))
+OBJ += $(addprefix $(BUILD)/c1d_,$(addsuffix .o,$(CPS1_ARCDD)))
+OBJ += $(addprefix $(BUILD)/c1s_,$(addsuffix .o,$(CPS1_ARCPS)))
+OBJ += $(addprefix $(BUILD)/c1mu_,$(addsuffix .o,$(CPS1_ARCC)))
 OBJ += $(CPS1_TUCORE_OBJ) $(BUILD)/c1ads_adsp2100.o $(BUILD)/c1i_adsp2100_intf.o
 OBJ += $(BUILD)/c1m_m68kcpu.o $(BUILD)/c1m_m68kops.o
 OBJ += $(M68K_IFACE_OBJ) $(BUILD)/c1i_z80_intf.o
@@ -1165,6 +1176,10 @@ CPS1_OBJ := $(addprefix $(BUILD)/c1b_,$(addsuffix .o,$(CPS1_BURN))) \
 	$(addprefix $(BUILD)/c1d_,$(addsuffix .o,$(CPS1_M92D))) \
 	$(addprefix $(BUILD)/c1s_,$(addsuffix .o,$(CPS1_M92S))) \
 	$(addprefix $(BUILD)/c1s1_,$(addsuffix .o,$(CPS1_SYS1))) \
+	$(addprefix $(BUILD)/c1pk_,$(addsuffix .o,$(CPS1_ARCD))) \
+	$(addprefix $(BUILD)/c1d_,$(addsuffix .o,$(CPS1_ARCDD))) \
+	$(addprefix $(BUILD)/c1s_,$(addsuffix .o,$(CPS1_ARCPS))) \
+	$(addprefix $(BUILD)/c1mu_,$(addsuffix .o,$(CPS1_ARCC))) \
 	$(addprefix $(BUILD)/c1ks_,$(addsuffix .o,$(CPS1_KONS))) \
 	$(BUILD)/c1cpuk_konami.o $(BUILD)/c1i_konami_intf.o \
 	$(CPS1_TUCORE_OBJ) $(BUILD)/c1ads_adsp2100.o $(BUILD)/c1i_adsp2100_intf.o \
@@ -1426,6 +1441,13 @@ $(BUILD)/c1c2_%.o: $(CPS1)/src/burn/drv/sega/%.cpp | $(BUILD)
 	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
 # Sega System 1 / Zaxxon (r1799): drv/sega/d_sys1.cpp и d_zaxxon.cpp.
 $(BUILD)/c1s1_%.o: $(CPS1)/src/burn/drv/sega/%.cpp | $(BUILD)
+	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<
+	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
+# Arcade-классика (r1800): drv/pre90s (d_dkong, d_invaders) и CPU i8x41.
+$(BUILD)/c1pk_%.o: $(CPS1)/src/burn/drv/pre90s/%.cpp | $(BUILD)
+	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<
+	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
+$(BUILD)/c1mu_%.o: $(CPS1)/src/cpu/i8x41/%.cpp | $(BUILD)
 	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<
 	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
 ifeq ($(SEGAC2_OPT),1)

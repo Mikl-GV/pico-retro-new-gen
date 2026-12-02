@@ -15,7 +15,7 @@ Sega-геймпад 6-button / кнопочный пад (PCF8574, I2C). Зву�
 |--------|-----------------|
 | Портативные | Game Boy / GBC, Game Gear, GBA (mGBA), Atari Lynx, Neo Geo Pocket / Color |
 | Консоли | Atari 2600, Atari 5200, Atari 7800, Master System, NES / Famicom (Dendy), ColecoVision, PC Engine / TurboGrafx (HuCard), SNES, Mega Drive / Genesis, Sega 32X, GCE Vectrex |
-| Аркады (FinalBurn Neo) | CPS-1, CPS-2, NEOGEO / MVS, Sega System 16, Toaplan 1 (68K), Cave (68K), Namco, Taito, Data East, Psikyo PS3, Midway T-unit, Irem M72, Konami 68000, Irem M92/M107, Sega System C2/24, Sega System 1/Zaxxon, FB Neo (сводный) |
+| Аркады (FinalBurn Neo) | CPS-1, CPS-2, NEOGEO / MVS, Sega System 16, Toaplan 1 (68K), Cave (68K), Namco, Taito, Data East, Psikyo PS3, Midway T-unit, Irem M72, Konami 68000, Irem M92/M107, Sega System C2/24, Sega System 1/Zaxxon, Arcade (классика), FB Neo (сводный) |
 | Компьютеры | ZX Spectrum (Fuse), MSX / MSX2 (fMSX, BIOS вшиты), Atari 8-bit (400/800/XL/XE), Amstrad CPC (Caprice32), Commodore 64 (Frodo, BIOS вшиты), Commodore Amiga (UAE4All/Cyclone, Kickstart 1.3 вшит), Apple II+ (POM2, Applesoft ROM вшиты, .dsk/.do/.po/.nib/.woz, r1388), БК-0010/0011М (ROM вшиты), Радио-86РК (монитор вшит), Atari Portfolio (BIOS вшит, builtin), МС 1504 (BIOS PK300 вшит), Enterprise 64/128 (ep128emu, BIOS вшиты, автозагрузка START, r1356), PC/XT-286 (pico-286, BIOS/VBIOS вшиты, диск — образ флоппи/HDD потоком, MS-DOS 5 + Volkov Commander на стенде, r1459) |
 
 Не поддерживается (технические ограничения): Sega System 32, CPS3,

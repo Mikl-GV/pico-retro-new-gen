@@ -1,8 +1,46 @@
-# HANDOVER — текущее состояние (r1799)
+# HANDOVER — текущее состояние (r1801)
 
 > Исторические ссылки на `docs/AUDIT/*` и старые `docs/AUDIT_2026-*.md` —
 > архив: файлы удалены, актуальный послойный отчёт —
 > `docs/AUDIT_2026-11-27_LAYERS.md`.
+
+## r1801 — Arcade: сет invaders под имена FBNeo, пункт меню латиницей
+
+- Стенд r1800: Donkey Kong, DK Jr, DK 3 идут (`roms N/N ok`, `init OK`,
+  `ARC in`, hw DE2 GSU 256×224, throttle 60 Гц). Space Invaders не стартовал:
+  `MISSING 9316b-0869_m739h.h1` и ещё три файла.
+- Причина: `roms/fbneo/invaders.zip` — тот же дамп, но с именами
+  `invaders.e/f/g/h`; BurnDrvInvaders ищет `9316b-085*`. CRC сверены:
+  e=14E538B0, f=0CCEAD96, g=6BFACA4A, h=734F5AD8 — совпадают с драйвером,
+  поэтому содержимое не менялось, только имена.
+- `/roms/arcade/invaders.zip` пересобран с именами `9316b-0869_m739h.h1`,
+  `9316b-0856_m739g.g1`, `9316b-0855_m739f.f1`, `9316b-0854_m739e.e1`
+  (по 2048 Б).
+- Пункт меню: `Arcade (классика)` → `Arcade (Classic)` (`systems.h`).
+- Сборка (чистая, `-j20`): **27 265 052 Б**, `linkcheck: OK`, `r1801` в образе;
+  строка `Arcade (Classic)` в образе присутствует.
+
+## r1800 — Arcade-классика: Donkey Kong 1-3, Space Invaders, Ozma Wars
+
+- В вендор добавлены `drv/pre90s/d_dkong.cpp` (65 драйверов) и
+  `d_invaders.cpp` (10), устройства `devices/8257dma.*`, звук
+  `snd/tms5110.*` (+`tms5110_tables.h`), `snd/nes_apu.*` (+`nes_defs.h`),
+  CPU `cpu/i8x41/mcs48.*`.
+- `Makefile`: `CPS1_ARCD/CPS1_ARCDD/CPS1_ARCPS/CPS1_ARCC`, правила `c1pk_%`
+  (drv/pre90s) и `c1mu_%` (cpu/i8x41); в `CPS1_INC` добавлен `-I cpu/i8x41`.
+- `driverlist.h`: 75 extern + 75 записей `pDriver` (65 + 10).
+- Host: `g_arcade` — `HARDWARE_MISC_PRE90S` + `DRV_SYSTEM == "Miscellaneous"`
+  (код делят с Namco, поэтому различение по имени системы); вычтен из `g_nam`;
+  ввод через `nam_write_input`, DIP-дефолты, тег `ARC`. Кадр 224×256
+  (монитор вертикальный), лимит `CPS_MAX`.
+- `SYS("arcade","Arcade (классика)")` → `/roms/arcade`; `emu_run_arcade`,
+  диспетчер `rom_browser.c`, объявление в `emu.h`.
+- ROM: `/roms/arcade` — 4 сета из `roms/fbneo`: `dkong.zip` 22 302,
+  `dkongjr.zip` 30 651, `dkong3.zip` 42 504, `invaders.zip` 5 388.
+- Сборка (чистая, `-j20`): **27 265 052 Б**, `linkcheck: OK`, `r1800` в образе;
+  объекты: `c1pk_d_dkong.o` 171 308, `c1pk_d_invaders.o` 25 660,
+  `c1mu_mcs48.o` 77 708, `c1d_8257dma.o` 5 052, `c1s_tms5110.o` 28 936,
+  `c1s_nes_apu.o` 13 252. Стенд не снимался.
 
 ## r1799 — Sega System 1 + Zaxxon: 103 драйвера
 

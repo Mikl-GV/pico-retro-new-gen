@@ -269,6 +269,15 @@ multi-CPU API закрывает `d_sys1.cpp` (Congo Bongo, Choplift — i8751).
 звук SN76496/сэмплы; MC-8123, 8255PPI, dtimer — уже в `CPS1_DEV`. ROM-каталог
 `/roms/segasys1`.
 
+## Arcade-классика (r1800)
+
+Взято из `d025cfc`: `src/burn/drv/pre90s/{d_dkong.cpp, d_invaders.cpp}` — 65 и
+10 записей `BurnDriver`. Дополнительно вендорены `cpu/i8x41/mcs48.*` (i8035),
+`devices/8257dma.*`, `snd/tms5110.*` + `tms5110_tables.h`, `snd/nes_apu.*` +
+`nes_defs.h`. ROM-каталог `/roms/arcade`; `HARDWARE_MISC_PRE90S` +
+`DRV_SYSTEM "Miscellaneous"` — этот же код у Namco, поэтому хост различает
+системы по имени.
+
 ## Cyclone и cz80 удалены (r1767)
 
 - `src/cpu/cyclone/`, `src/cpu/c68000_intf.cpp`, `src/cpu/m68k_core.h` —
