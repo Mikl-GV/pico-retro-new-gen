@@ -1403,7 +1403,7 @@ $(BUILD)/c1tas_%.o: $(CPS1)/src/burn/snd/%.cpp | $(BUILD)
 # Data East (r1626): DEC0 (robocop/baddudes/hbarrel) + Karnov. Видео у DEC0
 # своё (общий deco16ic не нужен), из нового — только CPU 6502 и HuC6280;
 # MSM6295/YM2203/YM3812/YM3526 и mcs51 (i8051) уже в сборке.
-CPS1_DE := d_dec0 d_karnov d_tumblep d_boogwing d_funkyjet d_cninja d_rohga deco16ic deco146
+CPS1_DE := d_dec0 d_karnov d_tumblep d_boogwing d_funkyjet d_cninja d_rohga d_actfancr d_brkthru d_darkseal d_dassault d_cbuster decobac06 deco16ic deco146
 OBJ += $(addprefix $(BUILD)/c1de_,$(addsuffix .o,$(CPS1_DE)))
 $(BUILD)/c1de_%.o: $(CPS1)/src/burn/drv/dataeast/%.cpp | $(BUILD)
 	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<

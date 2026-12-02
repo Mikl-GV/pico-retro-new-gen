@@ -2387,6 +2387,39 @@ extern struct BurnDriver BurnDrvNitrobal;
 extern struct BurnDriver BurnDrvNitrobala;
 extern struct BurnDriver BurnDrvNitrobalb;
 extern struct BurnDriver BurnDrvGunball;
+// r1809: Data East actfancr (6502+h6280+decobac06) — actfancr/triothep.
+extern struct BurnDriver BurnDrvActfancr;
+extern struct BurnDriver BurnDrvActfancr1;
+extern struct BurnDriver BurnDrvActfancr2;
+extern struct BurnDriver BurnDrvActfancrj;
+extern struct BurnDriver BurnDrvTriothep;
+extern struct BurnDriver BurnDrvTriothepj;
+// r1810: Data East brkthru (M6809 + YM2203/YM3526).
+extern struct BurnDriver BurnDrvBrkthru;
+extern struct BurnDriver BurnDrvBrkthruu;
+extern struct BurnDriver BurnDrvBrkthruj;
+extern struct BurnDriver BurnDrvBrkthrut;
+extern struct BurnDriver BurnDrvForcebrk;
+extern struct BurnDriver BurnDrvDarwin;
+// r1811: Data East darkseal (68000+h6280+deco16ic).
+extern struct BurnDriver BurnDrvDarkseal;
+extern struct BurnDriver BurnDrvDarksea1;
+extern struct BurnDriver BurnDrvDarkseaj;
+extern struct BurnDriver BurnDrvGatedoom;
+extern struct BurnDriver BurnDrvGatedom1;
+// r1812: Data East dassault (68000+h6280+deco16ic) — Desert Assault/Thunder Zone.
+extern struct BurnDriver BurnDrvThndzone;
+extern struct BurnDriver BurnDrvThndzonea;
+extern struct BurnDriver BurnDrvThndzone4;
+extern struct BurnDriver BurnDrvThndzonej;
+extern struct BurnDriver BurnDrvDassault;
+extern struct BurnDriver BurnDrvDassault4;
+// r1813: Data East cbuster (68000+h6280+deco16ic) — Crude Buster/Two Crude.
+extern struct BurnDriver BurnDrvCbuster;
+extern struct BurnDriver BurnDrvCbusterw;
+extern struct BurnDriver BurnDrvCbusterj;
+extern struct BurnDriver BurnDrvTwocrude;
+extern struct BurnDriver BurnDrvTwocrudea;
 extern struct BurnDriver BurnDrvSonicfgt;
 
 static struct BurnDriver* pDriver[] = {
@@ -4751,6 +4784,34 @@ static struct BurnDriver* pDriver[] = {
     &BurnDrvNitrobala,
     &BurnDrvNitrobalb,
     &BurnDrvGunball,
+    &BurnDrvActfancr,
+    &BurnDrvActfancr1,
+    &BurnDrvActfancr2,
+    &BurnDrvActfancrj,
+    &BurnDrvTriothep,
+    &BurnDrvTriothepj,
+    &BurnDrvBrkthru,
+    &BurnDrvBrkthruu,
+    &BurnDrvBrkthruj,
+    &BurnDrvBrkthrut,
+    &BurnDrvForcebrk,
+    &BurnDrvDarwin,
+    &BurnDrvDarkseal,
+    &BurnDrvDarksea1,
+    &BurnDrvDarkseaj,
+    &BurnDrvGatedoom,
+    &BurnDrvGatedom1,
+    &BurnDrvThndzone,
+    &BurnDrvThndzonea,
+    &BurnDrvThndzone4,
+    &BurnDrvThndzonej,
+    &BurnDrvDassault,
+    &BurnDrvDassault4,
+    &BurnDrvCbuster,
+    &BurnDrvCbusterw,
+    &BurnDrvCbusterj,
+    &BurnDrvTwocrude,
+    &BurnDrvTwocrudea,
     &BurnDrvSonicfgt,
 };
 #define CPS_DRV_COUNT (sizeof(pDriver) / sizeof(pDriver[0]))

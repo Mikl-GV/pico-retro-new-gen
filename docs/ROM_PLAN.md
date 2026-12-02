@@ -30,7 +30,7 @@
 | Toaplan | `toaplan` | 17 | 17 | `batrider`, `grindstm` добавлены |
 | Cave 68K | `cave` | 10 | 10 | `agallet`, `ddonpach`, `sailormn` добавлены |
 | Psikyo PS3 | `psikyo` | 3 | 3 | — |
-| Data East DEC0 | `dataeast` | 13 | 13 | +`slyspy`, `tumblep`, `boogwing`, `funkyjet`, `edrandy`, `robocop2`, `rohga`, `wizdfire`, `nitrobal` (r1803–r1808) |
+| Data East DEC0 | `dataeast` | 18 | 18 | +13 сето́в (r1803–r1813); DECO32 отложена (ARM) |
 | Irem M72 | `irem` | 8 | 8 | +`nspirit` (r1803) |
 | Midway T-unit | `midway` | 3 | 3 | +`nbajamte` (r1803) |
 | Namco | `namco` | 33 | 33 | +10 (r1803) |
@@ -38,7 +38,7 @@
 | Sega System C2/24 | `segac2` | 5 | 5 | +`sonicfgt` (r1803) |
 | Sega System 1/Zaxxon | `segasys1` | 9 | 9 | +6 (r1801) |
 | Arcade | `arcade` | 4 | 4 | — |
-| **Итого** | | **309** | **308** | без драйвера только `mmatrix` |
+| **Итого** | | **314** | **313** | без драйвера только `mmatrix` |
 
 ## 3. Собраны, но не в меню (0; закрыто в r1803)
 
@@ -63,13 +63,18 @@ Konami (`blswhstl`, `punkshot2`, `tmnt2pj` → `konami`), T-unit (`nbajamte` →
 1. **r1803 — включить 17 собранных (выполнено).** `driverlist.h` +
    host-фильтры уже покрывали эти HARDWARE; ROM разнесены, сборка
    `linkcheck: OK`. Осталась проверка на стенде.
-2. **Data East 68K (r1805–r1808):** DEC8 (`tumblep`), deco146 (`boogwing`,
-   `funkyjet`), CNinja (`edrandy`, `robocop2`), Rohga (`rohga`, `wizdfire`,
-   `nitrobal`) в сборе. DECO32 отложена (нужен ARM CPU). Далее — actfancr,
-   brkthru, darkseal, dassault, cbuster.
-3. **V6 — 6502/6809/custom (~123).** По подгруппам: Galaxian (Z80), Konami
+2. **Data East 68K (r1805–r1813, выполнено).** DEC8 (`tumblep`), deco146
+   (`boogwing`, `funkyjet`), CNinja (`edrandy`, `robocop2`), Rohga (`rohga`,
+   `wizdfire`, `nitrobal`), `actfancr`, `brkthru`, `darkseal`, `dassault`,
+   `cbuster`. DECO32 отложена (нужен ARM CPU).
+3. **Taito MISC (~20).** Z80/68K — CPU уже есть, нужны драйверы и рендер.
+4. **Irem M62 (~7).** Z80 уже есть; вендоринг `d_m62`.
+5. **Atari System 1 (26 сето́в).** ROM готовы в `roms/AtariST1`; нужны
+   68010 и звуковой тракт платы.
+6. **Atari System 2 (24 сета).** ROM готовы в `roms/AtariST2`.
+7. **V6 — 6502/6809/custom (~123).** По подгруппам: Galaxian (Z80), Konami
    6809, Atari/Williams. Каждая подгруппа — отдельная версия.
-4. **Тяжёлый рендер — System 32 и Super Scaler (7).** CPU 68K уже есть,
+8. **Тяжёлый рендер — System 32 и Super Scaler (7).** CPU 68K уже есть,
    оптимизировать спрайты; сравнить с System 16/18 (60 Гц).
 
 Критерий готовности системы: `roms N/N ok` в логе, кадр по паспорту,

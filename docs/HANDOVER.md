@@ -1,8 +1,56 @@
-# HANDOVER — текущее состояние (r1808)
+# HANDOVER — текущее состояние (r1813)
 
 > Исторические ссылки на `docs/AUDIT/*` и старые `docs/AUDIT_2026-*.md` —
 > архив: файлы удалены, выводы перенесены в записи ниже;
 > (файл `AUDIT_2026-11-27_LAYERS.md` удалён).
+
+## r1813 — Data East: плата cbuster (Crude Buster / Two Crude)
+
+- Вендорен `d_cbuster.cpp` (cbuster/…, twocrude/twocrudea). Зависимости уже
+  в сборке (68000, h6280, deco16ic, YM2203, msm6295, timer, bitswap).
+- `Makefile`: `CPS1_DE := … d_cbuster …`; `driverlist.h` +5.
+- ROM: `twocrude.zip` → `roms/dataeast` (18 zip).
+- Сборка: **27 558 348 Б**, `linkcheck: OK`, `r1813` в образе.
+- Data East закрыт, кроме DECO32 (нужен ARM CPU). Стенд не проверялся.
+
+## r1812 — Data East: плата dassault (Desert Assault / Thunder Zone)
+
+- Вендорен `d_dassault.cpp` (thndzone/…, dassault/dassault4). Зависимости
+  уже в сборке (68000, h6280, deco16ic, YM2203/2151, msm6295, bitswap).
+- `Makefile`: `CPS1_DE := … d_dassault …`; `driverlist.h` +6.
+- ROM: `dassault.zip` → `roms/dataeast` (17 zip).
+- Сборка: **27 547 092 Б**, `linkcheck: OK`, `r1812` в образе.
+- Стенд не проверялся.
+
+## r1811 — Data East: плата darkseal (Dark Seal / Gate of Doom)
+
+- Вендорен `d_darkseal.cpp` (darkseal/…, gatedoom/gatedom1). Зависимости
+  (68000, h6280, deco16ic, YM2203/2151, msm6295, bitswap) уже в сборке.
+- `Makefile`: `CPS1_DE := … d_darkseal …`; `driverlist.h` +5.
+- ROM: `darkseal.zip` → `roms/dataeast` (16 zip).
+- Сборка: **27 529 956 Б**, `linkcheck: OK`, `r1811` в образе.
+- Стенд не проверялся.
+
+## r1810 — Data East: плата brkthru (M6809)
+
+- Вендорен `d_brkthru.cpp` (brkthru/…, forcebrk, darwin). M6809 в сборке уже
+  был, YM2203/YM3526 — тоже; новых зависимостей нет.
+- `Makefile`: `CPS1_DE := … d_brkthru …`; `driverlist.h` +6.
+- ROM: `brkthru.zip` оказался US-ревизией (`brkthruu`): 11 из 14 файлов
+  совпали с `brkthru`, а код `brkthru.1/2/4` — другой дамп. Переименован в
+  `brkthruu.zip` (клон полный, родитель не нужен). В папке 15 zip.
+- Сборка: **27 519 084 Б**, `linkcheck: OK`, `r1810` в образе.
+- Стенд не проверялся.
+
+## r1809 — Data East: плата actfancr (Act-Fancer, Trio The Punch)
+
+- Вендорено: `d_actfancr.cpp` (actfancr/…/triothep/triothepj) и `decobac06`
+  (звуковой контроллер BAC06, 3.5 КБ). Остальные зависимости (6502, h6280,
+  YM2203/3812, msm6295) уже в сборке.
+- `Makefile`: `CPS1_DE := … d_actfancr decobac06 …`; `driverlist.h` +6.
+- ROM: `actfancr.zip` → `roms/dataeast` (14 zip).
+- Сборка: **27 505 756 Б**, `linkcheck: OK`, `r1809` в образе.
+- Стенд не проверялся.
 
 ## r1808 — Data East: плата Rohga (Rohga, Wizard Fire, Nitro Ball)
 

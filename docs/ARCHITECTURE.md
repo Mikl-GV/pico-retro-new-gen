@@ -1211,6 +1211,11 @@ arm-none-eabi-nm build/h3_bare.elf | grep -E "_bstart1|_bend1|_gb_heap|_coherent
 > r1806: `d_boogwing`, `d_funkyjet` (платы deco146).
 > r1807: `d_cninja` (CNinja); DECO32 отложена — нужен ARM CPU.
 > r1808: `d_rohga` (Rohga/Wizard Fire/Nitro Ball).
+> r1809: `d_actfancr`, `decobac06` (Act-Fancer/Trio The Punch).
+> r1810: `d_brkthru` (M6809).
+> r1811: `d_darkseal` (Dark Seal / Gate of Doom).
+> r1812: `d_dassault` (Desert Assault / Thunder Zone).
+> r1813: `d_cbuster` (Crude Buster / Two Crude); Data East закрыт, кроме DECO32 (ARM).
 
 ## CPS-1 (Capcom Play System 1) — вендор для H3 bare-metal
 
