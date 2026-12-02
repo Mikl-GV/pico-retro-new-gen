@@ -381,7 +381,8 @@ fb_flush();
 // Возвращает 1, если есть missing или неверные размеры. Печатает список.
 static int check_romset(const char* game)
 {
-    int total = 0, missing = 0, bad = 0;
+	(void)game;   // r1822: имя не используется — убрать варнинг
+	int total = 0, missing = 0, bad = 0;
     for (int i = 0; i < 256; i++) {
         struct BurnRomInfo ri;
         ri.nType = 0; ri.nLen = 0;

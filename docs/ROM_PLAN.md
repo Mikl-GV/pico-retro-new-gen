@@ -35,11 +35,11 @@
 | Midway T-unit | `midway` | 3 | 3 | +`nbajamte` (r1803) |
 | Namco | `namco` | 33 | 33 | +10 (r1803) |
 | Konami | `konami` | 9 | 9 | +3 (r1803) |
-| Taito | `taito` | 14 | 14 | +`junglek`, `elevator`, `chaknpop`, `lkage`, `tnzs`, `arknoid2`, `drtoppel`, `qix`, `zookeep` (r1814–r1817) |
+| Taito | `taito` | 15 | 15 | +9 сето́в (r1814–r1820), включая `galmedes` |
 | Sega System C2/24 | `segac2` | 5 | 5 | +`sonicfgt` (r1803) |
 | Sega System 1/Zaxxon | `segasys1` | 9 | 9 | +6 (r1801) |
 | Arcade | `arcade` | 4 | 4 | — |
-| **Итого** | | **323** | **322** | без драйвера только `mmatrix` |
+| **Итого** | | **324** | **323** | без драйвера только `mmatrix` |
 
 ## 3. Собраны, но не в меню (0; закрыто в r1803)
 

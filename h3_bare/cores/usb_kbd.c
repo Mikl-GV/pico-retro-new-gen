@@ -201,7 +201,8 @@ static void kbd_process_report(const uint8_t* rep) {
         }
         if (vol_delta != 0) {
             int v = i2s_volume_pct() + vol_delta;
-            if (v > 100) v = 100; if (v < 0) v = 0;
+            if (v > 100) v = 100;
+        if (v < 0) v = 0;
             i2s_volume(v);
         }
         // отфильтровать volume-коды из списка — не для очереди/удержания

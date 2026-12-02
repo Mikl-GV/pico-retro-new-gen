@@ -282,7 +282,7 @@ static void clock_set_pll_video_factors(uint32_t m, uint32_t n) {
 	}
 }
 
-static uint32_t clock_get_pll_video(void) {
+static uint32_t __attribute__((unused)) clock_get_pll_video(void) {
 	uint32_t rval = H3_CCU->PLL_VIDEO_CTRL;
 
 	const uint32_t n = ((rval & CCU_PLL_VIDEO_CTRL_N_MASK) >> CCU_PLL_VIDEO_CTRL_N_SHIFT) + 1;

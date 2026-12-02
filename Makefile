@@ -34,6 +34,19 @@ OBJCOPY := $(PREFIX)objcopy
 DEPFLAGS := -MMD -MP
 CFLAGS := -mcpu=cortex-a7 -mfpu=neon -mfloat-abi=softfp -marm
 CFLAGS += -ffreestanding -Wall -Wextra -O2 -DORANGE_PI_ONE -DALLWINNER_BARE_METAL -DNDEBUG
+# r1822: вендорные порты (Musashi, FCEUMM, Lynx, PXT, GW) — неиспользуемые
+# параметры/переменные и вложенные комментарии; наш код по ним чист.
+CFLAGS += -Wno-unused-parameter -Wno-unused-variable -Wno-comment
+# r1822: вендорные порты — сравнения знаков, скобки, const на MMIO-кастах;
+# вендор FBNeo эти же флаги уже глушит точечно (см. CPS1_* выше).
+CFLAGS += -Wno-sign-compare -Wno-parentheses -Wno-ignored-qualifiers
+# r1822: вендорные порты — misleading-indentation, неполные инициализаторы,
+# format/int-конверсии в отладочных printf.
+CFLAGS += -Wno-misleading-indentation -Wno-missing-field-initializers \
+	-Wno-format -Wno-int-conversion
+# r1822: старый K&R-стиль в портах (mcume, bk, atari800, frodo): неявный int,
+# старые определения функций, fallthrough в switch.
+CFLAGS += -Wno-implicit-int -Wno-old-style-definition -Wno-implicit-fallthrough
 CFLAGS += $(DEPFLAGS)
 # r1359: отладочные boot-трассы (LPAE-дампы, перечисление USB-устройств,
 # геометрия FAT и т.п.) компилируются только при make BOOT_VERBOSE=1.
@@ -55,6 +68,8 @@ INCLUDES := -I$(TOP)h3_bare/include -I$(TOP)h3_bare/cores \
 	-I$(TOP)h3_bare/src -I$(TOP)h3_bare/platform/fb
 SNES_INCLUDES := -I$(TOP)h3_bare/cores/snes -I$(TOP)h3_bare/cores/snes/libretro-common/include $(INCLUDES)
 CXXFLAGS := $(CFLAGS) -fno-exceptions -fno-rtti -fno-threadsafe-statics
+# r1822: GPGX (C++17) использует register в custom.cpp — только для C++.
+CXXFLAGS += -Wno-register
 
 # Пер-ядровые флаги
 FCEUMM_CFLAGS := $(CFLAGS) -DFRONTEND_SUPPORTS_RGB565 -DFCEU_VERSION_NUMERIC=9900
@@ -1009,7 +1024,7 @@ U4A_CFLAGS := -mcpu=cortex-a7 -mfpu=vfpv3-d16 -mfloat-abi=softfp -marm \
 # Правила: явные имена объектов -> путь в дереве
 define U4A_RULE_cpp
 $(BUILD)/u4a_$(subst /,_,$(1)).o: $(U4A_ROOT)/$(1).cpp | $(BUILD)
-	$(CXX) $(U4A_CFLAGS) $(U4A_INC) $(INCLUDES) -c -o $$@ $$<
+	$(CXX) $(U4A_CFLAGS) $(U4A_INC) $(INCLUDES) -Wno-register -c -o $$@ $$<
 endef
 $(foreach f,$(U4A_CPP),$(eval $(call U4A_RULE_cpp,$(f))))
 # r1247: libretro-core.cpp подключает cmdline.cpp через #include — без явной
@@ -1067,13 +1082,22 @@ CPS1_CFLAGS := -mcpu=cortex-a7 -mfpu=neon -mfloat-abi=softfp -marm -ffreestandin
 	-Wall -Wextra -O3 -fomit-frame-pointer -fno-strict-aliasing -fwrapv \
 	-DORANGE_PI_ONE -DALLWINNER_BARE_METAL -DNDEBUG \
 	-D__fastcall= -DLSB_FIRST=1 -DEMU_M68K
-# C++-файлы вендора БЕЗ -ffreestanding (как Gearcoleco): newlib freestanding
+# r1822: вендор FBNeo — сравнения знаков/скобки/const на кастах (C-часть).
+CPS1_CFLAGS += -Wno-sign-compare -Wno-parentheses -Wno-ignored-qualifiers \
+	-Wno-unused-parameter -Wno-unused-variable -Wno-comment
 # не даёт <cmath>/tr1/free, на что опирается FBNeo.
 CPS1_CXXFLAGS := -mcpu=cortex-a7 -mfpu=neon -mfloat-abi=softfp -marm $(DEPFLAGS) \
 	-Wall -Wextra -O3 -fomit-frame-pointer -fno-strict-aliasing -fwrapv \
 	-DORANGE_PI_ONE -DALLWINNER_BARE_METAL -DNDEBUG \
-	-D__fastcall= -DLSB_FIRST=1 -DEMU_M68K \
-	-fno-exceptions -fno-rtti -fno-threadsafe-statics
+    -D__fastcall= -DLSB_FIRST=1 -DEMU_M68K \
+    -fno-exceptions -fno-rtti -fno-threadsafe-statics \
+    -Wno-write-strings   # r1822: вендор FBNeo — литералы в char* (стиль C++98)
+    # r1822: вендор FBNeo — register (C++17), неиспользуемые параметры/переменные,
+    # комментарии-в-комментарии; наш код по этим флагам чист (см. HANDOVER).
+CPS1_CXXFLAGS += -Wno-register -Wno-unused-parameter -Wno-comment -Wno-unused-variable
+# r1822: плюс стилевые (C++-часть FBNeo) — знаки, скобки, const, инициализаторы.
+CPS1_CXXFLAGS += -Wno-sign-compare -Wno-parentheses -Wno-ignored-qualifiers \
+	-Wno-missing-field-initializers -Wno-misleading-indentation
 
 # r1767: чистый FBNeo — единственное ядро 68000 это Musashi.
 M68K_IFACE_OBJ   := $(BUILD)/c1i_m68000_intf.o
@@ -1388,7 +1412,7 @@ $(BUILD)/c1cpu_upd7810.o: $(CPS1)/src/cpu/upd7810/upd7810.cpp | $(BUILD)
 # Taito (r1623): d_taitomisc (Rastan, Rainbow Islands, Volfied) + d_bublbobl +
 # d_arkanoid. IC-модули Taito (taito_ic/cchip/tc*) — общие для всех плат этой
 # ветки; звук YM3526 (только bublbobl). CPU: M68K/Z80/M6805 — уже в дереве.
-CPS1_TAI := d_taitomisc d_bublbobl d_arkanoid d_taitosj d_chaknpop d_lkage d_tnzs d_qix tnzs_prot taito taito_ic cchip pc080sn \
+CPS1_TAI := d_taitomisc d_bublbobl d_arkanoid d_taitosj d_chaknpop d_lkage d_tnzs d_qix d_asuka tnzs_prot taito taito_ic cchip pc080sn \
             pc090oj tc0100scn tc0110pcr tc0140syt tc0150rod tc0180vcu \
             tc0220ioc tc0280grd tc0360pri tc0480scp tc0510nio tc0640fio
 OBJ += $(addprefix $(BUILD)/c1ta_,$(addsuffix .o,$(CPS1_TAI)))
@@ -1584,6 +1608,8 @@ PICO_CFLAGS := -mcpu=cortex-a7 -mfpu=neon -mfloat-abi=softfp -marm -ffreestandin
 	-DEMU_M68K -D_USE_CZ80 -DLSB_FIRST -DBYTE_ORDER=LITTLE_ENDIAN \
 	-DFRONTEND_SUPPORTS_RGB565 -DUSE_16BPP_RENDERING \
 	-Wno-incompatible-pointer-types -Wno-implicit-function-declaration
+# r1822: вендор PicoDrive — стилевые сравнения и неиспользуемые параметры.
+PICO_CFLAGS += -Wno-sign-compare -Wno-unused-parameter -Wno-unused-variable
 
 # SH2 DRC (динкомпилятор): включён по умолчанию, как в эталонном PicoDrive
 # (defaultConfig.s_PicoOpt |= POPT_EN_DRC). Без DRC 32X на A7 исполняется

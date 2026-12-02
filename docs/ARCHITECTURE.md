@@ -1220,6 +1220,8 @@ arm-none-eabi-nm build/h3_bare.elf | grep -E "_bstart1|_bend1|_gb_heap|_coherent
 > r1815: `d_chaknpop`, `d_lkage` (Taito).
 > r1816: `d_tnzs`, `tnzs_prot` (TNZS, Arkanoid 2, Dr. Toppel).
 > r1817: `d_qix`, `6821pia` (Qix, Zoo Keeper, Slither).
+> r1818/r1819: сервисные входы (service2–4), маппинг по `szInfo`.
+> r1820: `d_asuka` (Cadash, Asuka, Galmedes).
 
 ## CPS-1 (Capcom Play System 1) — вендор для H3 bare-metal
 

@@ -1,8 +1,43 @@
-# HANDOVER — текущее состояние (r1819)
+# HANDOVER — текущее состояние (r1822)
 
 > Исторические ссылки на `docs/AUDIT/*` и старые `docs/AUDIT_2026-*.md` —
 > архив: файлы удалены, выводы перенесены в записи ниже;
 > (файл `AUDIT_2026-11-27_LAYERS.md` удалён).
+
+## r1822 — гигиена варнингов: 138 272 → 1 662
+
+- Причина шума: вендор FBNeo (C++98: литералы в `char*`) + GCC 15.2.1
+  (строже `-Wall -Wextra`), число росло с каждым добавленным драйвером.
+- Малые дельты с контрольными полными сборками:
+  1. `i2s.c` — `#pragma GCC diagnostic ignored "-Warray-bounds"` (106 ложных
+     на MMIO, address-zero).
+  2. Наши 6: `(void)rom_name`, `(void)game`, разбит `misleading` if в
+     `usb_kbd.c`, `__attribute__((unused))` в `h3_hdmi.c`, pragma вокруг
+     MMIO `a2600_host.cpp`, `(int)` в sign-compare `gw_host.cpp` → 0.
+  3. `CPS1_CXXFLAGS += -Wno-write-strings` (вендорные литералы) −136 тыс.
+  4. `-Wno-register -Wno-unused-parameter -Wno-comment -Wno-unused-variable`.
+  5. `CFLAGS/CXXFLAGS`: `-Wno-unused-*`, `-Wno-comment`, `-Wno-register`
+     (только C++), `-Wno-sign-compare -Wno-parentheses -Wno-ignored-qualifiers`,
+     `-Wno-misleading-indentation -Wno-missing-field-initializers -Wno-format
+     -Wno-int-conversion`, `-Wno-implicit-int -Wno-old-style-definition
+     -Wno-implicit-fallthrough`; точечно `PICO_CFLAGS`, `U4A` C++-правило.
+  6. Откат `-Wno-old-style-definition` из C++ (невалиден для C++, дал +284).
+- Итог: **1 662** (наши файлы — 0). Осталось осознанно: 269 «option valid
+  for C but not C++», 112 «macro redefined», 56 fallthrough, 165 old-style,
+  48 «enum not handled in switch» (полезный — не глушим).
+- Сборка: **27 771 100 Б**, `linkcheck: OK`, `r1822` в образе; код не менялся
+  по смыслу (pragma/касты/(void)), размер тот же.
+- Вендор не правился — только флаги в `Makefile`.
+
+## r1820 — Taito MISC: плата Asuka (Cadash, Asuka, Galmedes)
+
+- Вендорен `d_asuka.cpp` (33 драйвера: cchip, cadash/…, eto, asuka/…,
+  mofflott, galmedes, earthjkr/…, bonzeadv/…, jigkmgri). Зависимости
+  (68000, Z80, YM2151/2610, MSM5205, taito_ic, upd7810) уже в сборке.
+- `Makefile`: `CPS1_TAI := … d_asuka …`; `driverlist.h` +33.
+- ROM: `galmedes.zip` → `roms/taito` (15 zip).
+- Сборка: **27 771 100 Б**, `linkcheck: OK`, `r1820` в образе.
+- Стенд не проверялся.
 
 ## r1819 — ввод: маппинг по `szInfo`, а не по `szName`
 

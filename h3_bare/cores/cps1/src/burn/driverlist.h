@@ -2513,6 +2513,39 @@ extern struct BurnDriver BurnDrvKrama;
 extern struct BurnDriver BurnDrvComplexx;
 extern struct BurnDriver BurnDrvSlither;
 extern struct BurnDriver BurnDrvSlithera;
+// r1820: Taito Asuka (68000+Z80+YM2151/2610) — cadash/asuka/galmedes и др.
+extern struct BurnDriver BurnDrvCCHIP;
+extern struct BurnDriver BurnDrvCadash;
+extern struct BurnDriver BurnDrvCadashj;
+extern struct BurnDriver BurnDrvCadashj1;
+extern struct BurnDriver BurnDrvCadashjo;
+extern struct BurnDriver BurnDrvCadashu;
+extern struct BurnDriver BurnDrvCadashu1;
+extern struct BurnDriver BurnDrvCadashi;
+extern struct BurnDriver BurnDrvCadashf;
+extern struct BurnDriver BurnDrvCadashg;
+extern struct BurnDriver BurnDrvCadashgo;
+extern struct BurnDriver BurnDrvCadashp;
+extern struct BurnDriver BurnDrvCadashs;
+extern struct BurnDriver BurnDrvCadashso;
+extern struct BurnDriver BurnDrvEto;
+extern struct BurnDriver BurnDrvEtoa;
+extern struct BurnDriver BurnDrvAsuka;
+extern struct BurnDriver BurnDrvAsukaj;
+extern struct BurnDriver BurnDrvAsukaja;
+extern struct BurnDriver BurnDrvMofflott;
+extern struct BurnDriver BurnDrvGalmedes;
+extern struct BurnDriver BurnDrvEarthjkr;
+extern struct BurnDriver BurnDrvEarthjkra;
+extern struct BurnDriver BurnDrvEarthjkrb;
+extern struct BurnDriver BurnDrvEarthjkrp;
+extern struct BurnDriver BurnDrvBonzeadv;
+extern struct BurnDriver BurnDrvBonzeadvo;
+extern struct BurnDriver BurnDrvBonzeadvu;
+extern struct BurnDriver BurnDrvBonzeadvp;
+extern struct BurnDriver BurnDrvBonzeadvp2;
+extern struct BurnDriver BurnDrvJigkmgri;
+extern struct BurnDriver BurnDrvJigkmgria;
 extern struct BurnDriver BurnDrvSonicfgt;
 
 static struct BurnDriver* pDriver[] = {
@@ -4994,6 +5027,38 @@ static struct BurnDriver* pDriver[] = {
     &BurnDrvComplexx,
     &BurnDrvSlither,
     &BurnDrvSlithera,
+    &BurnDrvCCHIP,
+    &BurnDrvCadash,
+    &BurnDrvCadashj,
+    &BurnDrvCadashj1,
+    &BurnDrvCadashjo,
+    &BurnDrvCadashu,
+    &BurnDrvCadashu1,
+    &BurnDrvCadashi,
+    &BurnDrvCadashf,
+    &BurnDrvCadashg,
+    &BurnDrvCadashgo,
+    &BurnDrvCadashp,
+    &BurnDrvCadashs,
+    &BurnDrvCadashso,
+    &BurnDrvEto,
+    &BurnDrvEtoa,
+    &BurnDrvAsuka,
+    &BurnDrvAsukaj,
+    &BurnDrvAsukaja,
+    &BurnDrvMofflott,
+    &BurnDrvGalmedes,
+    &BurnDrvEarthjkr,
+    &BurnDrvEarthjkra,
+    &BurnDrvEarthjkrb,
+    &BurnDrvEarthjkrp,
+    &BurnDrvBonzeadv,
+    &BurnDrvBonzeadvo,
+    &BurnDrvBonzeadvu,
+    &BurnDrvBonzeadvp,
+    &BurnDrvBonzeadvp2,
+    &BurnDrvJigkmgri,
+    &BurnDrvJigkmgria,
     &BurnDrvSonicfgt,
 };
 #define CPS_DRV_COUNT (sizeof(pDriver) / sizeof(pDriver[0]))

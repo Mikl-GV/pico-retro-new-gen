@@ -28,6 +28,11 @@
 #include "h3_ccu.h"
 #include "i2s.h"
 #include "led.h"
+
+// r1821: GCC 15 ложно ругается -Warray-bounds на MMIO по константным
+// адресам (SRAM 0xA4/0xAC, 0x01C22000): «array subscript 0 outside ...
+// uint32_t[0]». Это не ошибка доступа — глушим только в этом файле.
+#pragma GCC diagnostic ignored "-Warray-bounds"
 #include "h3_hs_timer.h"
 
 extern int printf(const char* fmt, ...);

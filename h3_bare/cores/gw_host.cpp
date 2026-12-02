@@ -190,7 +190,7 @@ static int16_t gw_byte_to_pcm(uint8_t v) {
 // Потребление одного субкадра: 68 байт с index 0, затем copied=true (ядро
 // сдвинет буфер при следующем R-write).
 extern "C" void gw_audio_subframe(int16_t* dst) {
-    for (int i = 0; i < GW_AUDIO_BUFFER_LENGTH; i++)
+	for (int i = 0; i < (int)GW_AUDIO_BUFFER_LENGTH; i++)
         dst[i] = gw_byte_to_pcm(gw_audio_buffer[i]);
     gw_audio_buffer_copied = true;
 }
@@ -359,7 +359,8 @@ extern "C" void gw_stop(void) {
 
 // ---- точка входа диспетчера ----
 extern "C" void emu_run_gw(const uint8_t* rom, uint32_t size, const char* rom_name) {
-    emu_prepare();
+	(void)rom_name;   // r1822: имя не используется — убрать варнинг
+	emu_prepare();
     if (gw_init_game(rom, size) != 1) {
         printf("GW: init failed\n");
         return;

@@ -206,10 +206,14 @@ static void build_input(void) {
     // РОВНО один из двух: до r1530 ставились оба и позиция B была недостижима.
     static int diff_key_prev = 0;
     int diff_key = remap_kbd_pressed(REMAP_PLAT_A2600, BTN_DIFF, keys, n);
-    if (diff_key && !diff_key_prev) {
-        a2600_diff_expert = (uint8_t)!a2600_diff_expert;
-        *(volatile uint32_t*)0x70u = a2600_diff_expert;
-    }
+	if (diff_key && !diff_key_prev) {
+		a2600_diff_expert = (uint8_t)!a2600_diff_expert;
+		// r1822: ложный -Warray-bounds GCC 15 на MMIO 0x70.
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Warray-bounds"
+		*(volatile uint32_t*)0x70u = a2600_diff_expert;
+#pragma GCC diagnostic pop
+	}
     diff_key_prev = diff_key;
     ev.set(Event::ConsoleLeftDiffA, a2600_diff_expert ? 1 : 0);
     ev.set(Event::ConsoleLeftDiffB, a2600_diff_expert ? 0 : 1);
