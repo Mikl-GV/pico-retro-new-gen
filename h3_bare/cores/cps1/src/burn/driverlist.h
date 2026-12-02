@@ -2333,6 +2333,60 @@ extern struct BurnDriver BurnDrvTmht2pj;
 extern struct BurnDriver BurnDrvNbajamte;
 extern struct BurnDriver BurnDrvNspirit;
 extern struct BurnDriver BurnDrvSlyspy;
+// r1805: Data East DEC8-класс — Tumble Pop (deco16ic + 68000 + h6280).
+extern struct BurnDriver BurnDrvTumblep;
+extern struct BurnDriver BurnDrvTumblepj;
+// r1806: Data East на deco146 — Boogie Wings/Ragtime, Funky Jet/Sotsugyo.
+extern struct BurnDriver BurnDrvBoogwing;
+extern struct BurnDriver BurnDrvBoogwingu;
+extern struct BurnDriver BurnDrvBoogwinga;
+extern struct BurnDriver BurnDrvRagtime;
+extern struct BurnDriver BurnDrvRagtimea;
+extern struct BurnDriver BurnDrvFunkyjet;
+extern struct BurnDriver BurnDrvFunkyjeta;
+extern struct BurnDriver BurnDrvFunkyjeta2;
+extern struct BurnDriver BurnDrvFunkyjetj;
+extern struct BurnDriver BurnDrvSotsugyo;
+extern struct BurnDriver BurnDrvSotsugyok;
+// r1807: Data East CNinja (68000+Z80+h6280) — cninja/mutantf/edrandy/robocop2.
+extern struct BurnDriver BurnDrvCninja;
+extern struct BurnDriver BurnDrvCninja1;
+extern struct BurnDriver BurnDrvCninjau;
+extern struct BurnDriver BurnDrvCninjaa;
+extern struct BurnDriver BurnDrvJoemac;
+extern struct BurnDriver BurnDrvStoneage;
+extern struct BurnDriver BurnDrvCninjabl;
+extern struct BurnDriver BurnDrvMutantf;
+extern struct BurnDriver BurnDrvMutantf4;
+extern struct BurnDriver BurnDrvMutantf3;
+extern struct BurnDriver BurnDrvMutantf2;
+extern struct BurnDriver BurnDrvMutantf1;
+extern struct BurnDriver BurnDrvDeathbrd;
+extern struct BurnDriver BurnDrvEdrandy;
+extern struct BurnDriver BurnDrvEdrandy2;
+extern struct BurnDriver BurnDrvEdrandy1;
+extern struct BurnDriver BurnDrvEdrandyj;
+extern struct BurnDriver BurnDrvRobocop2;
+extern struct BurnDriver BurnDrvRobocop2u;
+extern struct BurnDriver BurnDrvRobocop2ua;
+extern struct BurnDriver BurnDrvRobocop2j;
+// r1808: Data East Rohga (deco16ic+68000+h6280) — rohga/wizdfire/nitrobal.
+extern struct BurnDriver BurnDrvRohga;
+extern struct BurnDriver BurnDrvRohga1;
+extern struct BurnDriver BurnDrvRohga2;
+extern struct BurnDriver BurnDrvRohgah;
+extern struct BurnDriver BurnDrvRohgau;
+extern struct BurnDriver BurnDrvWolffang;
+extern struct BurnDriver BurnDrvWizdfire;
+extern struct BurnDriver BurnDrvWizdfirea;
+extern struct BurnDriver BurnDrvWizdfireu;
+extern struct BurnDriver BurnDrvDarkseal2;
+extern struct BurnDriver BurnDrvSchmeisr;
+extern struct BurnDriver BurnDrvHangzo;
+extern struct BurnDriver BurnDrvNitrobal;
+extern struct BurnDriver BurnDrvNitrobala;
+extern struct BurnDriver BurnDrvNitrobalb;
+extern struct BurnDriver BurnDrvGunball;
 extern struct BurnDriver BurnDrvSonicfgt;
 
 static struct BurnDriver* pDriver[] = {
@@ -4647,6 +4701,56 @@ static struct BurnDriver* pDriver[] = {
     &BurnDrvNbajamte,
     &BurnDrvNspirit,
     &BurnDrvSlyspy,
+    &BurnDrvTumblep,
+    &BurnDrvTumblepj,
+    &BurnDrvBoogwing,
+    &BurnDrvBoogwingu,
+    &BurnDrvBoogwinga,
+    &BurnDrvRagtime,
+    &BurnDrvRagtimea,
+    &BurnDrvFunkyjet,
+    &BurnDrvFunkyjeta,
+    &BurnDrvFunkyjeta2,
+    &BurnDrvFunkyjetj,
+    &BurnDrvSotsugyo,
+    &BurnDrvSotsugyok,
+    &BurnDrvCninja,
+    &BurnDrvCninja1,
+    &BurnDrvCninjau,
+    &BurnDrvCninjaa,
+    &BurnDrvJoemac,
+    &BurnDrvStoneage,
+    &BurnDrvCninjabl,
+    &BurnDrvMutantf,
+    &BurnDrvMutantf4,
+    &BurnDrvMutantf3,
+    &BurnDrvMutantf2,
+    &BurnDrvMutantf1,
+    &BurnDrvDeathbrd,
+    &BurnDrvEdrandy,
+    &BurnDrvEdrandy2,
+    &BurnDrvEdrandy1,
+    &BurnDrvEdrandyj,
+    &BurnDrvRobocop2,
+    &BurnDrvRobocop2u,
+    &BurnDrvRobocop2ua,
+    &BurnDrvRobocop2j,
+    &BurnDrvRohga,
+    &BurnDrvRohga1,
+    &BurnDrvRohga2,
+    &BurnDrvRohgah,
+    &BurnDrvRohgau,
+    &BurnDrvWolffang,
+    &BurnDrvWizdfire,
+    &BurnDrvWizdfirea,
+    &BurnDrvWizdfireu,
+    &BurnDrvDarkseal2,
+    &BurnDrvSchmeisr,
+    &BurnDrvHangzo,
+    &BurnDrvNitrobal,
+    &BurnDrvNitrobala,
+    &BurnDrvNitrobalb,
+    &BurnDrvGunball,
     &BurnDrvSonicfgt,
 };
 #define CPS_DRV_COUNT (sizeof(pDriver) / sizeof(pDriver[0]))

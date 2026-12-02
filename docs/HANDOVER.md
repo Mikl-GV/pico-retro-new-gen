@@ -1,8 +1,59 @@
-# HANDOVER — текущее состояние (r1804)
+# HANDOVER — текущее состояние (r1808)
 
 > Исторические ссылки на `docs/AUDIT/*` и старые `docs/AUDIT_2026-*.md` —
 > архив: файлы удалены, выводы перенесены в записи ниже;
 > (файл `AUDIT_2026-11-27_LAYERS.md` удалён).
+
+## r1808 — Data East: плата Rohga (Rohga, Wizard Fire, Nitro Ball)
+
+- Вендорено: `d_rohga.cpp` (16 драйверов: rohga, wizdfire, nitrobal,
+  wolffang, darkseal2, schmeisr, hangzo, gunball + клоны). Зависимости —
+  68000, h6280, deco16ic, deco146, msm6295, YM2151 — уже в сборке.
+- `Makefile`: `CPS1_DE := … d_rohga …`; `driverlist.h` +16 записей.
+- ROM: `rohga.zip`, `wizdfire.zip`, `nitrobal.zip` → `roms/dataeast`
+  (в папке 13 zip).
+- Сборка: **27 486 332 Б**, `linkcheck: OK`, `r1808` в образе.
+- Стенд не проверялся.
+
+## r1807 — Data East: плата CNinja (Edward Randy, Robocop 2)
+
+- DECO32 (`captaven`, `nslashers`, `fghthist`, `dragngun`) **отложена**: файл
+  требует `arm_intf.h` и `decobsmt.h` — нужен ARM-CPU и BSMT2000, которых в
+  сборке нет.
+- Вендорено: `d_cninja.cpp` (21 драйвер: cninja/mutantf/edrandy/robocop2).
+  Зависимости — 68000, Z80, h6280, deco16ic, deco146, msm6295, YM2203/2151,
+  timer — уже в сборке.
+- `Makefile`: `CPS1_DE := … d_cninja …`; `driverlist.h` +21 запись.
+- ROM: `edrandy.zip`, `robocop2.zip` → `roms/dataeast`; клоны без zip.
+- Сборка: **27 447 068 Б**, `linkcheck: OK`, `r1807` в образе.
+- Стенд не проверялся.
+
+## r1806 — Data East: платы deco146 (Boogie Wings, Funky Jet)
+
+- Вендорено: `d_boogwing.cpp` (boogwing/boogwingu/boogwinga, ragtime/ragtimea),
+  `d_funkyjet.cpp` (funkyjet/…, sotsugyo/sotsugyok). Зависимости (deco146,
+  deco16ic, msm6295, ym2151, h6280) уже в сборке.
+- `Makefile`: `CPS1_DE := … d_boogwing d_funkyjet …`; `driverlist.h` +11
+  записей.
+- ROM: `boogwing.zip`, `funkyjet.zip` → `roms/dataeast`; ragtime/sotsugyo —
+  драйверы без zip (появятся после добавления ROM).
+- Сборка: **27 398 884 Б**, `linkcheck: OK`, `r1806` в образе.
+- Стенд не проверялся.
+
+## r1805 — Data East 68K: первый шаг, DEC8 (Tumble Pop)
+
+- Разведка: «Data East 68K» — не одно ядро, а 15 плат (`d_actfancr`,
+  `d_boogwing`, `d_brkthru`, `d_deco32`, `d_darkseal`, `d_dassault`,
+  `d_cninja`, `d_funkyjet`, `d_dec8`, `d_deco156`, `d_kchamp`, `d_rohga`,
+  `d_simpl156`, `d_kingofbox`, `d_tumblep`, `d_cbuster`); часть — 6502
+  (`kchamp`, `ringking`). Начал с DEC8-класса.
+- Вендорено из `d025cfc`: `deco16ic.{cpp,h}`, `deco146.{cpp,h}` (требуется
+  deco16ic), `d_tumblep.cpp` (tumblep, tumblepj; deco16ic + 68000 + h6280).
+- `Makefile`: `CPS1_DE := d_dec0 d_karnov d_tumblep deco16ic deco146`;
+  `driverlist.h`: `BurnDrvTumblep`, `BurnDrvTumblepj`.
+- ROM: `tumblep.zip` → `roms/dataeast` (tumblepj — клон, родитель tumblep).
+- Сборка: **27 375 772 Б**, `linkcheck: OK`, `r1805` в образе.
+- Стенд не проверялся. Следующий шаг — платы с deco146 (boogwing, funkyjet).
 
 ## r1804 — digdug: драйвер в списке, система по папке ROM
 

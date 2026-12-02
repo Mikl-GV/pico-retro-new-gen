@@ -1207,6 +1207,11 @@ arm-none-eabi-nm build/h3_bare.elf | grep -E "_bstart1|_bend1|_gb_heap|_coherent
 
 ## Вендоринг FBNeo
 
+> r1805: Data East — `deco16ic`, `deco146`, `d_tumblep` (DEC8).
+> r1806: `d_boogwing`, `d_funkyjet` (платы deco146).
+> r1807: `d_cninja` (CNinja); DECO32 отложена — нужен ARM CPU.
+> r1808: `d_rohga` (Rohga/Wizard Fire/Nitro Ball).
+
 ## CPS-1 (Capcom Play System 1) — вендор для H3 bare-metal
 
 Источник: **FinalBurn Neo** — https://github.com/finalburnneo/FBNeo

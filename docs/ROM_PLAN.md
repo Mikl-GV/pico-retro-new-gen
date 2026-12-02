@@ -30,7 +30,7 @@
 | Toaplan | `toaplan` | 17 | 17 | `batrider`, `grindstm` добавлены |
 | Cave 68K | `cave` | 10 | 10 | `agallet`, `ddonpach`, `sailormn` добавлены |
 | Psikyo PS3 | `psikyo` | 3 | 3 | — |
-| Data East DEC0 | `dataeast` | 5 | 5 | +`slyspy` (r1803) |
+| Data East DEC0 | `dataeast` | 13 | 13 | +`slyspy`, `tumblep`, `boogwing`, `funkyjet`, `edrandy`, `robocop2`, `rohga`, `wizdfire`, `nitrobal` (r1803–r1808) |
 | Irem M72 | `irem` | 8 | 8 | +`nspirit` (r1803) |
 | Midway T-unit | `midway` | 3 | 3 | +`nbajamte` (r1803) |
 | Namco | `namco` | 33 | 33 | +10 (r1803) |
@@ -38,7 +38,7 @@
 | Sega System C2/24 | `segac2` | 5 | 5 | +`sonicfgt` (r1803) |
 | Sega System 1/Zaxxon | `segasys1` | 9 | 9 | +6 (r1801) |
 | Arcade | `arcade` | 4 | 4 | — |
-| **Итого** | | **301** | **300** | без драйвера только `mmatrix` |
+| **Итого** | | **309** | **308** | без драйвера только `mmatrix` |
 
 ## 3. Собраны, но не в меню (0; закрыто в r1803)
 
@@ -63,8 +63,10 @@ Konami (`blswhstl`, `punkshot2`, `tmnt2pj` → `konami`), T-unit (`nbajamte` →
 1. **r1803 — включить 17 собранных (выполнено).** `driverlist.h` +
    host-фильтры уже покрывали эти HARDWARE; ROM разнесены, сборка
    `linkcheck: OK`. Осталась проверка на стенде.
-2. **V4 — Data East 68K (~20 сетов).** Вендоринг драйверов и рендера DEC0,
-   профиль `draw`.
+2. **Data East 68K (r1805–r1808):** DEC8 (`tumblep`), deco146 (`boogwing`,
+   `funkyjet`), CNinja (`edrandy`, `robocop2`), Rohga (`rohga`, `wizdfire`,
+   `nitrobal`) в сборе. DECO32 отложена (нужен ARM CPU). Далее — actfancr,
+   brkthru, darkseal, dassault, cbuster.
 3. **V6 — 6502/6809/custom (~123).** По подгруппам: Galaxian (Z80), Konami
    6809, Atari/Williams. Каждая подгруппа — отдельная версия.
 4. **Тяжёлый рендер — System 32 и Super Scaler (7).** CPU 68K уже есть,
