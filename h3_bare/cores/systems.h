@@ -94,6 +94,20 @@ static const system_entry_t systems[] = {
 // r1670: Irem M72 (R-Type, R-Type II, Image Fight, X Multiply, Gallop и др.) —
 // V30 + Z80, папка /roms/irem на общем FBNeo-хосте (run_cps).
 SYS("irem",       "Irem (Arcade)",                ARCADE,   READY),
+// r1787: Konami 68000 (TMNT, X-Men, The Simpsons, Vendetta, G.I. Joe,
+// Sunset Riders) — 68000 + Z80 + KONAMI_CPU, папка /roms/konami.
+SYS("konami",     "Konami (Arcade)",              ARCADE,   READY),
+// r1788: Sega System C2 (Columns, Puyo Puyo 1/2) и System 24 (Gain Ground,
+// Hot Rod, Bonanza Bros) — 68000+Z80, папка /roms/segac2.
+SYS("segac2",     "Sega System C2/24",            ARCADE,   READY),
+// r1793: Irem M92/M107 (Hook, In the Hunt, R-Type Leo, Gunforce 1/2,
+// Undercover Cops, Ninja Baseball Batman, Lethal Thunder, Dream Soccer '94) —
+// V33 (nec) + GA20, папка /roms/m92.
+SYS("m92",        "Irem M92/M107",                ARCADE,   READY),
+// r1799: Sega System 1 (Flicky, My Hero, Wboy, Choplift, Congo Bongo) и
+// Zaxxon (Zaxxon, Super Zaxxon, Futspy, Ixion, Tip Top) — Z80 + i8751,
+// звук SN76496/сэмплы, папка /roms/segasys1.
+SYS("segasys1",   "Sega System 1/Zaxxon",          ARCADE,   READY),
     SYS("cave",       "Cave (68K) STGs",              ARCADE,   READY),
     // -- Компьютеры --
     SYS("zxspectrum", "ZX Spectrum 48k/128k",        COMPUTER, READY),

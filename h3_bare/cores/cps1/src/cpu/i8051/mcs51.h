@@ -88,29 +88,52 @@ struct _ds5002fp_config
 /***************************************************************************
     FUNCTION PROTOTYPES
 ***************************************************************************/
-extern void mcs51_init(void);			/* Initialize cpu */
-extern void mcs51_reset(void);			/* Reset registers to the initial values */
-extern void mcs51_exit(void); 			/* Shut down CPU core */
+extern void  mcs51_init(void);			/* Initialize cpu */
+extern void  mcs51_reset(void);			/* Reset registers to the initial values */
+extern void  mcs51_exit(void); 			/* Shut down CPU core */
 extern INT32 mcs51Run(int cycles);		/* /12 ! Execute cycles - returns number of cycles actually run */
-extern void mcs51RunEnd(void);			/* stop execution */
-extern void mcs51_set_irq_line(int irqline, int state);
+extern void  mcs51RunEnd(void);			/* stop execution */
+extern INT32 mcs51TotalCycles();
+extern void  mcs51NewFrame();
+extern INT32 mcs51Idle(INT32 cycles);
+
+void mcs51_set_program_data(UINT8 *rom);
+
+void mcs51_set_irq_line(int irqline, int state);
 void mcs51_iram_fill(UINT8 *src, UINT32 size);
 void mcs51_iram_get(UINT8 *dst, UINT32 size);
 void mcs51_set_write_handler(void (*pointer)(INT32,UINT8));
 void mcs51_set_read_handler(UINT8 (*pointer)(INT32));
+void mcs51_set_forced_input(INT32 select, UINT8 data);
+UINT8 *mcs51_get_iram();
 void mcs51_scan(INT32 nAction);
-extern UINT8 *mcs51_program_data;
-/* r0.383: адаптеры под System 16 API */
-extern INT32 mcs51TotalCycles(void);
-extern INT32 mcs51Idle(INT32 cycles);   /* r1670: idle-такт (Irem M72 i8751) */
-extern void mcs51NewFrame(void);
-extern void mcs51_set_program_data(UINT8* pData);
+
+//-----------------------------------------------
+// multi-cpu support
+void mcs51Init(INT32 cpu);
+void ds5002fpInit(INT32 cpu, UINT8 mcon, UINT8 rpctl, UINT8 crc);
+void i80c51Init(INT32 cpu);
+void i8052Init(INT32 cpu);
+void i80c52Init(INT32 cpu);
+void mcs51Open(INT32 nCpu);
+void mcs51Close();
+INT32 mcs51GetActive();
+//-----------------------------------------------
+
+void i80c51_init();
+void i8052_init();
+void i80c52_init();
+void mcs51_set_serial_tx_callback(void  (*callback)(UINT8 data));
+void mcs51_set_serial_rx_callback(UINT8 (*callback)());
 
 extern void ds5002fp_init(UINT8 mcon, UINT8 rpctl, UINT8 crc); // default: 0, 0, 0
 #define ds5002fp_reset                  mcs51_reset
 #define ds5002fp_exit                   mcs51_exit
 #define ds5002fpRun                     mcs51Run
 #define ds5002fpRunEnd                  mcs51RunEnd
+#define ds5002fpTotalCycles             mcs51TotalCycles
+#define ds5002fpNewFrame                mcs51NewFrame
+#define ds5002fpIdle                    mcs51Idle
 #define ds5002fp_set_irq_line           mcs51_set_irq_line
 #define ds5002fp_set_write_handler      mcs51_set_write_handler
 #define ds5002fp_set_read_handler       mcs51_set_read_handler

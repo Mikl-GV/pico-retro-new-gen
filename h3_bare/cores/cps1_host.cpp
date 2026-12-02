@@ -120,18 +120,23 @@ extern UINT8 NeoDiag[2];
 // scanline'ы прямо в pTransDraw шириной 400). Буфер g_frame на 384×320 слов
 // его вмещает (400·256 = 102400 < 122880), отдельный массив не нужен.
 #define CPS_MID_W 400
+// r1789: Sega System 24 отдаёт full 496×384 (Gain Ground — вся область платы;
+// FBNeo показывает этот кадр как есть). Буфер кадра и GSU-конвертер
+// рассчитаны на максимум 496×384; остальные системы до него не дотягивают.
+#define CPS_MAX_W 496
+#define CPS_MAX_H 384
 #define FB_ADDR ((uint32_t*)0x5F900000u)
 #define FB_W    1024
 #define FB_H    600
 static struct {
-    uint16_t frame[CPS1_W * 320];
+    uint16_t frame[CPS_MAX_W * CPS_MAX_H];
     // r1652 (A-01): guard ВНУТРИ структуры — линкер не может переставить его
     // перед кадром; любая запись за 320-ю строку попадёт сюда, а не в
     // nNeoSMARNGAddress (в ELF кадр примыкает к переменным NEOGEO).
     uint8_t guard[256];
 } g_frame_mem __attribute__((aligned(16)));
 #define g_frame g_frame_mem.frame
-_Static_assert(CPS1_W * 320 * sizeof(uint16_t) == 0x3C000, "g_frame: размер кадра не 0x3C000");
+_Static_assert(CPS_MAX_W * CPS_MAX_H * sizeof(uint16_t) == 0x5D000, "g_frame: размер кадра не 0x5D000");
 static int g_frame_h = CPS1_H;   // высота активного кадра: 224 (CPS/NEO) или 320 (Toaplan вертик.)
 static int g_frame_w = 0;        // ширина активного кадра: 0 = брать из nBurnPitch (питч 320)
 // r1624: драйвер объявлен BDF_ORIENTATION_FLIPPED — монитор ставили вверх
@@ -150,7 +155,7 @@ static int g_arc_flip = 0;
 // перекалибруется при смене w/h (урок r1506 — MD «строки разъехались»).
 // r1683: два буфера — видеоконвейер на CPU1 (см. arc_vid_worker_poll).
 // CPU1 заполняет один, DE2 читает другой; переключение — h3_de2_ui_set_addr.
-static uint32_t cps_rgb32[2][CPS1_W * 320] __attribute__((aligned(4), section(".rgb_hi")));
+static uint32_t cps_rgb32[2][CPS_MAX_W * CPS_MAX_H] __attribute__((aligned(4), section(".rgb_hi")));
 // r1512: активен ли аппаратный DE2 GSU (для run_cps — не звать программный
 // host_render_frame). file-static — переживает сессии, сбрасывается в run_cps
 // при входе (урок r1496: без сброса повторный запуск = чёрный экран).
@@ -530,12 +535,12 @@ static void host_render_frame(void)
 {
     const uint16_t* src = (const uint16_t*)pBurnDraw;
     if (!src) return;
-    int cols = g_frame_w > 0 && g_frame_w <= CPS_MID_W ? g_frame_w : (nBurnPitch >> 1);
-    if (cols <= 0 || cols > CPS_MID_W) cols = CPS_MID_W;
+    int cols = g_frame_w > 0 && g_frame_w <= CPS_MAX_W ? g_frame_w : (nBurnPitch >> 1);
+    if (cols <= 0 || cols > CPS_MAX_W) cols = CPS_MAX_W;
     int rows = g_frame_h;
-    if (rows <= 0 || rows > 320) rows = CPS1_H;
+    if (rows <= 0 || rows > CPS_MAX_H) rows = CPS1_H;
     int sstride = nBurnPitch >> 1;
-    if (sstride <= 0 || sstride > CPS_MID_W) sstride = cols;
+    if (sstride <= 0 || sstride > CPS_MAX_W) sstride = cols;
     uint32_t* dst = FB_ADDR;
 
     lut_init();
@@ -834,15 +839,15 @@ static void cps_render_frame(void) {
     extern int g_cpu1_started;
     const uint16_t* src = (const uint16_t*)pBurnDraw;
     if (!src) return;
-    int w = g_frame_w > 0 && g_frame_w <= CPS_MID_W ? g_frame_w : (nBurnPitch >> 1);
-    if (w <= 0 || w > CPS_MID_W) w = CPS_MID_W;
+    int w = g_frame_w > 0 && g_frame_w <= CPS_MAX_W ? g_frame_w : (nBurnPitch >> 1);
+    if (w <= 0 || w > CPS_MAX_W) w = CPS_MAX_W;
     int h = g_frame_h;
-    if (h <= 0 || h > 320) h = CPS1_H;
-    // cps_rgb32 — 2×CPS1_W*320 слов: 400×256 T-unit укладывается (102400).
-    // Шире/выше — программный путь, слой GSU не поднимаем.
-    if ((size_t)w * (size_t)h > (size_t)CPS1_W * 320) return;
+    if (h <= 0 || h > CPS_MAX_H) h = CPS1_H;
+    // cps_rgb32 — 2×496×384 слов (максимум S24): 400×256 T-unit и
+    // 496×384 Gain Ground укладываются. Шире/выше — программный путь.
+    if ((size_t)w * (size_t)h > (size_t)CPS_MAX_W * CPS_MAX_H) return;
     int sstride = nBurnPitch >> 1;
-    if (sstride <= 0 || sstride > CPS1_W) sstride = w;
+    if (sstride <= 0 || sstride > CPS_MAX_W) sstride = w;
     // r1512: размер сменился (или слой ещё не настроен) — перекалибровка GSU.
     // Первый кадр сессии всегда синхронный (в буфер 0): есть что показать, пока
     // CPU1 заполняет буфер 1 (задержка конвейера ~1 кадр).
@@ -859,9 +864,7 @@ static void cps_render_frame(void) {
             g_cps_hw_scaler_active = 1;
             g_cps_gsu_w = w;
             g_cps_gsu_h = h;
-            emulog_field("ARC", "scaler", "DE2 GSU 32bpp %dx%d->%dx%d", w, h, dw, dh);
         } else {
-            emulog_field("ARC", "scaler", "fallback CPU host_render_frame");
             return;
         }
         // Сброс конвейера: буфер 0 показан («задача 0»), почта на 0. CPU1 в
@@ -947,9 +950,16 @@ static int g_taito    = 0;    // активен Taito-драйвер (misc/F2-к
 static int g_de       = 0;    // активен Data East (DEC0: robocop/baddudes/hbarrel, Karnov, r1626)
 static int g_psikyo   = 0;    // активен Psikyo PS3 (s1945, tengai, r1627)
 static int g_mid      = 0;    // активен Midway T-unit (MK/MK2, r1660)
-static int g_irem     = 0;    // активен Irem M72 (rtype/rtype2/imgfight, r1670)
+static int g_irem    = 0;    // активен Irem M72 (rtype/rtype2/imgfight, r1670)
+static int g_m92     = 0;    // активен Irem M92/M107 (hook/inthunt/rtypeleo, r1793)
+static int g_kon     = 0;    // активен Konami 68000 (tmnt/xmen/simpsons/vendetta/gijoe, r1787)
+static int g_c2      = 0;    // активен Sega System C2 (columns/puyo, r1788)
+static int g_s24     = 0;    // активен Sega System 24 (gground/hotrod/bnzabros, r1788)
+static int g_sys1    = 0;    // активен Sega System 1 (flicky/myhero/congo, r1799)
+static int g_zax     = 0;    // активен Sega Zaxxon (zaxxon/szaxxon/futspy/ixion, r1799)
 static int g_nam_log_done = 0;   // диагностика name-based ввода: слоты уже напечатаны
 static int g_cps_hw_tried = 0;      // попытка поднять DE2 GSU уже была
+static int g_cps_scaler_logged = 0; // r1789: путь рендера (hw/sw) выведен в лог
 
 struct HostPad {
     unsigned up, down, left, right, a, b, c, d, start, select, kick1, kick2, kick3, service;
@@ -1300,7 +1310,7 @@ static void host_update_input(void)
         toa_write_input(&p1, &p2);
 
     // --- Namco/Taito/Data East/Psikyo: по списку входов драйвера каждый кадр ---
-    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem) nam_write_input(&p1, &p2);
+    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_c2 || g_s24 || g_sys1 || g_zax) nam_write_input(&p1, &p2);
 }
 
 // снять суффикс .zip/.ZIP
@@ -1350,6 +1360,8 @@ static void arc_dip_defaults(void)
 // эмулированный кадр; если реальный кадр длиннее номинала (fps ниже), кольцо
 // I2S пустеет. Тянем блок линейно до 48000*dt реального времени: звук идёт
 // синхронно с игрой (лёгкое понижение тона при просадке), кольцо не пустеет.
+// r1795: потолок растяжения поднят с +25% до +50% (кадры до 25 мс), dt
+// ограничен 30 мс — иначе пауза растягивала блок и тон уезжал в разы.
 static int16_t s_rs_buf[2 * 2600];
 static uint32_t s_last_audio_us;
 
@@ -1359,11 +1371,14 @@ static void host_audio_push(const int16_t* src, int n)
 
     uint32_t now = h3_hs_timer_lo_us();
     uint32_t dt = s_last_audio_us ? (now - s_last_audio_us) : (uint32_t)emu_period_us;
+    // r1795: пауза/лаг не должны растягивать блок в разы — потолок 30 мс
+    // (при 60 Гц это 1440 пар, выше любого реального кадра M92/M107).
+    if (dt > 30000u) dt = 30000u;
     s_last_audio_us = now;
 
     int target = (int)(((uint64_t)48000u * (uint64_t)dt + 500000u) / 1000000u);
     int lo = n - (n >> 3);          // -12.5%
-    int hi = n + (n >> 2);          // +25%
+    int hi = n + (n >> 1);          // +50%: кадры до 25 мс без недолива
     if (target < lo) target = lo;
     if (target > hi) target = hi;
     if (target < 2) target = 2;
@@ -1548,7 +1563,17 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
                    hw == HARDWARE_SNK_NEOCD  || hw == HARDWARE_SNK_DEDICATED_PCB) ? 1 : 0;
     g_toa = ((BurnDrvGetHardwareCode() & 0xFF000000) == HARDWARE_PREFIX_TOAPLAN) ? 1 : 0;
     g_cave = ((BurnDrvGetHardwareCode() & 0xFF000000) == HARDWARE_PREFIX_CAVE) ? 1 : 0;
-    g_sega = ((BurnDrvGetHardwareCode() & 0xFF000000) == HARDWARE_PREFIX_SEGA) ? 1 : 0;
+    // r1788: Sega System C2 (HARDWARE_SEGA_MISC = 0x030Axxxx) и System 24
+    // (0x030Bxxxx) идут с префиксом SEGA, но это другие платы: у S16 свой
+    // путь кадра/ввода, поэтому вычитаем их из g_sega по точному коду.
+    // r1799: код HARDWARE_SEGA_MISC делят C2 и Zaxxon — различаем по
+    // DRV_SYSTEM («C» у C2, «Zaxxon» у Zaxxon/Super Zaxxon/Futspy/Ixion/
+    // Congo Bongo); System 1 идёт отдельным HARDWARE_SEGA_SYSTEM1 (0x0309).
+    g_zax  = (hw == HARDWARE_SEGA_MISC && !strcmp(BurnDrvGetTextA(DRV_SYSTEM), "Zaxxon")) ? 1 : 0;
+    g_c2   = (hw == HARDWARE_SEGA_MISC && !g_zax) ? 1 : 0;
+    g_sys1 = (hw == HARDWARE_SEGA_SYSTEM1) ? 1 : 0;
+    g_s24  = (hw == HARDWARE_SEGA_SYSTEM24) ? 1 : 0;
+    g_sega = (((BurnDrvGetHardwareCode() & 0xFF000000) == HARDWARE_PREFIX_SEGA) && !g_c2 && !g_s24 && !g_sys1 && !g_zax) ? 1 : 0;
     // r1612/r1614: Namco — по префиксу железа: System 1/86 — MISC_PRE90S,
     // System 2 — MISC_POST90S, Pac-Man/Galaxian — своими префиксами. Только не
     // NeoGeo/Toaplan/Cave/Sega: у них свои регистры ввода.
@@ -1575,14 +1600,21 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         g_mid = (pf == HARDWARE_PREFIX_MIDWAY) ? 1 : 0;
         // r1670: Irem M72 (HARDWARE_IREM_M72 = 0x1103xxxx) — V30+Z80, кадр
         // 384×256, входы по стандартным именам («P1 Button 1»).
-        g_irem = (pf == HARDWARE_PREFIX_IREM) ? 1 : 0;
+        // r1793: Irem M92/M107 (HARDWARE_IREM_M92/MISC) — V33 (nec), GA20;
+        // из g_irem исключены, иначе шли бы по M72-ветке кадра.
+        g_m92 = (hw == HARDWARE_IREM_M92 || hw == HARDWARE_IREM_MISC) ? 1 : 0;
+        g_irem = ((pf == HARDWARE_PREFIX_IREM) && !g_m92) ? 1 : 0;
+        // r1787: Konami 68000 (HARDWARE_PREFIX_KONAMI = 0x03xxxxxx) — TMNT,
+        // X-Men, Simpsons, Vendetta, G.I. Joe, Sunset Riders. Входы объявлены
+        // по именам «P1 Fire N» (их понимает nam_write_input), кадр 320×224.
+        g_kon = (pf == HARDWARE_PREFIX_KONAMI) ? 1 : 0;
     }
 
     // r1615: DIP до init — драйвер читает их в DrvDoReset внутри BurnDrvInit.
     // Namco/Taito/Data East/Psikyo: дефолты из таблиц драйвера
     // (Service Mode/Coinage/Free Play). Остальным не включаем — годами жили
     // с нулевыми DIP.
-    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem)
+    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_c2 || g_s24 || g_sys1 || g_zax)
         arc_dip_defaults();
 
     // r1654: Normal-путь FBNeo для YM2610 (gunbird): чип рендерится сразу в
@@ -1848,6 +1880,29 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         g_frame_h = fh;
         printf("MID: game %s full=%dx%d -> %dx%d pitch=%d\n",
                game, (int)fw, (int)fh, g_frame_w, g_frame_h, (int)nBurnPitch);
+    } else if (g_m92) {
+        // r1793: Irem M92/M107 (Hook, In the Hunt, R-Type Leo, Gunforce,
+        // Undercover Cops, Ninja Baseball Batman, Lethal Thunder, Dream
+        // Soccer '94) — кадр до 384×256, драйвер отдаёт его BurnTransferCopy
+        // как есть (pitch = ширина). Лимит — общий CPS_MAX (496×384).
+        INT32 fw = 0, fh = 0;
+        BurnDrvGetFullSize(&fw, &fh);
+        if (fh <= 0 || fh > CPS_MAX_H || fw <= 0 || fw > CPS_MAX_W) {
+            fb_clear();
+            fb_text_center("FBNeo: frame too big", 210, 2, 0x00FF4444);
+            fb_text_center(game, 250, 2, 0x00FFFFFF);
+            fb_flush();
+            BurnDrvExit();
+            emulog_field("ARC", "init", "FAILED: frame too big (%dx%d)", (int)fw, (int)fh);
+            emulog_end("ARC");
+            emu_audio_stop();
+            return;
+        }
+        nBurnPitch = fw * 2;
+        g_frame_w = fw;
+        g_frame_h = fh;
+        printf("M92: game %s full=%dx%d -> %dx%d pitch=%d\n",
+               game, (int)fw, (int)fh, g_frame_w, g_frame_h, (int)nBurnPitch);
     } else if (g_irem) {
         // r1670: Irem M72 (R-Type, R-Type II, Image Fight…) — кадр 384×256,
         // драйвер рисует его BurnTransferCopy как есть (pitch = ширина).
@@ -1871,6 +1926,75 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         g_frame_h = fh;
         printf("IRM: game %s full=%dx%d -> %dx%d pitch=%d\n",
                game, (int)fw, (int)fh, g_frame_w, g_frame_h, (int)nBurnPitch);
+    } else if (g_kon) {
+        // r1787: Konami 68000 (TMNT, X-Men, Simpsons, Vendetta, G.I. Joe,
+        // Sunset Riders) — кадр 320×224, драйвер отдаёт его BurnTransferCopy
+        // как есть (pitch = ширина). Панель в порте горизонтальная: поворот
+        // не нужен, g_rot у этих драйверов нет.
+        INT32 fw = 0, fh = 0;
+        BurnDrvGetFullSize(&fw, &fh);
+        if (fh <= 0 || fh > 320 || fw <= 0 || fw > CPS1_W) {
+            fb_clear();
+            fb_text_center("FBNeo: frame too big", 210, 2, 0x00FF4444);
+            fb_text_center(game, 250, 2, 0x00FFFFFF);
+            fb_flush();
+            BurnDrvExit();
+            emulog_field("ARC", "init", "FAILED: frame too big (%dx%d)", (int)fw, (int)fh);
+            emulog_end("ARC");
+            emu_audio_stop();
+            return;
+        }
+        nBurnPitch = fw * 2;
+        g_frame_w = fw;
+        g_frame_h = fh;
+        printf("KON: game %s full=%dx%d -> %dx%d pitch=%d\n",
+               game, (int)fw, (int)fh, g_frame_w, g_frame_h, (int)nBurnPitch);
+    } else if (g_c2 || g_s24) {
+        // r1788: Sega System C2 (Columns, Puyo Puyo 1/2) и System 24
+        // (Gain Ground, Hot Rod, Bonanza Bros) — драйвер отдаёт кадр
+        // 320×224 через BurnTransferCopy как есть (pitch = ширина).
+        INT32 fw = 0, fh = 0;
+        BurnDrvGetFullSize(&fw, &fh);
+        if (fh <= 0 || fh > CPS_MAX_H || fw <= 0 || fw > CPS_MAX_W) {
+            fb_clear();
+            fb_text_center("FBNeo: frame too big", 210, 2, 0x00FF4444);
+            fb_text_center(game, 250, 2, 0x00FFFFFF);
+            fb_flush();
+            BurnDrvExit();
+            emulog_field("ARC", "init", "FAILED: frame too big (%dx%d)", (int)fw, (int)fh);
+            emulog_end("ARC");
+            emu_audio_stop();
+            return;
+        }
+        nBurnPitch = fw * 2;
+        g_frame_w = fw;
+        g_frame_h = fh;
+        printf("%s: game %s full=%dx%d -> %dx%d pitch=%d\n",
+               g_c2 ? "C2" : "S24", game, (int)fw, (int)fh,
+               g_frame_w, g_frame_h, (int)nBurnPitch);
+    } else if (g_sys1 || g_zax) {
+        // r1799: Sega System 1 (Flicky, My Hero, Wboy, Congo Bongo — 256×224)
+        // и Zaxxon (Zaxxon/Super Zaxxon/Futspy/Ixion — 224×256, монитор
+        // вертикальный). Драйвер отдаёт кадр BurnTransferCopy как есть.
+        INT32 fw = 0, fh = 0;
+        BurnDrvGetFullSize(&fw, &fh);
+        if (fh <= 0 || fh > CPS_MAX_H || fw <= 0 || fw > CPS_MAX_W) {
+            fb_clear();
+            fb_text_center("FBNeo: frame too big", 210, 2, 0x00FF4444);
+            fb_text_center(game, 250, 2, 0x00FFFFFF);
+            fb_flush();
+            BurnDrvExit();
+            emulog_field("ARC", "init", "FAILED: frame too big (%dx%d)", (int)fw, (int)fh);
+            emulog_end("ARC");
+            emu_audio_stop();
+            return;
+        }
+        nBurnPitch = fw * 2;
+        g_frame_w = fw;
+        g_frame_h = fh;
+        printf("%s: game %s full=%dx%d -> %dx%d pitch=%d\n",
+               g_zax ? "ZAX" : "S1", game, (int)fw, (int)fh,
+               g_frame_w, g_frame_h, (int)nBurnPitch);
     } else {
         nBurnPitch = CPS1_W * 2;
         g_frame_h = CPS1_H;
@@ -1887,6 +2011,7 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     g_nam_log_done = 0;      // диагностика Namco-ввода печатается на каждую игру
     nam_input_reset();       // r1697: полярность полей ввода снимается заново
     g_cps_hw_tried = 0;      // DE2 GSU пробуем заново
+    g_cps_scaler_logged = 0; // r1789: строку «через какой скалер» — заново
     host_render_reset();     // иначе поля кадра не перерисуются (старый фон)
     // r1512: LUT RGB565→XRGB8888 нужна и программному пути, и GSU.
     lut_init();
@@ -1914,6 +2039,12 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         else if (g_psikyo) { tag = "PSI"; svc = 1; }
         else if (g_mid) { tag = "MID"; svc = 1; }
         else if (g_irem) { tag = "IRM"; svc = 1; }
+        else if (g_m92) { tag = "M92"; svc = 1; }
+        else if (g_kon) { tag = "KON"; svc = 1; }
+        else if (g_c2) { tag = "C2"; svc = 1; }
+        else if (g_s24) { tag = "S24"; svc = 1; }
+        else if (g_sys1) { tag = "S1"; svc = 1; }
+        else if (g_zax) { tag = "ZAX"; svc = 1; }
         if (tag)
             printf("%s keys: P1 arrows+Z/X/C, 1=Start, 5=Coin%s; P2 WASD+J/K/L, 2=Start, 6=Coin;%s ESC x3=exit\n",
                    tag, svc ? ", T=Service" : "", svc ? " pad A/B/C, X=Coin;" : "");
@@ -1994,6 +2125,17 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         if (!g_cps_hw_scaler_active)
             host_render_frame();
 
+        // r1789: одна строка за сессию — каким путём идёт кадр: аппаратный
+        // DE2 GSU или программный contain на CPU. Раньше путь нужно было
+        // вычислять по строке «scaler:» из cps_render_frame, которая при
+        // успешном GSU печаталась, а при программном пути — только если
+        // cps_render_frame до него дошла.
+        if (!g_cps_scaler_logged) {
+            g_cps_scaler_logged = 1;
+            emulog_field("ARC", "scaler", "%s %dx%d",
+                         g_cps_hw_scaler_active ? "hw DE2 GSU" : "sw CPU host_render_frame",
+                         g_frame_w, g_frame_h);
+        }
 
         fb_flush();
         emu_throttle();
@@ -2087,6 +2229,36 @@ void emu_run_midway(const uint8_t* rom, uint32_t size, const char* rom_name)
 void emu_run_irem(const uint8_t* rom, uint32_t size, const char* rom_name)
 {
     run_cps("/roms/irem", rom, size, rom_name);
+}
+
+// Irem M92/M107 (r1793): d_m92 (Hook, In the Hunt, R-Type Leo, Gunforce 1/2,
+// Undercover Cops, Ninja Baseball Batman, Lethal Thunder) и d_m107 (Dream
+// Soccer '94) — корень /roms/m92. Звук: GA20 (iremga20), YM2151, OKI.
+void emu_run_m92(const uint8_t* rom, uint32_t size, const char* rom_name)
+{
+    run_cps("/roms/m92", rom, size, rom_name);
+}
+
+// Sega System 1 + Zaxxon (r1799): d_sys1 (Flicky, My Hero, Wboy, Choplift,
+// Teddy Boy Blues, Congo Bongo) и d_zaxxon (Zaxxon, Super Zaxxon, Futspy,
+// Ixion, Tip Top) — корень /roms/segasys1. Звук: SN76496 + сэмплы.
+void emu_run_segasys1(const uint8_t* rom, uint32_t size, const char* rom_name)
+{
+    run_cps("/roms/segasys1", rom, size, rom_name);
+}
+
+// Konami 68000 (r1787): d_tmnt (TMNT, Sunset Riders), d_xmen, d_simpsons,
+// d_vendetta, d_gijoe — корень /roms/konami.
+void emu_run_konami(const uint8_t* rom, uint32_t size, const char* rom_name)
+{
+    run_cps("/roms/konami", rom, size, rom_name);
+}
+
+// Sega System C2 / System 24 (r1788): d_segac2 (Columns, Puyo Puyo 1/2) и
+// d_sys24 (Gain Ground, Hot Rod, Bonanza Bros) — корень /roms/segac2.
+void emu_run_segac2(const uint8_t* rom, uint32_t size, const char* rom_name)
+{
+    run_cps("/roms/segac2", rom, size, rom_name);
 }
 
 void emu_run_fbneo(const uint8_t* rom, uint32_t size, const char* rom_name)

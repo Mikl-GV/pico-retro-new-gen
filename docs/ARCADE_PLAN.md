@@ -86,6 +86,10 @@
 | Data East | `roms/dataeast` | 4 | 4 | — |
 | Irem M72 | `roms/irem` | 7 | 7 | — |
 | Midway T-unit | `roms/midway` | 2 | 2 | — |
+| Konami 68000 | `roms/konami` | 6 | 6 | — |
+| Irem M92/M107 | `roms/m92` | 7 | 7 | `uccops`, `gunforc2`, `majtitl2`, `thndblst` |
+| Sega System C2/24 | `roms/segac2` | 4 | 4 | — |
+| Sega System 1/Zaxxon | `roms/segasys1` | 3 | 3 | `zaxxon`, `myhero`, `wboy`, `choplift` и др. |
 | Namco | `roms/namco` | 22 | 22 | — |
 | Taito | `roms/taito` | 5 | 5 | — |
 | Arcade (мелочь) | `roms/arcade` | 2 | 0 | `dkong`, `invaders` — нет системы и драйверов |

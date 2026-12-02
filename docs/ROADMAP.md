@@ -10,7 +10,7 @@
 |--------|-----------------|
 | Портативные | Game Boy / GBC (binjgb), Game Gear (GPGX), GBA (mGBA-core, r1133), Atari Lynx (Handy), Neo Geo Pocket / Color (RACE) |
 | Консоли | Atari 2600 (Stella 2014), Atari 5200, Atari 7800 (ProSystem), Master System (GPGX), NES / Famicom (FCEUmm), ColecoVision (Gearcoleco), PC Engine / TurboGrafx (Beetle PCE Fast), SNES (Snes9x 2005), Mega Drive / Genesis (GPGX), Sega 32X (PicoDrive, r1147), GCE Vectrex (vecx) |
-| Аркады (FinalBurn Neo) | CPS-1, CPS-2, NEOGEO / MVS, Sega System 16, Toaplan 1 (68K), Cave (68K), Namco, Taito, Data East, Psikyo PS3, Midway T-unit, **Irem M72 (R-Type, r1670)**, FB Neo (сводный) |
+| Аркады (FinalBurn Neo) | CPS-1, CPS-2, NEOGEO / MVS, Sega System 16, Toaplan 1 (68K), Cave (68K), Namco, Taito, Data East, Psikyo PS3, Midway T-unit, **Irem M72 (R-Type, r1670)**, **Irem M92/M107 (r1793)**, **Konami 68000 (r1787)**, **Sega System C2/24 (r1788)**, FB Neo (сводный) |
 | Компьютеры | ZX Spectrum (Fuse), MSX / MSX2 (fMSX), Atari 8-bit (400/800/XL/XE, звук r975), Amstrad CPC (Caprice32), Commodore 64 (Frodo, r1284), БК-0010/0011М (libretro-bk), **Радио-86РК (порт RK8266, r1185)**, Atari Portfolio (Fake86), МС 1504 (Fake86), **Enterprise 64/128 (ep128emu, r1354: автозагрузка, мультифайловые игры)**, **Apple II+ (ядра POM2, r1388; образы .dsk/.do/.po/.nib/.woz, hot-swap по F12 r1396)** |
 
 Планируются (PLANNED в systems.h): —
@@ -78,7 +78,7 @@ Robocop, Bad Dudes, Heavy Barrel, Karnov), **Psikyo PS3** (r1627,
 5. `systems.h`/меню/справка/About/Arcade-guide.
 6. Стенд: экран, ввод, звук (звук выводится — I2S0/CPU2, r895+).
 
-Очередь:
+Очередь (принято 2026-11-29):
 
 | # | Семейство | CPU | Игры | Сложность |
 |---|-----------|-----|------|:---------:|
@@ -87,9 +87,19 @@ Robocop, Bad Dudes, Heavy Barrel, Karnov), **Psikyo PS3** (r1627,
 | ~~3~~ | ~~Psikyo 68K (PS3)~~ (сделано r1627) | 68K+Z80 | Strikers 1945, Tengai (Gunbird — нужен сет) | средняя |
 | 4 | Midway 68K (T-unit сделано r1660) | 68K+TMS34010 | MK 1-2 (готово); MK3 (Wolf) и NBA Jam — отдельными unit | высокая (T-unit) |
 | 5 | Irem M72 (сделано r1670) | V30+Z80 | R-Type, R-Type II, Image Fight, X Multiply, Gallop | средняя |
-| 5а | Irem M92 / M107 | V33(+V30) | Undercover Cops, Gunforce, In the Hunt, Ninja Spirit | средняя (нужны iremga20, pic8259) |
-| 5б | Taito F2/F3, UPL | 68K(+MCU) | Pbobble3, Ninja Kids; F2/F3 требуют ES5505/ES5510 и 68020 | высокая |
-| 6 | Konami/Capcom ранние | 6809/6502 | 1942, Commando, R-Type (Capcom) | высокая (нужны CPU) |
+| ~~6~~ | ~~Konami 68000~~ (сделано r1787, ждёт стенда) | 68K+Z80 (есть) | TMNT, X-Men, Simpsons, Vendetta, G.I. Joe, Sunset Riders | средняя |
+| ~~7~~ | ~~Sega System C2 / System 24~~ (сделано r1788, ждёт стенда) | 68K 10 МГц+Z80 (есть) | Columns, Puyo Puyo; Gain Ground, Bonanza Bros, Hot Rod | низкая |
+| ~~8~~ | ~~Irem M92 / M107~~ (сделано r1793, ждёт стенда) | V33+V30 (есть) | Hook, In the Hunt, R-Type Leo, Gunforce 1/2, Undercover Cops, Batman, Lethal Thunder, Dream Soccer '94 | средняя (iremga20, pic8259) |
+| 9 | **Atari System 1** — **нет ROM** (отложено r1798) | 68010 (Musashi) | Marble Madness, Road Blasters, Indiana Jones, Road Runner | средняя (pokey, tms5220) |
+| ~~10~~ | ~~Sega System 1 / Zaxxon~~ (сделано r1799, ждёт стенда) | Z80 + i8751 (mcs51) | Flicky, My Hero, Wboy, Choplift, Congo Bongo, Zaxxon, Super Zaxxon, Futspy, Ixion | низкая |
+
+Пункты 6–8 и 10 закрыты (r1799); п.9 (Atari System 1) отложен — нет ROM.
+Драйверы берутся из эталона
+`d025cfc`: `drv/konami`, `drv/sega/d_segac2|d_sys24|d_sys1|d_zaxxon`,
+`drv/irem/d_m92|d_m107`, устройства — `k052109`, `k053251`, `k053260`,
+`iremga20`, `pic8259`.
+ROM-каталоги — `/roms/konami`, `/roms/segac2`, `/roms/irem` (M72),
+`/roms/m92` (M92/M107, r1793), `/roms/segasys1` (r1799).
 
 ## Аркады: оптимизация (r1735–r1749)
 
@@ -101,5 +111,23 @@ Robocop, Bad Dudes, Heavy Barrel, Karnov), **Psikyo PS3** (r1627,
   `emu` 19–22 мс. Сначала stage-таймеры кадра (CPU/видео/звук), затем
   draw/FD1094; после неё — Data East, Toaplan, Cave, CPS-2.
 
-Риски: защитные MCU (частично покрыто M6805), видео Midway T-unit/System 32,
-объём вендора (только выборка файлов семейства).
+Риски: защитные MCU (частично покрыто M6805), видео Midway T-unit, объём
+вендора (только выборка файлов семейства).
+
+## Не поддерживается (технические ограничения)
+
+Бюджет кадра — 16.6 мс на CPU0 (GPU нет), ZIP ≤64 МБ, DDR3 512 МБ,
+образ ≈26 МБ. Перечисленное сознательно вне плана; «позже» не планируется.
+
+| Система | Ограничение |
+|---------|-------------|
+| Sega System 32 | 68K 25 МГц + 315-5386: видео и тайминг не влезают в кадр |
+| Capcom CPS3 | 2×SH2 + 68K, ROM 64+ МБ, нет SH2-ядра и бюджета |
+| Sega Model 1/2 | V60/68K + 3D-полигоны, GPU нет |
+| Namco System 11/12, Konami System 573 | MIPS R3000 + PSX-видео (3D) |
+| Taito F3 | 68EC020 32 МГц + ES5505/ES5510 |
+| CD-системы: PCE CD, Sega/Mega CD, Neo Geo CD, CD-i | нет CD-стриминга; буфер смены диска 2 МБ, образы сотни МБ |
+| Sega Saturn | 2×SH2 + 68K + VDP1/2 |
+| Atari Jaguar, 3DO | 32-бит RISC/ARM + своя графика, нет ядра и бюджета |
+| Nintendo 64 | MIPS R4300i + RSP/RDP |
+| Amiga AGA / Atari Falcon | 68030+ и своя графика |

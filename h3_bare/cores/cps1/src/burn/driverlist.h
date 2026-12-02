@@ -2039,6 +2039,205 @@ extern struct BurnDriver BurnDrvLoht;
 extern struct BurnDriver BurnDrvPoundfor;
 extern struct BurnDriver BurnDrvMajtitle;
 
+// Konami 68000 (r1787): d_tmnt (TMNT, Sunset Riders), d_xmen, d_simpsons,
+// d_vendetta, d_gijoe — 6 сетов из /roms/konami.
+extern struct BurnDriver BurnDrvTmnt22pu;
+extern struct BurnDriver BurnDrvSsridersubc;
+extern struct BurnDriver BurnDrvXmen2pa;
+extern struct BurnDriver BurnDrvSimpsons2p;
+extern struct BurnDriver BurnDrvVendetta2pu;
+extern struct BurnDriver BurnDrvGijoe;
+
+// Sega System C2 / System 24 (r1788): C2 — Columns, Puyo Puyo 1/2;
+// System 24 — Gain Ground, Hot Rod, Bonanza Bros. Папка /roms/segac2.
+extern struct BurnDriver BurnDrvColumns;
+extern struct BurnDriver BurnDrvPuyo;
+extern struct BurnDriver BurnDrvPuyopuy2;
+extern struct BurnDriver BurnDrvGground;
+extern struct BurnDriver BurnDrvHotrod;
+extern struct BurnDriver BurnDrvBnzabros;
+
+// Irem M92/M107 (r1793): d_m92 и d_m107. Папка /roms/m92; кадр до 384×256,
+// входы по стандартным именам («P1 Button 1»), DIP — Coinage/Service/Free Play.
+extern struct BurnDriver BurnDrvHook;
+extern struct BurnDriver BurnDrvHooku;
+extern struct BurnDriver BurnDrvHookj;
+extern struct BurnDriver BurnDrvPpan;
+extern struct BurnDriver BurnDrvInthunt;
+extern struct BurnDriver BurnDrvInthuntu;
+extern struct BurnDriver BurnDrvKaiteids;
+extern struct BurnDriver BurnDrvInthuntk;
+extern struct BurnDriver BurnDrvRtypeleo;
+extern struct BurnDriver BurnDrvRtypeleoj;
+extern struct BurnDriver BurnDrvBmaster;
+extern struct BurnDriver BurnDrvCrossbld;
+extern struct BurnDriver BurnDrvMysticri;
+extern struct BurnDriver BurnDrvGunhohki;
+extern struct BurnDriver BurnDrvMysticrib;
+extern struct BurnDriver BurnDrvGunforce;
+extern struct BurnDriver BurnDrvGunforcej;
+extern struct BurnDriver BurnDrvGunforceu;
+extern struct BurnDriver BurnDrvUccops;
+extern struct BurnDriver BurnDrvUccopsu;
+extern struct BurnDriver BurnDrvUccopsj;
+extern struct BurnDriver BurnDrvUccopsar;
+extern struct BurnDriver BurnDrvUccopsaru;
+extern struct BurnDriver BurnDrvGunforc2;
+extern struct BurnDriver BurnDrvGeostorm;
+extern struct BurnDriver BurnDrvNbbatman;
+extern struct BurnDriver BurnDrvNbbatmanu;
+extern struct BurnDriver BurnDrvLeaguemn;
+extern struct BurnDriver BurnDrvleaguemna;
+extern struct BurnDriver BurnDrvLethalth;
+extern struct BurnDriver BurnDrvThndblst;
+extern struct BurnDriver BurnDrvDsoccr94j;
+extern struct BurnDriver BurnDrvSsoldier;
+extern struct BurnDriver BurnDrvPsoldier;
+extern struct BurnDriver BurnDrvMajtitl2;
+extern struct BurnDriver BurnDrvMajtitl2b;
+extern struct BurnDriver BurnDrvMajtitl2a;
+extern struct BurnDriver BurnDrvMajtitl2j;
+extern struct BurnDriver BurnDrvSkingame;
+extern struct BurnDriver BurnDrvSkingame2;
+extern struct BurnDriver BurnDrvNbbatmano;
+extern struct BurnDriver BurnDrvNbbatmx2;
+extern struct BurnDriver BurnDrvNbbatmbh;
+extern struct BurnDriver BurnDrvNbbat1v2;
+extern struct BurnDriver BurnDrvNbbat1v4;
+extern struct BurnDriver BurnDrvNbbat1v8;
+extern struct BurnDriver BurnDrvHookxr;
+extern struct BurnDriver BurnDrvHookdw;
+extern struct BurnDriver BurnDrvHook1v4;
+extern struct BurnDriver BurnDrvHookx2;
+extern struct BurnDriver BurnDrvHookhd;
+extern struct BurnDriver BurnDrvHookhd2;
+extern struct BurnDriver BurnDrvHookpj;
+extern struct BurnDriver BurnDrvHookpls;
+extern struct BurnDriver BurnDrvHookbo;
+extern struct BurnDriver BurnDrvHookdszz;
+extern struct BurnDriver BurnDrvHook6h;
+extern struct BurnDriver BurnDrvHookgs;
+extern struct BurnDriver BurnDrvHookgs2;
+extern struct BurnDriver BurnDrvHooknx;
+extern struct BurnDriver BurnDrvHooknx2;
+extern struct BurnDriver BurnDrvHookxx;
+extern struct BurnDriver BurnDrvHooksw;
+extern struct BurnDriver BurnDrvHooksw2;
+extern struct BurnDriver BurnDrvHookjy;
+extern struct BurnDriver BurnDrvHookjyds;
+extern struct BurnDriver BurnDrvHookdj;
+extern struct BurnDriver BurnDrvAirass;
+extern struct BurnDriver BurnDrvFirebarr;
+extern struct BurnDriver BurnDrvDsoccr94;
+extern struct BurnDriver BurnDrvDsoccr94k;
+
+// Sega System 1 + Zaxxon (r1799): d_sys1 (91 драйвер: Flicky, My Hero, Wboy,
+// Choplift, Teddy Boy Blues, Nprinces…) и d_zaxxon (Zaxxon, Super Zaxxon,
+// Congo Bongo, Futspy, Ixion, Tip Top). ROM-каталог /roms/segasys1.
+extern struct BurnDriver BurnDrvFourdwarrio;
+extern struct BurnDriver BurnDrvBlockgal;
+extern struct BurnDriver BurnDrvBrain;
+extern struct BurnDriver BurnDrvBullfgt;
+extern struct BurnDriver BurnDrvThetogyu;
+extern struct BurnDriver BurnDrvFlicky;
+extern struct BurnDriver BurnDrvFlickya;
+extern struct BurnDriver BurnDrvFlickyb;
+extern struct BurnDriver BurnDrvFlickyg;
+extern struct BurnDriver BurnDrvFlickys1;
+extern struct BurnDriver BurnDrvFlickys2;
+extern struct BurnDriver BurnDrvFlickys2g;
+extern struct BurnDriver BurnDrvFlickyo;
+extern struct BurnDriver BurnDrvFlickyup;
+extern struct BurnDriver BurnDrvFlickyupa;
+extern struct BurnDriver BurnDrvGardia;
+extern struct BurnDriver BurnDrvGardiab;
+extern struct BurnDriver BurnDrvGardiaj;
+extern struct BurnDriver BurnDrvHvymetal;
+extern struct BurnDriver BurnDrvImsorry;
+extern struct BurnDriver BurnDrvImsorryj;
+extern struct BurnDriver BurnDrvMrviking;
+extern struct BurnDriver BurnDrvMrvikingj;
+extern struct BurnDriver BurnDrvMyhero;
+extern struct BurnDriver BurnDrvSscandal;
+extern struct BurnDriver BurnDrvMyherobl;
+extern struct BurnDriver BurnDrvMyherok;
+extern struct BurnDriver BurnDrvNob;
+extern struct BurnDriver BurnDrvNobb;
+extern struct BurnDriver BurnDrvPitfall2;
+extern struct BurnDriver BurnDrvPitfall2a;
+extern struct BurnDriver BurnDrvPitfall2u;
+extern struct BurnDriver BurnDrvRaflesia;
+extern struct BurnDriver BurnDrvRaflesiau;
+extern struct BurnDriver BurnDrvRegulus;
+extern struct BurnDriver BurnDrvReguluso;
+extern struct BurnDriver BurnDrvRegulusu;
+extern struct BurnDriver BurnDrvSeganinj;
+extern struct BurnDriver BurnDrvSeganinju;
+extern struct BurnDriver BurnDrvSeganinja;
+extern struct BurnDriver BurnDrvNinja;
+extern struct BurnDriver BurnDrvNprinces;
+extern struct BurnDriver BurnDrvNprinceso;
+extern struct BurnDriver BurnDrvNprincesu;
+extern struct BurnDriver BurnDrvNprincesb;
+extern struct BurnDriver BurnDrvSpatter;
+extern struct BurnDriver BurnDrvSpattera;
+extern struct BurnDriver BurnDrvSsanchan;
+extern struct BurnDriver BurnDrvStarjack;
+extern struct BurnDriver BurnDrvStarjacks;
+extern struct BurnDriver BurnDrvSwat;
+extern struct BurnDriver BurnDrvTeddybb;
+extern struct BurnDriver BurnDrvTeddybbo;
+extern struct BurnDriver BurnDrvTeddybboa;
+extern struct BurnDriver BurnDrvTeddybbobl;
+extern struct BurnDriver BurnDrvTokisens;
+extern struct BurnDriver BurnDrvTokisensa;
+extern struct BurnDriver BurnDrvUpndown;
+extern struct BurnDriver BurnDrvUpndownu;
+extern struct BurnDriver BurnDrvWboy;
+extern struct BurnDriver BurnDrvWboyub;
+extern struct BurnDriver BurnDrvWboyo;
+extern struct BurnDriver BurnDrvWboy2;
+extern struct BurnDriver BurnDrvWboy2u;
+extern struct BurnDriver BurnDrvWboy3;
+extern struct BurnDriver BurnDrvWboy4;
+extern struct BurnDriver BurnDrvWboy5;
+extern struct BurnDriver BurnDrvWboy6;
+extern struct BurnDriver BurnDrvWboyblt;
+extern struct BurnDriver BurnDrvWboyu;
+extern struct BurnDriver BurnDrvWbdeluxe;
+extern struct BurnDriver BurnDrvWmatch;
+extern struct BurnDriver BurnDrvShtngmst;
+extern struct BurnDriver BurnDrvChoplift;
+extern struct BurnDriver BurnDrvChopliftu;
+extern struct BurnDriver BurnDrvChopliftbl;
+extern struct BurnDriver BurnDrvWboysys2;
+extern struct BurnDriver BurnDrvWboysys2a;
+extern struct BurnDriver BurnDrvUfosensi;
+extern struct BurnDriver BurnDrvWbml;
+extern struct BurnDriver BurnDrvWbmljb;
+extern struct BurnDriver BurnDrvWbmljo;
+extern struct BurnDriver BurnDrvWbmlb;
+extern struct BurnDriver BurnDrvWbmlb2;
+extern struct BurnDriver BurnDrvWbmlbg;
+extern struct BurnDriver BurnDrvWbmlbge;
+extern struct BurnDriver BurnDrvWbmlvc;
+extern struct BurnDriver BurnDrvWbmlvcd;
+extern struct BurnDriver BurnDrvWbmld;
+extern struct BurnDriver BurnDrvWbmljod;
+extern struct BurnDriver BurnDrvWbmlh;
+extern struct BurnDriver BurnDrvZaxxon;
+extern struct BurnDriver BurnDrvZaxxon2;
+extern struct BurnDriver BurnDrvZaxxon3;
+extern struct BurnDriver BurnDrvZaxxonj;
+extern struct BurnDriver BurnDrvZaxxonb;
+extern struct BurnDriver BurnDrvSzaxxon;
+extern struct BurnDriver BurnDrvFutspy;
+extern struct BurnDriver BurnDrvRazmataz;
+extern struct BurnDriver BurnDrvIxion;
+extern struct BurnDriver BurnDrvCongo;
+extern struct BurnDriver BurnDrvCongoa;
+extern struct BurnDriver BurnDrvTiptop;
+
 static struct BurnDriver* pDriver[] = {
     &BurnDrvGalaxian,
     &BurnDrvGalaxiana,
@@ -4067,6 +4266,196 @@ static struct BurnDriver* pDriver[] = {
     &BurnDrvLoht,
     &BurnDrvPoundfor,
     &BurnDrvMajtitle,
+    // Konami 68000 (r1787)
+    &BurnDrvTmnt22pu,
+    &BurnDrvSsridersubc,
+    &BurnDrvXmen2pa,
+    &BurnDrvSimpsons2p,
+    &BurnDrvVendetta2pu,
+    &BurnDrvGijoe,
+    // Sega System C2 / System 24 (r1788)
+    &BurnDrvColumns,
+    &BurnDrvPuyo,
+    &BurnDrvPuyopuy2,
+    &BurnDrvGground,
+    &BurnDrvHotrod,
+    &BurnDrvBnzabros,
+    // Irem M92/M107 (r1793)
+    &BurnDrvHook,
+    &BurnDrvHooku,
+    &BurnDrvHookj,
+    &BurnDrvPpan,
+    &BurnDrvInthunt,
+    &BurnDrvInthuntu,
+    &BurnDrvKaiteids,
+    &BurnDrvInthuntk,
+    &BurnDrvRtypeleo,
+    &BurnDrvRtypeleoj,
+    &BurnDrvBmaster,
+    &BurnDrvCrossbld,
+    &BurnDrvMysticri,
+    &BurnDrvGunhohki,
+    &BurnDrvMysticrib,
+    &BurnDrvGunforce,
+    &BurnDrvGunforcej,
+    &BurnDrvGunforceu,
+    &BurnDrvUccops,
+    &BurnDrvUccopsu,
+    &BurnDrvUccopsj,
+    &BurnDrvUccopsar,
+    &BurnDrvUccopsaru,
+    &BurnDrvGunforc2,
+    &BurnDrvGeostorm,
+    &BurnDrvNbbatman,
+    &BurnDrvNbbatmanu,
+    &BurnDrvLeaguemn,
+    &BurnDrvleaguemna,
+    &BurnDrvLethalth,
+    &BurnDrvThndblst,
+    &BurnDrvDsoccr94j,
+    &BurnDrvSsoldier,
+    &BurnDrvPsoldier,
+    &BurnDrvMajtitl2,
+    &BurnDrvMajtitl2b,
+    &BurnDrvMajtitl2a,
+    &BurnDrvMajtitl2j,
+    &BurnDrvSkingame,
+    &BurnDrvSkingame2,
+    &BurnDrvNbbatmano,
+    &BurnDrvNbbatmx2,
+    &BurnDrvNbbatmbh,
+    &BurnDrvNbbat1v2,
+    &BurnDrvNbbat1v4,
+    &BurnDrvNbbat1v8,
+    &BurnDrvHookxr,
+    &BurnDrvHookdw,
+    &BurnDrvHook1v4,
+    &BurnDrvHookx2,
+    &BurnDrvHookhd,
+    &BurnDrvHookhd2,
+    &BurnDrvHookpj,
+    &BurnDrvHookpls,
+    &BurnDrvHookbo,
+    &BurnDrvHookdszz,
+    &BurnDrvHook6h,
+    &BurnDrvHookgs,
+    &BurnDrvHookgs2,
+    &BurnDrvHooknx,
+    &BurnDrvHooknx2,
+    &BurnDrvHookxx,
+    &BurnDrvHooksw,
+    &BurnDrvHooksw2,
+    &BurnDrvHookjy,
+    &BurnDrvHookjyds,
+    &BurnDrvHookdj,
+    &BurnDrvAirass,
+    &BurnDrvFirebarr,
+    &BurnDrvDsoccr94,
+    &BurnDrvDsoccr94k,
+    // Sega System 1 + Zaxxon (r1799)
+    &BurnDrvFourdwarrio,
+    &BurnDrvBlockgal,
+    &BurnDrvBrain,
+    &BurnDrvBullfgt,
+    &BurnDrvThetogyu,
+    &BurnDrvFlicky,
+    &BurnDrvFlickya,
+    &BurnDrvFlickyb,
+    &BurnDrvFlickyg,
+    &BurnDrvFlickys1,
+    &BurnDrvFlickys2,
+    &BurnDrvFlickys2g,
+    &BurnDrvFlickyo,
+    &BurnDrvFlickyup,
+    &BurnDrvFlickyupa,
+    &BurnDrvGardia,
+    &BurnDrvGardiab,
+    &BurnDrvGardiaj,
+    &BurnDrvHvymetal,
+    &BurnDrvImsorry,
+    &BurnDrvImsorryj,
+    &BurnDrvMrviking,
+    &BurnDrvMrvikingj,
+    &BurnDrvMyhero,
+    &BurnDrvSscandal,
+    &BurnDrvMyherobl,
+    &BurnDrvMyherok,
+    &BurnDrvNob,
+    &BurnDrvNobb,
+    &BurnDrvPitfall2,
+    &BurnDrvPitfall2a,
+    &BurnDrvPitfall2u,
+    &BurnDrvRaflesia,
+    &BurnDrvRaflesiau,
+    &BurnDrvRegulus,
+    &BurnDrvReguluso,
+    &BurnDrvRegulusu,
+    &BurnDrvSeganinj,
+    &BurnDrvSeganinju,
+    &BurnDrvSeganinja,
+    &BurnDrvNinja,
+    &BurnDrvNprinces,
+    &BurnDrvNprinceso,
+    &BurnDrvNprincesu,
+    &BurnDrvNprincesb,
+    &BurnDrvSpatter,
+    &BurnDrvSpattera,
+    &BurnDrvSsanchan,
+    &BurnDrvStarjack,
+    &BurnDrvStarjacks,
+    &BurnDrvSwat,
+    &BurnDrvTeddybb,
+    &BurnDrvTeddybbo,
+    &BurnDrvTeddybboa,
+    &BurnDrvTeddybbobl,
+    &BurnDrvTokisens,
+    &BurnDrvTokisensa,
+    &BurnDrvUpndown,
+    &BurnDrvUpndownu,
+    &BurnDrvWboy,
+    &BurnDrvWboyub,
+    &BurnDrvWboyo,
+    &BurnDrvWboy2,
+    &BurnDrvWboy2u,
+    &BurnDrvWboy3,
+    &BurnDrvWboy4,
+    &BurnDrvWboy5,
+    &BurnDrvWboy6,
+    &BurnDrvWboyblt,
+    &BurnDrvWboyu,
+    &BurnDrvWbdeluxe,
+    &BurnDrvWmatch,
+    &BurnDrvShtngmst,
+    &BurnDrvChoplift,
+    &BurnDrvChopliftu,
+    &BurnDrvChopliftbl,
+    &BurnDrvWboysys2,
+    &BurnDrvWboysys2a,
+    &BurnDrvUfosensi,
+    &BurnDrvWbml,
+    &BurnDrvWbmljb,
+    &BurnDrvWbmljo,
+    &BurnDrvWbmlb,
+    &BurnDrvWbmlb2,
+    &BurnDrvWbmlbg,
+    &BurnDrvWbmlbge,
+    &BurnDrvWbmlvc,
+    &BurnDrvWbmlvcd,
+    &BurnDrvWbmld,
+    &BurnDrvWbmljod,
+    &BurnDrvWbmlh,
+    &BurnDrvZaxxon,
+    &BurnDrvZaxxon2,
+    &BurnDrvZaxxon3,
+    &BurnDrvZaxxonj,
+    &BurnDrvZaxxonb,
+    &BurnDrvSzaxxon,
+    &BurnDrvFutspy,
+    &BurnDrvRazmataz,
+    &BurnDrvIxion,
+    &BurnDrvCongo,
+    &BurnDrvCongoa,
+    &BurnDrvTiptop,
 };
 #define CPS_DRV_COUNT (sizeof(pDriver) / sizeof(pDriver[0]))
 typedef struct { char* game_name; char* sourcefile; } game_sourcefile_entry;

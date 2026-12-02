@@ -28,6 +28,70 @@ _Обновление r1670:_
   Реально перенесены из fbneo: rtype, rtype2, imgfight, xmultipl, dbreed,
   hharry, loht (nspirit — неполный: нет MCU `nin_c-pr-b.ic1`, исключён из меню).
 
+_План (2026-11-29): Konami 68000 — следующая система (`docs/ROADMAP.md`)._
+`/roms/konami` собрана из `roms/fbneo` — 6 сетов, 18.3 МБ:
+
+| Сет | Игра | Размер |
+|-----|------|-------:|
+| tmnt22pu | TMNT (2P) | 3.2 МБ |
+| xmen2pa | X-Men (2P) | 4.2 МБ |
+| simpsons2p | The Simpsons (2P) | 2.4 МБ |
+| vendetta2pu | Vendetta (2P) | 2.7 МБ |
+| gijoe | G.I. Joe | 3.9 МБ |
+| ssridersubc | Sunset Riders | 2.2 МБ |
+
+Родительских сетов (`tmnt`, `xmen`, `simpsons`, `vendetta`) в `roms/fbneo` нет:
+если клону не хватит ROM, FBNeo ищет их по `DRV_PARENT` в папке родителя —
+добавлять эти zip рядом, в `/roms/konami`. Система подключена в r1787
+(`d_tmnt`, `d_xmen`, `d_simpsons`, `d_vendetta`, `d_gijoe`).
+
+Atari System 1 не интегрирована (r1798): сетов нет ни в `roms/fbneo`, ни на диске.
+
+`/roms/m92` собрана из `roms/fbneo` — 7 сетов, 13.3 МБ (r1793):
+
+| Сет | Игра | Размер |
+|-----|------|-------:|
+| hook | Hook | 2.9 МБ |
+| inthunt | In the Hunt | 3.0 МБ |
+| rtypeleo | R-Type Leo | 2.2 МБ |
+| gunforce | Gunforce | 919 КБ |
+| nbbatman | Ninja Baseball Batman | 3.5 МБ |
+| lethalth | Lethal Thunder | 1.2 МБ |
+| dsoccr94 | Dream Soccer '94 (M107) | 3.5 МБ |
+
+Система подключена в r1793 (`d_m92`, `d_m107`; звук — GA20 `iremga20`,
+прерывания — `pic8259`). Нет сетов: uccops (Undercover Cops), gunforc2
+(Gunforce 2), majtitl2, thndblst — при наличии кладутся рядом, в `/roms/m92`.
+
+`/roms/segasys1` собрана из `roms/fbneo` — 3 сета, ≈150 КБ (r1799):
+
+| Сет | Игра | Размер |
+|-----|------|-------:|
+| flicky | Flicky (System 1) | 56 КБ |
+| congo | Congo Bongo (Zaxxon hardware) | 55 КБ |
+| szaxxon | Super Zaxxon (bootleg) | 38 КБ |
+
+Система подключена в r1799 (`d_sys1` — 91 драйвер, `d_zaxxon` — 12; CPU Z80 +
+i8751 `mcs51`, звук SN76496/сэмплы). Нет сетов: zaxxon (обычный), myhero,
+wboy, choplift, teddybb, nprinces и остальные — при наличии кладутся рядом,
+в `/roms/segasys1`. `pengo.zip` лежит в `roms/fbneo`, но его драйвер —
+`d_pacman.cpp`, в сборку не включён.
+
+`/roms/segac2` собрана из `roms/fbneo` — 4 сета, 2.3 МБ:
+
+| Сет | Игра | Размер |
+|-----|------|-------:|
+| columns | Columns | 61 КБ |
+| puyo | Puyo Puyo | 454 КБ |
+| puyopuy2 | Puyo Puyo 2 | 1.0 МБ |
+| gground | Gain Ground | 789 КБ |
+
+`gground` (Gain Ground) отдаёт полный кадр платы 496×384 — поддержан в r1789
+(буфер кадра и GSU-конвертер расширены). Columns/Puyo Puyo/Puyo Puyo 2 — 320×224.
+
+Hot Rod (`hotrod`) и Bonanza Bros (`bnzabros`) в `roms/fbneo` отсутствуют:
+драйверы включены в r1788, в меню игра появится после добавления zip.
+
 В fbneo остались ONLY сети, для которых драйверов в нашей прошивке НЕТ (чужие платы).
 Ниже — чем их реально запускать вне прошивки.
 

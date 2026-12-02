@@ -1,8 +1,267 @@
-# HANDOVER — текущее состояние (r1786)
+# HANDOVER — текущее состояние (r1799)
 
 > Исторические ссылки на `docs/AUDIT/*` и старые `docs/AUDIT_2026-*.md` —
 > архив: файлы удалены, актуальный послойный отчёт —
 > `docs/AUDIT_2026-11-27_LAYERS.md`.
+
+## r1799 — Sega System 1 + Zaxxon: 103 драйвера
+
+- В вендор добавлены `drv/sega/d_sys1.cpp` (91 запись `BurnDriver`) и
+  `drv/sega/d_zaxxon.cpp` (12) — эталон `d025cfc`.
+- `src/cpu/i8051/mcs51.*` возвращены к эталону целиком: раньше стоял урезанный
+  порт с ручной `mcs51Idle`. Эталон содержит её и multi-CPU API
+  (`mcs51Init/mcs51Open/mcs51Close`), нужный `d_sys1.cpp` (i8751 Congo Bongo,
+  Choplift). Одиночный API DEC0/Karnov/M72 сохранён — `docs/VENDOR.md`.
+- `Makefile`: `CPS1_SYS1 := d_sys1 d_zaxxon`, правило `c1s1_%` (drv/sega).
+  Объекты: `c1s1_d_sys1.o` 245 316 Б, `c1s1_d_zaxxon.o` 50 028 Б.
+- `driverlist.h`: 103 extern + 103 записи `pDriver` (91 + 12). Проверено:
+  пересечений имён с 3139 чужими определениями драйверов — 0, в `pDriver`
+  повторов нет; `d_sys1`/`d_zaxxon` в Makefile только в `CPS1_SYS1`.
+- Host: `g_sys1` (`HARDWARE_SEGA_SYSTEM1`) и `g_zax` (`HARDWARE_SEGA_MISC` +
+  `DRV_SYSTEM == "Zaxxon"` — код делят с C2, различаем по имени системы); оба
+  вычтены из `g_sega`, добавлены в `nam_write_input`, `arc_dip_defaults`,
+  теги `S1`/`ZAX`. Кадр: 256×224 (System 1) и 224×256 (Zaxxon, вертикальный),
+  лимит `CPS_MAX` (496×384).
+- `SYS("segasys1","Sega System 1/Zaxxon")` → `/roms/segasys1`;
+  `emu_run_segasys1` + диспетчер `rom_browser.c` + объявление в `emu.h`.
+- ROM: `/roms/segasys1` — 3 сета из `roms/fbneo`: `flicky.zip` 57 663,
+  `congo.zip` 56 062, `szaxxon.zip` 39 297. `zaxxon.zip` в наборе отсутствует,
+  `pengo.zip` есть, но драйвер Pengo живёт в `d_pacman.cpp` и не включён —
+  встроенными эти игры до r1799 не открывались.
+- Сборка (чистая, `-j20`): **27 059 252 Б**, `linkcheck: OK`, `r1799` в образе;
+  в ELF символы `BurnDrvFlicky`, `BurnDrvCongo`, `BurnDrvZaxxon`,
+  `BurnDrvMyhero`. Стенд не снимался.
+
+## r1792 — Musashi: `-O2 -mthumb` (A/B флага)
+
+- Замер r1791: `cpu` 39.1 мс (r1790: 41.2) — сокращение вызовов Musashi
+  (3392 → 848) дало ~5%: узкое место — сама интерпретация, а не
+  пролог/эпилог `SekOpen/CPU_RUN/SekClose`.
+- Musashi пересобран с `M68K_OPT ?= -O2 -mthumb` (target-specific для
+  `c1m_%`, как `Z80_OPT`): код `m68kops.o` 528 848 → 436 332 Б,
+  `m68kcpu.o` 27 348 → 21 568 Б — меньше промахов L1I (32 КБ).
+  Откат: `make M68K_OPT=-O3` (после смены флага — `make clean`).
+- Сборка: h3_bare.bin 26 640 772 Б (r1791: 26 735 156), `linkcheck: OK`,
+  `r1792` в образе.
+- Стенд r1792 (Gain Ground): `cpu` 39.2 мс против 39.1 в r1791 — `-O2 -mthumb`
+  выигрыша не дал; C2-игры (1×68000): Columns 6.8, Puyo 8.8, Puyo 2 7.5–9.1 мс
+  — запаса вдвое. Предел Musashi: ~17.6 МГц 68K, а S24 требует 2×10 МГц.
+- Разбор JIT: gground зашифрован FD1094 на CPU1 (`s24_fd1094_driver_init(1,
+  …, Drv68KKey, …)`), Cyclone с FD1094 несовместим — JIT дал бы только CPU0
+  (~1.4–1.6x, не 60 FPS). Варианты для решения владельца: множитель частоты
+  70–75% (игра медленнее), принять 22–25 FPS, JIT-пилот только CPU0,
+  C2 играбелен / S24 экспериментальная.
+
+## r1798 — Atari System 1: интеграция откачена
+
+- Решение владельца: сетов System 1 нет ни в `roms/fbneo`, ни на дисках (в
+  `emulator-refs/bios` только BIOS `atarisy1.zip`) — ядро не нужно.
+- Удалено: `drv/atari/d_atarisy1.cpp` (каталог убран), `devices/atariic`,
+  `atarimo`, `atarijsa`, `slapstic`, `rectangle.h`, `snd/pokey`, `tms5220`,
+  `tms5220_tables.h`, пустая `roms/atarisy1`.
+- Откачены `Makefile` (`CPS1_AS1`, `CPS1_AS1D`, `CPS1_AS1S`, правило
+  `c1at_%`), `driverlist.h` (28 extern + записи в `pDriver`), host (`g_as1`,
+  ветка кадра, тег `AS1`, `emu_run_atarisy1`, DIP и ввод), `systems.h`,
+  `rom_browser.c`, `emu.h`.
+- Сборка (чистая, `-j20`): **26 889 100 Б** — совпадает с r1796,
+  `linkcheck: OK`; в образе нет «Atari System 1» и «Marble Madness», M92/M107
+  на месте.
+- Заодно исправлен пропуск r1797: `g_fw_version` в `main.c` остался на r1796,
+  теперь r1798.
+## r1797 — Atari System 1: Marble Madness, Road Blasters, Indiana Jones, Road Runner
+
+- В вендор добавлены `drv/atari/d_atarisy1.cpp` (эталон `d025cfc`, 28 записей
+  BurnDriver), устройства `devices/atariic`, `atarimo`, `atarijsa`, `slapstic`,
+  заголовок `devices/rectangle.h` (нужен `atarimo.h` — в дереве его не было),
+  звук `snd/pokey`, `snd/tms5220` + `snd/tms5220_tables.h`.
+- Makefile: `CPS1_AS1 := d_atarisy1` (правило `c1at_%`),
+  `CPS1_AS1D := atariic atarimo atarijsa slapstic` (`c1d_%`),
+  `CPS1_AS1S := pokey tms5220` (`c1s_%`); в `OBJ` и `CPS1_OBJ` — по одному разу.
+- `driverlist.h`: 28 драйверов (extern + запись в `pDriver`).
+- Host: `g_as1`. Драйверы помечены общим `HARDWARE_MISC_PRE90S`, поэтому
+  распознавание — по точной системе драйвера `DRV_SYSTEM == "System 1"`,
+  и при совпадении `g_nam` сбрасывается. Иначе Marble Madness шёл бы по
+  MISC-ветке с чужим кадром и вводом. Ветка кадра: лимиты `CPS_MAX_W/H`,
+  pitch = ширина (кадр платы 336×240), тег лога `AS1: game …`,
+  ключи `AS1 keys: …`; `g_as1` добавлен в `arc_dip_defaults()` и `nam_write_input()`.
+- Система `SYS("atarisy1", "Atari System 1", ARCADE, READY)` → `/roms/atarisy1`,
+  диспетчер в `rom_browser.c`, объявление в `emu.h`.
+- Сборка: **27 065 180 Б** (r1796: 26 889 100), `linkcheck: OK`; в образе есть
+  «Atari System 1», «Marble Madness», «Road Blasters», `reliefs1`, `SlapStic`.
+- ROM: `/roms/atarisy1` пуст — сетов System 1 в `roms/fbneo` нет. Нужны
+  marble, peterpak, indytemp, roadrunn, roadblst (родитель `atarisy1` — BIOS,
+  берётся из того же архива).
+- Paperboy в этом файле драйвера отсутствует (в FBNeo — `d_atarisy2`),
+  поэтому его нет в списке; ROM-набор не требуется.
+- Ждёт стенда.
+## r1796 — ARC perf удалён
+
+- По решению владельца профилирующий вывод `ARC perf: cpu=… render+audio=…`
+  (r1790) убран вместе с замерами `t0/t1/t2` и аккумуляторами `p_cpu/p_rnd/p_all`:
+  каждый кадр тратил два чтения таймера и печать каждые 30 кадров.
+- Init-строки кадров (`M92:/IRM:/C2:/S24:/KON: game …`), `scaler` и `ARC in`
+  оставлены — они печатаются один раз за сессию.
+- Сборка: 26 889 100 Б, `linkcheck: OK`, `r1796` в образе, строки `ARC perf` нет.
+## r1795 — ресемплер CPS: потолок +50%, dt ограничен 30 мс
+
+- Стенд r1794 (dsoccr94, lethalth, nbbatman): CPU 9.2–26.1 мс (было 12.7–31.8),
+  `drop=0`, но `under` 132–276 пар и `fill` до 4795.
+- Причина в `host_audio_push()`: кламп `hi = n + n/4` (+25%) при `n = 800`
+  давал потолок 1000 пар = кадр 20.8 мс. Кадры 23–26 мс не дотягивались →
+  недолив кольца.
+- Правка: `hi = n + (n >> 1)` (+50%, кадры до 25 мс) и `dt` ограничен 30 мс —
+  пауза/лаг больше не растягивает блок в разы (тон не уезжает). Положительный
+  кламп `lo` (-12.5%) не менялся.
+- Сборка: 26 889 676 Б (без изменений — код того же объёма), `linkcheck: OK`,
+  `r1795` в образе.
+- Ждёт стенда: `under` на тех же трёх сетах должен уйти в ноль, `fill` — не
+  расти выше прежнего.
+## r1794 — Irem M92/M107: opt-драйверы (квант 2048→256) + NEC -mthumb
+
+- Стенд r1793 (dsoccr94, gunforce, hook): `15/15 ok`, кадр 320×240, скейлер
+  «hw DE2 GSU», звук без `drop` (underrun 128–287 пар). Но `cpu` 12.7–31.8 мс
+  при `render+audio` ~1.06 мс → 36–55 FPS вместо 60.
+- Причина — `DrvFrame`: `nInterleave = 256*8` (M92 `multiplier=8`, M107 `256*8`)
+  = 2048 вызовов `VezOpen/CPU_RUN/VezClose` на кадр при V33 9 МГц (M92) и
+  10–14 МГц (M107) — по ~70 циклов на вызов.
+- `cps1_opt/d_m92_opt.cpp`, `cps1_opt/d_m107_opt.cpp` — opt-копии (вендор
+  эталонен): `multiplier`/`nInterleave` → 1/256; `scanline_interrupts`
+  остаются 256 раз за кадр (`i/8` → `i`). Сверено `Compare-Object`: других
+  отличий от вендора нет. Makefile: `M92_OPT ?= 1` + override-правила
+  `c1ir_d_m92.o`/`c1ir_d_m107.o`. Откат: `make M92_OPT=0` (после — make clean).
+- `NEC_OPT ?= -O3 -mthumb` для `c1nec_nec.o` (A/B, как у Z80/M68K);
+  `c1nec_nec.o` 80 640 Б. Откат: `make NEC_OPT=-O3` (после — make clean).
+- Сборка (чистая, `-j20`): **26 889 676 Б** (r1793: 26 911 100), `linkcheck: OK`,
+  `r1794` в образе; `c1ir_d_m92.o`/`c1ir_d_m107.o` собраны из `cps1_opt`.
+- Ждёт стенда: сравнить `ARC perf` на тех же трёх сетах (было 12.7–31.8 мс).
+## r1793 — Irem M92/M107: Hook, In the Hunt, R-Type Leo, Gunforce, Batman
+
+- В вендор добавлены `drv/irem/d_m92.cpp`, `drv/irem/d_m107.cpp` (эталон `d025cfc`),
+  `snd/iremga20.{cpp,h}` и новый каталог `burn/devices/pic8259.{cpp,h}`
+  (в дереве для pic8259 каталога `devices` раньше не было). CPU V33 (`c1nec_*`),
+  YM2151, MSM6295 и `dtimer` уже собирались — новых CPU-ядер не потребовалось.
+- Makefile: `CPS1_M92 := d_m92 d_m107` (правило `c1ir_%`, как у M72),
+  `CPS1_M92D := pic8259` (правило `c1d_%`), `CPS1_M92S := iremga20` (правило
+  `c1s_%`); подключены в `OBJ` и `CPS1_OBJ`.
+- `driverlist.h`: 71 драйвер (включая все клоны Hook и Batman) — extern и
+  запись в `pDriver`; сверено скриптом: 71/71, пропусков нет.
+- Host: `g_m92` — по ТОЧНОМУ коду `HARDWARE_IREM_M92 | HARDWARE_IREM_MISC`
+  и ВЫЧТЕН из `g_irem` (иначе M92/M107 шли бы по M72-ветке кадра с лимитом
+  `CPS1_W`). Ветка кадра — как у C2/S24: лимиты `CPS_MAX_W/H` (496×384),
+  pitch = ширина. Теги лога `M92: game …`, ключи `M92 keys: …`,
+  `g_m92` добавлен в `arc_dip_defaults()` и `nam_write_input()`.
+- Система: `SYS("m92", "Irem M92/M107", ARCADE, READY)`, `emu_run_m92()` →
+  `/roms/m92`; диспетчер в `rom_browser.c`, объявление в `emu.h`.
+- Сборка (чистая, `-j20`): **26 911 100 Б** (r1792: 26 640 772), `linkcheck: OK`,
+  `r1793` и строки M92 (`hook_-h0-d`, `inthunt`, `P1 Button 1`, `m92`)
+  присутствуют в образе.
+- ROM: `/roms/m92` — 7 сетов из `roms/fbneo`: hook, inthunt, rtypeleo,
+  gunforce, nbbatman, lethalth, dsoccr94. Нет сетов: undercover cops (uccops),
+  gunforce 2 (gunforc2), major title 2, thunder blaster (пути `roms/fbneo`
+  не нашлись — при наличии кладутся рядом).
+- Отладочные логи оставлены по правилу владельца: `ARC perf` (r1790),
+  init-строки `M92:/IRM:/C2:/S24:`; логи сборки `build-*.log` — в `.gitignore`.
+- Ждёт стенда.
+## r1791 — System 24: opt-драйвер, квант 4→1 (в 4 раза меньше вызовов Musashi)
+
+- Замер r1790 (Gain Ground): `render+audio` ≈ 3 мс, `cpu` ≈ 41–45 мс.
+  Узкое место — не рендер, а `DrvFrame`: 424×4 = 1696 итераций, и в каждой
+  два `SekOpen/CPU_RUN/SekClose` → 3392 запуска 68000 по ~15 циклов.
+  Накладные расходы Musashi (пролог/эпилог) съедают кадр.
+- `h3_bare/cores/cps1_opt/d_sys24_opt.cpp` — opt-копия драйвера (вендор
+  `d_sys24.cpp` эталонен): `MULT 4→1`, `nInterleave = 424`. IRQ vbl/clear
+  на тех же строках (0/384 и 1/385), таймеры — каждую строку (как было),
+  звук — те же 106 блоков по 4 строки. Запусков CPU на кадр 3392 → 848.
+- Makefile: `SEGAC2_OPT ?= 1` и override-правило `c1c2_d_sys24.o` на
+  opt-файл. Откат: `make SEGAC2_OPT=0` (после смены флага — `make clean`,
+  PITFALLS §33).
+- Сборка: 26 735 156 Б, `linkcheck: OK`, объект собран из `cps1_opt`.
+- Стенд: сравнить `ARC perf` с r1790; если `cpu` всё ещё велик — следующий
+  шаг квант 4 строки (106 итераций) с IRQ vbl/clear внутри блока.
+
+## r1790 — System 24: профиль кадра (отладка 10–15 FPS)
+
+- Стенд: Gain Ground работает, но 10–15 FPS. Причина по схеме платы:
+  System 24 — 2×68000 @ 10 МГц (`nCyclesTotal = { 10000000 / 58, … }`),
+  суммарно 20 МГц 68K на кадр против 8 МГц CPS-1 → по Musashi-расчёту
+  ~2.5× времени кадра (CPS был до 22 мс ⇒ S24 ~50+ мс при честной
+  эмуляции обоих CPU).
+- Добавлен профиль кадра: после каждых 30 кадров одна строка
+  `ARC perf: cpu=X us render+audio=Y total=Z us` — `cpu` = весь
+  `BurnDrvFrame` (оба Musashi + внутренний рендер драйвера + звук),
+  `render+audio` = конверсия RGB565→XRGB8888 + DE2 GSU/программный путь.
+  Статики сбрасываются на печати, замер устойчив к первым кадрам.
+- Дальнейшее — по цифрам профиля: если `cpu ≈ total`, ускорять Musashi
+  (конфигурация обоих 68000); если `render` велик — конверсию 496×384.
+- Версия r1790: 26 735 220 Б, `linkcheck: OK`.
+
+## r1789 — System 24: кадр 496×384 и явная строка пути рендера
+
+- Стенд r1788: Columns, Puyo Puyo, Puyo Puyo 2 работают (320×224);
+  Gain Ground — отказ `FAILED: frame too big (496x384)`: `d_sys24` отдаёт
+  полный экран платы 496×384.
+- Буфер кадра и GSU-конвертер расширены: `CPS_MAX_W 496`, `CPS_MAX_H 384`
+  (`g_frame` 496×384 = 0x5D000 слов, `cps_rgb32[2]` 1.5 МБ в `.rgb_hi`;
+  BSS +135 КБ). Ветка C2/S24 принимает 496×384, программный contain и
+  DE2 GSU работают с новым максимумом; лимиты 384×320 остальных веток
+  не тронуты.
+- Диагностика пути рендера: одна строка за сессию
+  `ARC: scaler hw DE2 GSU WxH` (аппаратный) или
+  `ARC: scaler sw CPU host_render_frame WxH` (программный), флаг
+  `g_cps_scaler_logged`, сбрасывается при входе в игру. Дубли `scaler:`
+  из `cps_render_frame` убраны.
+- Сборка начисто: `make clean && make -j20` (18.6 мин), 1829 объектов,
+  h3_bare.bin 26 734 580 Б, `linkcheck: OK`, 0 ошибок, `r1789` в образе.
+- Стенд: проверить Gain Ground (496×384) и наличие строки `ARC: scaler …`;
+  Hot Rod / Bonanza Bros — после добавления их zip в `/roms/segac2`.
+
+## r1788 — Sega System C2 / System 24 (Columns, Puyo, Gain Ground, Hot Rod)
+
+- Новое семейство `CPS1_SEGC2` в Makefile: `d_segac2` (Columns, Puyo Puyo,
+  Puyo Puyo 2) и `d_sys24` (Gain Ground, Hot Rod, Bonanza Bros, …).
+  CPU 68000+Z80 — в дереве; звук: YM2612 + SN76496 + UPD7759 (C2),
+  YM2151 + DAC (S24); FD1094-декриптор уже собран в `CPS1_SEG`,
+  `fd1094_intf.h` дослан из эталона — его не хватало.
+- `cps1_host.cpp`: `g_c2` (HARDWARE_SEGA_MISC 0x030Axxxx) и `g_s24`
+  (0x030Bxxxx) вычтены из `g_sega` по точному коду (иначе S16-путь читал
+  бы чужие входы); кадр 320×224 как отдаёт драйвер, ввод `nam_write_input`
+  («P1 Button N»), DIP-дефолты, теги `C2`/`S24`, вход
+  `emu_run_segac2("/roms/segac2")`; `rom_browser.c` — ветка `segac2`;
+  `systems.h` — `SYS("segac2", "Sega System C2/24", ARCADE, READY)`.
+- `driverlist.h`: Columns, Puyo, Puyopuy2, Gground, Hotrod, Bnzabros.
+- Сборка: h3_bare.bin 26 734 580 Б (r1787: 26 601 316), `linkcheck: OK`.
+- ROM: `/roms/segac2` — columns, puyo, puyopuy2, gground (4 сета).
+  Hot Rod и Bonanza Bros в `roms/fbneo` отсутствуют: драйверы включены,
+  появятся в меню после добавления zip.
+- Стенд не проверялся: ожидается 320×224, звук YM2612/YM2151.
+
+## r1787 — Konami 68000 (TMNT, X-Men, Simpsons, Vendetta, G.I. Joe)
+
+- Новое семейство: `CPS1_KON` в Makefile — d_tmnt (TMNT 2P, Sunset Riders 2P),
+  d_xmen (X-Men 2P), d_simpsons (Simpsons 2P), d_vendetta (Vendetta 2P),
+  d_gijoe (G.I. Joe). Общие модули платы: konamiic (K053246/47 — косвенная
+  адресация спрайтов), k052109, k053251, k051960 (K051937/K051960 спрайты),
+  k053245 (K053244/K053245), k053247, k054000, k051733, k053250, k055555,
+  k054338, k056832, konamigx (MIA/Detatwin из d_tmnt.cpp). Звук: k053260
+  (TMNT/Simpsons/Vendetta), k054539 (X-Men/G.I. Joe); k007232 — MIA,
+  upd7759 уже в CPS1_SND.
+- CPU: Musashi 68000, Z80 (MAME), KONAMI_CPU (`cpu/konami` + konami_intf —
+  6809-совместимое ядро Simpsons/Vendetta), YM2151 — всё уже в дереве.
+  В CPS1_INC добавлены `drv/konami` и `cpu/konami`.
+- Устройство dtimer (нужно k054539) подключено в CPS1_DEV.
+- `cps1_host.cpp`: флаг `g_kon` по `HARDWARE_PREFIX_KONAMI` (0x03xxxxxx);
+  кадр 320×224 как отдаёт драйвер (проверка ≤384×320), ввод через
+  `nam_write_input` («P1 Fire N»), DIP-дефолты, тег `KON`, вход
+  `emu_run_konami("/roms/konami")`; `rom_browser.c` — ветка `konami`;
+  `systems.h` — `SYS("konami", "Konami (Arcade)", ARCADE, READY)`.
+- `driverlist.h`: 6 драйверов добавлены в pDriver[] (CPS_DRV_COUNT
+  пересчитывается через sizeof).
+- Сборка: h3_bare.bin 26 601 316 Б (r1786: 26 256 884), `linkcheck: OK`.
+- ROM: `/roms/konami` — tmnt22pu, xmen2pa, simpsons2p, vendetta2pu, gijoe,
+  ssridersubc (клоны). Родительских сетов (tmnt, xmen, simpsons, vendetta,
+  ssriders) в roms/fbneo нет: если загрузка не найдёт ROM, положить их
+  рядом — хост ищет родителя по `DRV_PARENT` в той же папке.
+- Стенд не проверялся: ожидается кадр 320×224 и звук K053260/K054539.
 
 ## r1786 — диагностика: убраны дубли, спам под guard
 

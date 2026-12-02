@@ -255,8 +255,19 @@ M72 — 49 записей BurnDriver, в прошивку включены 14 р
 
 | Файл | Правка | Зачем |
 |---|---|---|
-| `src/cpu/i8051/mcs51.cpp`, `mcs51.h` | добавлена `mcs51Idle(INT32 cycles)` (в эталоне есть, в порте отсутствовала) | `d_m72.cpp` синхронизирует i8751 с V30 через idle-такт; без неё драйвер не компилировался |
+| `src/cpu/i8051/mcs51.cpp`, `mcs51.h` | r1799: файлы возвращены к эталону `d025cfc` целиком (раньше стоял урезанный порт с ручной `mcs51Idle`) | эталон содержит `mcs51Idle` (нужна `d_m72.cpp`) и multi-CPU API `mcs51Init/mcs51Open/mcs51Close` (нужна `d_sys1.cpp`); одиночные `mcs51_init/reset/Run/...` сохранены |
 | `src/burn/drv/irem/d_m72.cpp` | профиль `DrvFrame` (r1672): `g_m72_us_cpu/snd/draw` + `h3_hs_timer.h` | замер фаз кадра: без него непонятно, что съедает темп (46 вместо 55 fps) |
+
+r1799 (Sega System 1): `src/cpu/i8051/mcs51.*` — теперь побайтно эталон
+`d025cfc`; порт-патч `mcs51Idle` снят за ненадобностью, добавленный эталонный
+multi-CPU API закрывает `d_sys1.cpp` (Congo Bongo, Choplift — i8751).
+
+## Sega System 1 / Zaxxon (r1799)
+
+Взято из `d025cfc`: `src/burn/drv/sega/{d_sys1.cpp, d_zaxxon.cpp}` — 91 и 12
+записей `BurnDriver`. CPU Z80 (в дереве) + i8751 (`mcs51`, с r1799 — эталон);
+звук SN76496/сэмплы; MC-8123, 8255PPI, dtimer — уже в `CPS1_DEV`. ROM-каталог
+`/roms/segasys1`.
 
 ## Cyclone и cz80 удалены (r1767)
 

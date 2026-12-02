@@ -1060,7 +1060,7 @@ CPS1_INC := -I$(CPS1)/src -I$(CPS1)/src/burn -I$(CPS1)/src/burn/devices \
 	-I$(CPS1)/src/burn/drv/sega -I$(CPS1)/src/burn/drv/namco \
 	-I$(CPS1)/src/burn/drv/taito -I$(CPS1)/src/burn/drv/dataeast \
 	-I$(CPS1)/src/burn/drv/psikyo -I$(CPS1)/src/burn/drv/midway \
-	-I$(CPS1)/src/burn/drv/irem \
+	-I$(CPS1)/src/burn/drv/irem -I$(CPS1)/src/burn/drv/konami -I$(CPS1)/src/cpu/konami \
 	-I$(CPS1)/src/cpu/m6502 -I$(CPS1)/src/cpu/h6280 \
 	-I$(BUILD) -I$(CPS1_ZLIB) $(INCLUDES)
 CPS1_CFLAGS := -mcpu=cortex-a7 -mfpu=neon -mfloat-abi=softfp -marm -ffreestanding $(DEPFLAGS) \
@@ -1087,10 +1087,18 @@ SEGA_RENDER_OPT ?= 1
 # (h3_bare/cores/cps1_opt/d_namcos2_opt.cpp); вендорный d_namcos2.cpp не
 # правится. Откат: `make NAMCO_OPT=0` (после смены флага — make clean).
 NAMCO_OPT ?= 1
+# r1791: System 24 — opt-копия драйвера
+# (h3_bare/cores/cps1_opt/d_sys24_opt.cpp): DrvFrame без суб-строчного
+# кванта (MULT 4→1) — в 4 раза меньше вызовов Musashi на кадр.
+# Откат: `make SEGAC2_OPT=0` (после смены флага — make clean).
+SEGAC2_OPT ?= 1
+# r1794: Irem M92/M107 — opt-копии драйверов (DrvFrame-квант 2048→256).
+# Откат: `make M92_OPT=0` (после смены флага — make clean).
+M92_OPT ?= 1
 
 CPS1_BURN  := burn burn_bitmap burn_gun burn_led burn_memory burn_pal burn_sha1 burn_shift burn_sound cheat debug_track hiscore load tilemap_generic tiles_generic timer
 CPS1_CAP   := cps cps2_crpt cps_config cps_draw cps_mem cps_obj cps_pal cps_run cps_rw cps_scr cpsr cpsrd cpst ctv d_cps1 d_cps2 fcrash_snd kabuki ps ps_m ps_z qs qs_c qs_z sf2mdt_snd
-CPS1_DEV   := eeprom i2ceeprom timekpr resnet nmk112 watchdog taito_m68705 mc8123 8255ppi
+CPS1_DEV   := eeprom i2ceeprom timekpr resnet nmk112 watchdog taito_m68705 mc8123 8255ppi dtimer
 CPS1_SND   := burn_ym2151 burn_ym2203 msm5205 msm6295 samples dac segapcm upd7759 burn_ym2413 burn_ym2612 rf5c68
 CPS1_SNDC  := fm ym2151 fmopl ym2413 ym2612 ay8910
 CPS1_Z80   := z80 z80ctc z80daisy z80pio
@@ -1099,6 +1107,26 @@ CPS1_MID   := midtunit d_tunit dcs2k
 # Irem M72 (r1670): R-Type, R-Type II, Image Fight, X Multiply, Gallop.
 # CPU V30 (nec) + Z80, YM2151, DAC, защитный mcs51 (i8051) — всё уже в сборке.
 CPS1_IREM  := d_m72 irem_cpu
+# Konami 68000 (r1787): составы объявлены здесь — CPS1_OBJ (:=) ниже
+# раскрывается немедленно, правила сборки — в секции Konami после Data East.
+CPS1_KON  := d_tmnt d_xmen d_simpsons d_vendetta d_gijoe konamiic k052109 k053251 k051960 k053245 k053247 k054000 k051733 k053250 k055555 k054338 k056832 konamigx
+# k051316/k053936 — общие видеомодули Konami (devices), не в drv/konami.
+CPS1_KOND := k051316 k053936
+# Sega System C2 + System 24 (r1788): Columns/Puyo, Gain Ground, Hot Rod,
+# Bonanza Bros. Общие устройства — FD1094 (d_sys24), SN76496/YM2612/upd7759.
+CPS1_SEGC2 := d_segac2 d_sys24
+CPS1_KONS := k053260 k054539 k007232
+# Irem M92/M107 (r1793): Hook, In the Hunt, R-Type Leo, Gunforce 1/2,
+# Undercover Cops, Ninja Baseball Batman, Lethal Thunder, Dream Soccer '94.
+# CPU V33 (nec) уже в сборке; звук GA20 (iremga20), PIC 8259, YM2151, OKI.
+CPS1_M92  := d_m92 d_m107
+CPS1_M92D := pic8259
+CPS1_M92S := iremga20
+# Sega System 1 + Zaxxon (r1799): Flicky, My Hero, Gardia, Congo Bongo, Zaxxon,
+# Super Zaxxon, Future Spy, Ixion, Tip Top. CPU Z80 (в дереве) + i8751 (mcs51,
+# уже в сборке); звук SN76496/сэмплы; MC-8123, 8255PPI, dtimer — в CPS1_DEV.
+# ROM-каталог /roms/segasys1; кадр 256×224 (System 1) и 224×256 (Zaxxon).
+CPS1_SYS1 := d_sys1 d_zaxxon
 # r1666: ядро TMS34010 — src/cpu/tms34010 (переписанное ядро FBNeo).
 # Старое src/cpu/tms34 удалено вместе с переходом (r1667).
 CPS1_TUCORE_OBJ := $(BUILD)/c1t34n_tms34010.o $(BUILD)/c1t34n_tms34010_optable.o \
@@ -1112,6 +1140,10 @@ OBJ += $(addprefix $(BUILD)/c1sc_,$(addsuffix .o,$(CPS1_SNDC)))
 OBJ += $(addprefix $(BUILD)/c1z_,$(addsuffix .o,$(CPS1_Z80)))
 OBJ += $(addprefix $(BUILD)/c1mw_,$(addsuffix .o,$(CPS1_MID)))
 OBJ += $(addprefix $(BUILD)/c1ir_,$(addsuffix .o,$(CPS1_IREM)))
+OBJ += $(addprefix $(BUILD)/c1ir_,$(addsuffix .o,$(CPS1_M92)))
+OBJ += $(addprefix $(BUILD)/c1d_,$(addsuffix .o,$(CPS1_M92D)))
+OBJ += $(addprefix $(BUILD)/c1s_,$(addsuffix .o,$(CPS1_M92S)))
+OBJ += $(addprefix $(BUILD)/c1s1_,$(addsuffix .o,$(CPS1_SYS1)))
 OBJ += $(CPS1_TUCORE_OBJ) $(BUILD)/c1ads_adsp2100.o $(BUILD)/c1i_adsp2100_intf.o
 OBJ += $(BUILD)/c1m_m68kcpu.o $(BUILD)/c1m_m68kops.o
 OBJ += $(M68K_IFACE_OBJ) $(BUILD)/c1i_z80_intf.o
@@ -1126,6 +1158,15 @@ CPS1_OBJ := $(addprefix $(BUILD)/c1b_,$(addsuffix .o,$(CPS1_BURN))) \
 	$(addprefix $(BUILD)/c1z_,$(addsuffix .o,$(CPS1_Z80))) \
 	$(addprefix $(BUILD)/c1mw_,$(addsuffix .o,$(CPS1_MID))) \
 	$(addprefix $(BUILD)/c1ir_,$(addsuffix .o,$(CPS1_IREM))) \
+	$(addprefix $(BUILD)/c1ko_,$(addsuffix .o,$(CPS1_KON))) \
+	$(addprefix $(BUILD)/c1kd_,$(addsuffix .o,$(CPS1_KOND))) \
+	$(addprefix $(BUILD)/c1c2_,$(addsuffix .o,$(CPS1_SEGC2))) \
+	$(addprefix $(BUILD)/c1ir_,$(addsuffix .o,$(CPS1_M92))) \
+	$(addprefix $(BUILD)/c1d_,$(addsuffix .o,$(CPS1_M92D))) \
+	$(addprefix $(BUILD)/c1s_,$(addsuffix .o,$(CPS1_M92S))) \
+	$(addprefix $(BUILD)/c1s1_,$(addsuffix .o,$(CPS1_SYS1))) \
+	$(addprefix $(BUILD)/c1ks_,$(addsuffix .o,$(CPS1_KONS))) \
+	$(BUILD)/c1cpuk_konami.o $(BUILD)/c1i_konami_intf.o \
 	$(CPS1_TUCORE_OBJ) $(BUILD)/c1ads_adsp2100.o $(BUILD)/c1i_adsp2100_intf.o \
 	$(BUILD)/c1m_m68kcpu.o $(BUILD)/c1m_m68kops.o \
 	$(M68K_IFACE_OBJ) $(BUILD)/c1i_z80_intf.o \
@@ -1179,6 +1220,12 @@ $(BUILD)/c1sc_ym2612.o: $(CPS1)/src/burn/snd/ym2612.c | $(BUILD)
 # r1699: m68kdasm (отладочный дизассемблер) из линка исключён — без
 # FBNEO_DEBUG он тянет SekDbgFetchWordDisassembler, которого в сборке нет,
 # и на ходу он всё равно не нужен.
+# r1792: Musashi — A/B флагов (как Z80_OPT): по умолчанию -O2 -mthumb.
+# Причина: 2×68000 @ 10 МГц (System 24) упираются в интерпретатор, а не в
+# число вызовов (r1791 дал ~5%); Thumb-2 у Musashi сокращает код и промахи
+# L1I. Откат: `make M68K_OPT=-O3` (после смены флага — make clean).
+M68K_OPT ?= -O2 -mthumb
+$(BUILD)/c1m_%.o: CPS1_CFLAGS := $(filter-out -O3,$(CPS1_CFLAGS)) $(M68K_OPT)
 $(BUILD)/c1m_%.o: $(CPS1)/src/cpu/m68k/%.c | $(BUILD)
 	$(CC) $(CPS1_CFLAGS) $(CPS1_INC) -c -o $@.tmp $<
 	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
@@ -1346,6 +1393,56 @@ OBJ += $(addprefix $(BUILD)/c1de_,$(addsuffix .o,$(CPS1_DE)))
 $(BUILD)/c1de_%.o: $(CPS1)/src/burn/drv/dataeast/%.cpp | $(BUILD)
 	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<
 	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
+# Konami 68000 (r1787): TMNT, X-Men, The Simpsons, Vendetta, G.I. Joe,
+# Sunset Riders. Общие модули платы — drv/konami: konamiic (спрайты
+# K053246/47), k052109 (тайлы), k053251 (приоритеты). Звук: k053260
+# (TMNT/Simpsons/Vendetta), k054539 (X-Men/G.I.Joe); upd7759 уже в
+# CPS1_SND, k007232 нужен MIA/Detatwin из того же d_tmnt.cpp.
+# CPU: 68000 (Musashi), Z80, KONAMI_CPU (konami_intf + cpu/konami —
+# 6809-совместимое ядро Simpsons/Vendetta), YM2151 — уже в дереве.
+OBJ += $(addprefix $(BUILD)/c1ko_,$(addsuffix .o,$(CPS1_KON)))
+$(BUILD)/c1ko_%.o: $(CPS1)/src/burn/drv/konami/%.cpp | $(BUILD)
+	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<
+	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
+OBJ += $(addprefix $(BUILD)/c1kd_,$(addsuffix .o,$(CPS1_KOND)))
+$(BUILD)/c1kd_%.o: $(CPS1)/src/burn/devices/%.cpp | $(BUILD)
+	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<
+	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
+OBJ += $(addprefix $(BUILD)/c1ks_,$(addsuffix .o,$(CPS1_KONS)))
+$(BUILD)/c1ks_%.o: $(CPS1)/src/burn/snd/%.cpp | $(BUILD)
+	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<
+	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
+OBJ += $(BUILD)/c1cpuk_konami.o $(BUILD)/c1i_konami_intf.o
+$(BUILD)/c1cpuk_konami.o: $(CPS1)/src/cpu/konami/konami.cpp | $(BUILD)
+	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<
+	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
+# Sega System C2 / System 24 (r1788): d_segac2 (Columns, Puyo Puyo 1/2) и
+# d_sys24 (Gain Ground, Hot Rod, Bonanza Bros). CPU 68000+Z80 — в дереве;
+# звук YM2612/SN76496/upd7759 (C2) и YM2151+DAC (S24); FD1094-декриптор
+# для S24 уже собран в CPS1_SEG.
+OBJ += $(addprefix $(BUILD)/c1c2_,$(addsuffix .o,$(CPS1_SEGC2)))
+$(BUILD)/c1c2_%.o: $(CPS1)/src/burn/drv/sega/%.cpp | $(BUILD)
+	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<
+	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
+# Sega System 1 / Zaxxon (r1799): drv/sega/d_sys1.cpp и d_zaxxon.cpp.
+$(BUILD)/c1s1_%.o: $(CPS1)/src/burn/drv/sega/%.cpp | $(BUILD)
+	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<
+	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
+ifeq ($(SEGAC2_OPT),1)
+# r1791: System 24 — оптимизированная копия драйвера (вендорный файл эталонен).
+$(BUILD)/c1c2_d_sys24.o: $(TOP)h3_bare/cores/cps1_opt/d_sys24_opt.cpp | $(BUILD)
+	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<
+	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
+endif
+ifeq ($(M92_OPT),1)
+# r1794: Irem M92/M107 — opt-копии драйверов (квант 2048→256 вызовов Vez).
+$(BUILD)/c1ir_d_m92.o: $(TOP)h3_bare/cores/cps1_opt/d_m92_opt.cpp | $(BUILD)
+	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<
+	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
+$(BUILD)/c1ir_d_m107.o: $(TOP)h3_bare/cores/cps1_opt/d_m107_opt.cpp | $(BUILD)
+	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<
+	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
+endif
 # CPU Data East: 6502 и HuC6280. t*.c/ops*.h включаются внутрь m6502.cpp,
 # tblh6280.c — внутрь h6280.cpp: отдельными единицами НЕ собирать.
 # Интерфейсы — src/cpu/*_intf.cpp (правило c1i_ выше).
@@ -1390,8 +1487,10 @@ $(BUILD)/c1se_%.o: $(CPS1)/src/burn/snd/%.cpp | $(BUILD)
 $(BUILD)/c1nec_nec_intf.o: $(CPS1)/src/cpu/nec_intf.cpp | $(BUILD)
 	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<
 	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
+# r1794: NEC V33/V30 — A/B Thumb-2 (как Z80/M68K); смена флага — make clean.
+NEC_OPT ?= -O3 -mthumb
 $(BUILD)/c1nec_nec.o: $(CPS1)/src/cpu/nec/nec.cpp | $(BUILD)
-	$(CXX) $(CPS1_CXXFLAGS) -O3 $(CPS1_INC) -c -o $@.tmp $<
+	$(CXX) $(CPS1_CXXFLAGS) $(NEC_OPT) $(CPS1_INC) -c -o $@.tmp $<
 	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
 $(BUILD)/c1nec_v25.o: $(CPS1)/src/cpu/nec/v25.cpp | $(BUILD)
 	$(CXX) $(CPS1_CXXFLAGS) -O3 $(CPS1_INC) -c -o $@.tmp $<

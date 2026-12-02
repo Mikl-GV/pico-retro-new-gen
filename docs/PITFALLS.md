@@ -725,8 +725,10 @@ compile-unit: `m6502.cpp` #include'ит `t6502.c`/`t65c02.c`/`t65sc02.c`/
 `src/cpu/*.cpp`). Пути `-I cpu/m6502 -I cpu/h6280` обязательны: `m6502.h` и
 `h6280.h` ищутся по имени.
 
-Для Data East нашелся уже собранный `mcs51` (Karnov, 8751) — `c1cpu_mcs51.o`
-из `cpu/i8051/mcs51.cpp`; отдельно вендорить его не нужно.
+Для Data East уже собран `mcs51` (Karnov, 8751) — `c1cpu_mcs51.o`
+из `cpu/i8051/mcs51.cpp`; отдельно вендорить не нужно. С r1799 файлы
+`mcs51.*` — эталон `d025cfc` целиком (multi-CPU API `mcs51Init/Open/Close`
+нужен Sega System 1); урезанный порт не возвращать — см. `docs/VENDOR.md`.
 
 ## 30. Psikyo PS3: генерируемый psikyo_tile_func.h и настоящий YM2610 (r1627)
 

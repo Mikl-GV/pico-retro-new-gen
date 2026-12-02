@@ -148,6 +148,10 @@ void emu_run_dataeast(const uint8_t* rom, uint32_t size, const char* rom_name); 
 void emu_run_psikyo(const uint8_t* rom, uint32_t size, const char* rom_name);   // r1627
 void emu_run_midway(const uint8_t* rom, uint32_t size, const char* rom_name);   // r1660
 void emu_run_irem(const uint8_t* rom, uint32_t size, const char* rom_name);     // r1670
+void emu_run_m92(const uint8_t* rom, uint32_t size, const char* rom_name);      // r1793
+void emu_run_segasys1(const uint8_t* rom, uint32_t size, const char* rom_name); // r1799
+void emu_run_konami(const uint8_t* rom, uint32_t size, const char* rom_name);   // r1787
+void emu_run_segac2(const uint8_t* rom, uint32_t size, const char* rom_name);   // r1788
 void emu_run_fbneo(const uint8_t* rom, uint32_t size, const char* rom_name);
 void emu_run_atari800(const uint8_t* rom, uint32_t size, const char* rom_name);   // r778
 void emu_run_cpc(const uint8_t* rom, uint32_t size, const char* rom_name);        // r963
