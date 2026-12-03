@@ -25,6 +25,11 @@
 
 #include "libretro.h"
 
+// r1832: perf-лог (fps) — отладочный спам, в релизе выключен; 1 — включить.
+#ifndef FRODO_PERF_LOG
+#define FRODO_PERF_LOG 0
+#endif
+
 #include "emu.h"
 #include "emulog.h"
 #include "usb_kbd.h"
@@ -514,9 +519,13 @@ void emu_run_frodo(const uint8_t* rom, uint32_t size, const char* rom_name)
     }
     {
         uint32_t el = h3_hs_timer_lo_us() - perf_t0;
+#if FRODO_PERF_LOG
         if (el && perf_frames)
             printf("FRODO perf: fps=%.1f frames=%u\n",
                    (double)perf_frames * 1000000.0 / (double)el, (unsigned)perf_frames);
+#else
+        (void)el;
+#endif
     }
 
     memset(g_kbd, 0, sizeof(g_kbd));

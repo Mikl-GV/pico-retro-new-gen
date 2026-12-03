@@ -2114,12 +2114,35 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     }
 
     emu_set_border_color(0x00000000);
-    emu_throttle_reset();
-    emu_esc_hold_reset();
+	emu_throttle_reset();
+	emu_esc_hold_reset();
 
-    for (;;) {
-        host_update_input();
-        BurnDrvFrame();
+	// r1832: perf-логи — отладочный спам, в релизе выключены (0).
+	// 1 — печать FPS и разбивки кадра run/snd/draw раз в 120 кадров.
+	// Диагностика (machine/roms/keys/throttle/scaler/ошибки) не затрагивается.
+#ifndef ARC_PERF_LOG
+#define ARC_PERF_LOG 0
+#endif
+#if ARC_PERF_LOG
+	// r1824: диагностика фактического fps (раз в 120 кадров) — целевой
+	// throttle не показывает просадку, нужен реальный темп.
+	// r1825: плюс разбивка кадра: run (BurnDrvFrame), snd, draw.
+	static uint32_t s_perf_t0 = 0;
+	static int s_perf_n = 0;
+	static uint32_t s_perf_run = 0, s_perf_snd = 0, s_perf_draw = 0;
+#endif
+
+	for (;;) {
+#if ARC_PERF_LOG
+		if (s_perf_n == 0) s_perf_t0 = h3_hs_timer_lo_us();
+		uint32_t t0 = h3_hs_timer_lo_us();
+#endif
+		host_update_input();
+		BurnDrvFrame();
+#if ARC_PERF_LOG
+		uint32_t t1 = h3_hs_timer_lo_us();
+		s_perf_run += t1 - t0;
+#endif
 
         // r607: звук FBNeo → I2S. Драйвер заполнил pBurnSoundOut (стерео
         // пары int16, nBurnSoundLen сэмплов/кадр @48к). Выводим напрямую.
@@ -2156,6 +2179,10 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
             if (n > 0 && pBurnSoundOut)
                 host_audio_push(pBurnSoundOut, n);
         }
+#if ARC_PERF_LOG
+        uint32_t t2 = h3_hs_timer_lo_us();
+        s_perf_snd += t2 - t1;
+#endif
         // r1512: аппаратный DE2 GSU — кадр из pBurnDraw → XRGB8888 → GSU
         // (contain на весь экран). r1616: условие было инвертировано —
         // cps_render_frame() (она же поднимает слой и ставит флаг) не вызывалась
@@ -2181,9 +2208,23 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
                          g_frame_w, g_frame_h);
         }
 
-        fb_flush();
-        emu_throttle();
-        if (emu_esc_hold()) break;
+		fb_flush();
+#if ARC_PERF_LOG
+		uint32_t t3 = h3_hs_timer_lo_us();
+		s_perf_draw += t3 - t2;
+		s_perf_n++;
+		if (s_perf_n >= 120) {
+			uint32_t dt = h3_hs_timer_lo_us() - s_perf_t0;
+			printf("FPS: %.1f (%.0f us) run=%lu draw=%lu snd=%lu\n",
+			       120000000.0f / (float)dt, (float)dt / 120.0f,
+			       (unsigned long)(s_perf_run / 120), (unsigned long)(s_perf_draw / 120),
+			       (unsigned long)(s_perf_snd / 120));
+			s_perf_run = s_perf_draw = s_perf_snd = 0;
+			s_perf_n = 0;
+		}
+#endif
+		emu_throttle();
+		if (emu_esc_hold()) break;
     }
 
     // r1512: вернуть DE2 слой на буфер меню (иначе экран держит последний

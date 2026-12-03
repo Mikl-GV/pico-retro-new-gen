@@ -2039,6 +2039,15 @@ extern struct BurnDriver BurnDrvLoht;
 extern struct BurnDriver BurnDrvPoundfor;
 extern struct BurnDriver BurnDrvMajtitle;
 
+// Irem M62 (r1831): Kung-Fu Master, Lode Runner 1–4. Папка /roms/irem.
+// Включены только сеты, для которых есть ROM (kungfum, ldrun, ldrun2,
+// ldrun3, ldrun4); остальные 20 драйверов d_m62 ждут ROM.
+extern struct BurnDriver BurnDrvKungfum;
+extern struct BurnDriver BurnDrvLdrun;
+extern struct BurnDriver BurnDrvLdrun2;
+extern struct BurnDriver BurnDrvLdrun3;
+extern struct BurnDriver BurnDrvLdrun4;
+
 // Konami 68000 (r1787): d_tmnt (TMNT, Sunset Riders), d_xmen, d_simpsons,
 // d_vendetta, d_gijoe — 6 сетов из /roms/konami.
 extern struct BurnDriver BurnDrvTmnt22pu;
@@ -2546,6 +2555,109 @@ extern struct BurnDriver BurnDrvBonzeadvp;
 extern struct BurnDriver BurnDrvBonzeadvp2;
 extern struct BurnDriver BurnDrvJigkmgri;
 extern struct BurnDriver BurnDrvJigkmgria;
+// r1823: Taito F3 (68EC020 + ES5506) — 102 драйвера.
+extern struct BurnDriver BurnDrvRingrage;
+extern struct BurnDriver BurnDrvRingrageu;
+extern struct BurnDriver BurnDrvRingragej;
+extern struct BurnDriver BurnDrvArabianm;
+extern struct BurnDriver BurnDrvArabianmj;
+extern struct BurnDriver BurnDrvArabianmu;
+extern struct BurnDriver BurnDrvRidingf;
+extern struct BurnDriver BurnDrvRidingfj;
+extern struct BurnDriver BurnDrvRidingfu;
+extern struct BurnDriver BurnDrvGseeker;
+extern struct BurnDriver BurnDrvGseekerj;
+extern struct BurnDriver BurnDrvGseekeru;
+extern struct BurnDriver BurnDrvCommandw;
+extern struct BurnDriver BurnDrvCupfinal;
+extern struct BurnDriver BurnDrvHthero93;
+extern struct BurnDriver BurnDrvHthero93u;
+extern struct BurnDriver BurnDrvTrstar;
+extern struct BurnDriver BurnDrvTrstarj;
+extern struct BurnDriver BurnDrvPrmtmfgt;
+extern struct BurnDriver BurnDrvTrstaro;
+extern struct BurnDriver BurnDrvTrstaroj;
+extern struct BurnDriver BurnDrvPrmtmfgto;
+extern struct BurnDriver BurnDrvGunlock;
+extern struct BurnDriver BurnDrvGunlocko;
+extern struct BurnDriver BurnDrvRayforce;
+extern struct BurnDriver BurnDrvRayforcej;
+extern struct BurnDriver BurnDrvScfinals;
+extern struct BurnDriver BurnDrvScfinalso;
+extern struct BurnDriver BurnDrvScfinalsoc;
+extern struct BurnDriver BurnDrvLightbr;
+extern struct BurnDriver BurnDrvDungeonm;
+extern struct BurnDriver BurnDrvDungeonmu;
+extern struct BurnDriver BurnDrvLightbrj;
+extern struct BurnDriver BurnDrvIntcup94;
+extern struct BurnDriver BurnDrvHthero94;
+extern struct BurnDriver BurnDrvRecalh;
+extern struct BurnDriver BurnDrvKaiserkn;
+extern struct BurnDriver BurnDrvKaiserknj;
+extern struct BurnDriver BurnDrvGblchmp;
+extern struct BurnDriver BurnDrvDankuga;
+extern struct BurnDriver BurnDrvDariusg;
+extern struct BurnDriver BurnDrvDariusgj;
+extern struct BurnDriver BurnDrvDariusgu;
+extern struct BurnDriver BurnDrvDariusgx;
+extern struct BurnDriver BurnDrvBublbob2;
+extern struct BurnDriver BurnDrvBublbob2o;
+extern struct BurnDriver BurnDrvBubsymphe;
+extern struct BurnDriver BurnDrvBubsymphj;
+extern struct BurnDriver BurnDrvBublbob2p;
+extern struct BurnDriver BurnDrvBubsymphu;
+extern struct BurnDriver BurnDrvSpcinvdj;
+extern struct BurnDriver BurnDrvPwrgoal;
+extern struct BurnDriver BurnDrvHthero95;
+extern struct BurnDriver BurnDrvHthero95u;
+extern struct BurnDriver BurnDrvHthero95a;
+extern struct BurnDriver BurnDrvQtheater;
+extern struct BurnDriver BurnDrvSpcinv95;
+extern struct BurnDriver BurnDrvSpcinv95u;
+extern struct BurnDriver BurnDrvAkkanvdr;
+extern struct BurnDriver BurnDrvElvactr;
+extern struct BurnDriver BurnDrvElvactrj;
+extern struct BurnDriver BurnDrvElvact2u;
+extern struct BurnDriver BurnDrvTwinqix;
+extern struct BurnDriver BurnDrvTwinqixjh;
+extern struct BurnDriver BurnDrvQuizhuhu;
+extern struct BurnDriver BurnDrvPbobble2;
+extern struct BurnDriver BurnDrvPbobble2o;
+extern struct BurnDriver BurnDrvPbobble2j;
+extern struct BurnDriver BurnDrvPbobble2u;
+extern struct BurnDriver BurnDrvPbobble2x;
+extern struct BurnDriver BurnDrvGekiridn;
+extern struct BurnDriver BurnDrvGekiridnj;
+extern struct BurnDriver BurnDrvTcobra2;
+extern struct BurnDriver BurnDrvTcobra2u;
+extern struct BurnDriver BurnDrvKtiger2;
+extern struct BurnDriver BurnDrvBubblem;
+extern struct BurnDriver BurnDrvBubblemu;
+extern struct BurnDriver BurnDrvBubblemj;
+extern struct BurnDriver BurnDrvBubblembe;
+extern struct BurnDriver BurnDrvCleopatr;
+extern struct BurnDriver BurnDrvCleopatro;
+extern struct BurnDriver BurnDrvPbobble3;
+extern struct BurnDriver BurnDrvPbobble3u;
+extern struct BurnDriver BurnDrvPbobble3j;
+extern struct BurnDriver BurnDrvPbobble3rc;
+extern struct BurnDriver BurnDrvArkretrn;
+extern struct BurnDriver BurnDrvArkretrnu;
+extern struct BurnDriver BurnDrvArkretrnj;
+extern struct BurnDriver BurnDrvKirameki;
+extern struct BurnDriver BurnDrvPuchicar;
+extern struct BurnDriver BurnDrvPuchicarj;
+extern struct BurnDriver BurnDrvPuchicaru;
+extern struct BurnDriver BurnDrvPbobble4;
+extern struct BurnDriver BurnDrvPbobble4j;
+extern struct BurnDriver BurnDrvPbobble4u;
+extern struct BurnDriver BurnDrvPopnpop;
+extern struct BurnDriver BurnDrvPopnpopj;
+extern struct BurnDriver BurnDrvPopnpopu;
+extern struct BurnDriver BurnDrvLandmakr;
+extern struct BurnDriver BurnDrvLandmakrj;
+extern struct BurnDriver BurnDrvLandmakrp;
+extern struct BurnDriver BurnDrvLandmakrhe;
 extern struct BurnDriver BurnDrvSonicfgt;
 
 static struct BurnDriver* pDriver[] = {
@@ -4576,6 +4688,12 @@ static struct BurnDriver* pDriver[] = {
     &BurnDrvLoht,
     &BurnDrvPoundfor,
     &BurnDrvMajtitle,
+    // Irem M62 (r1831)
+    &BurnDrvKungfum,
+    &BurnDrvLdrun,
+    &BurnDrvLdrun2,
+    &BurnDrvLdrun3,
+    &BurnDrvLdrun4,
     // Konami 68000 (r1787)
     &BurnDrvTmnt22pu,
     &BurnDrvSsridersubc,
@@ -5059,6 +5177,109 @@ static struct BurnDriver* pDriver[] = {
     &BurnDrvBonzeadvp2,
     &BurnDrvJigkmgri,
     &BurnDrvJigkmgria,
+    // r1823: Taito F3
+    &BurnDrvRingrage,
+    &BurnDrvRingrageu,
+    &BurnDrvRingragej,
+    &BurnDrvArabianm,
+    &BurnDrvArabianmj,
+    &BurnDrvArabianmu,
+    &BurnDrvRidingf,
+    &BurnDrvRidingfj,
+    &BurnDrvRidingfu,
+    &BurnDrvGseeker,
+    &BurnDrvGseekerj,
+    &BurnDrvGseekeru,
+    &BurnDrvCommandw,
+    &BurnDrvCupfinal,
+    &BurnDrvHthero93,
+    &BurnDrvHthero93u,
+    &BurnDrvTrstar,
+    &BurnDrvTrstarj,
+    &BurnDrvPrmtmfgt,
+    &BurnDrvTrstaro,
+    &BurnDrvTrstaroj,
+    &BurnDrvPrmtmfgto,
+    &BurnDrvGunlock,
+    &BurnDrvGunlocko,
+    &BurnDrvRayforce,
+    &BurnDrvRayforcej,
+    &BurnDrvScfinals,
+    &BurnDrvScfinalso,
+    &BurnDrvScfinalsoc,
+    &BurnDrvLightbr,
+    &BurnDrvDungeonm,
+    &BurnDrvDungeonmu,
+    &BurnDrvLightbrj,
+    &BurnDrvIntcup94,
+    &BurnDrvHthero94,
+    &BurnDrvRecalh,
+    &BurnDrvKaiserkn,
+    &BurnDrvKaiserknj,
+    &BurnDrvGblchmp,
+    &BurnDrvDankuga,
+    &BurnDrvDariusg,
+    &BurnDrvDariusgj,
+    &BurnDrvDariusgu,
+    &BurnDrvDariusgx,
+    &BurnDrvBublbob2,
+    &BurnDrvBublbob2o,
+    &BurnDrvBubsymphe,
+    &BurnDrvBubsymphj,
+    &BurnDrvBublbob2p,
+    &BurnDrvBubsymphu,
+    &BurnDrvSpcinvdj,
+    &BurnDrvPwrgoal,
+    &BurnDrvHthero95,
+    &BurnDrvHthero95u,
+    &BurnDrvHthero95a,
+    &BurnDrvQtheater,
+    &BurnDrvSpcinv95,
+    &BurnDrvSpcinv95u,
+    &BurnDrvAkkanvdr,
+    &BurnDrvElvactr,
+    &BurnDrvElvactrj,
+    &BurnDrvElvact2u,
+    &BurnDrvTwinqix,
+    &BurnDrvTwinqixjh,
+    &BurnDrvQuizhuhu,
+    &BurnDrvPbobble2,
+    &BurnDrvPbobble2o,
+    &BurnDrvPbobble2j,
+    &BurnDrvPbobble2u,
+    &BurnDrvPbobble2x,
+    &BurnDrvGekiridn,
+    &BurnDrvGekiridnj,
+    &BurnDrvTcobra2,
+    &BurnDrvTcobra2u,
+    &BurnDrvKtiger2,
+    &BurnDrvBubblem,
+    &BurnDrvBubblemu,
+    &BurnDrvBubblemj,
+    &BurnDrvBubblembe,
+    &BurnDrvCleopatr,
+    &BurnDrvCleopatro,
+    &BurnDrvPbobble3,
+    &BurnDrvPbobble3u,
+    &BurnDrvPbobble3j,
+    &BurnDrvPbobble3rc,
+    &BurnDrvArkretrn,
+    &BurnDrvArkretrnu,
+    &BurnDrvArkretrnj,
+    &BurnDrvKirameki,
+    &BurnDrvPuchicar,
+    &BurnDrvPuchicarj,
+    &BurnDrvPuchicaru,
+    &BurnDrvPbobble4,
+    &BurnDrvPbobble4j,
+    &BurnDrvPbobble4u,
+    &BurnDrvPopnpop,
+    &BurnDrvPopnpopj,
+    &BurnDrvPopnpopu,
+    &BurnDrvLandmakr,
+    &BurnDrvLandmakrj,
+    &BurnDrvLandmakrp,
+    &BurnDrvLandmakrhe,
     &BurnDrvSonicfgt,
 };
 #define CPS_DRV_COUNT (sizeof(pDriver) / sizeof(pDriver[0]))

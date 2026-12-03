@@ -23,8 +23,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/stat.h>
-
 #include "libretro.h"
+
+// r1832: perf-лог (fps) — отладочный спам, в релизе выключен; 1 — включить.
+#ifndef AMIGA_PERF_LOG
+#define AMIGA_PERF_LOG 0
+#endif
 
 #include "emu.h"
 #include "emulog.h"
@@ -554,12 +558,14 @@ void emu_run_amiga(const uint8_t* rom, uint32_t size, const char* rom_name) {
         if (emu_esc_hold()) goto exit;
     }
 exit:
+#if AMIGA_PERF_LOG
     if (nframes)
         printf("Amiga perf: fps=%.1f core=%.1fms video=%.1fms rom_opens=%u\n",
                (double)nframes * 1000000.0 / (double)(t_core + t_video),
                (double)t_core / (double)nframes / 1000.0,
                (double)t_video / (double)nframes / 1000.0,
                g_fs_rom_opens);
+#endif
     // Выход: leave_program (очистка ядра: gfx, sound, memory)
     u4a_leave_program_c();
     /* r1517: вернуть DE2 слой на буфер меню (иначе экран держит последний

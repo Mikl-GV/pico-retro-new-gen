@@ -85,6 +85,7 @@
 | Psikyo PS3 | `roms/psikyo` | 3 | 3 | — |
 | Data East | `roms/dataeast` | 4 | 4 | — |
 | Irem M72 | `roms/irem` | 7 | 7 | — |
+| Irem M62 | `roms/irem` | 5 | 5 | `kungfum`, `ldrun`…`ldrun4` (r1831) |
 | Midway T-unit | `roms/midway` | 2 | 2 | — |
 | Konami 68000 | `roms/konami` | 6 | 6 | — |
 | Irem M92/M107 | `roms/m92` | 7 | 7 | `uccops`, `gunforc2`, `majtitl2`, `thndblst` |
@@ -213,6 +214,7 @@
 | **Namco** | 22/22 | `pacman`, `galaga`, `galaxian`, `mappy`, `rthunder` | да | замеров нет; лёгкие | **да** | baseline; фильтр fbneo-мусора |
 | **Taito** | 5/5 | `rastan`, `rbisland`, `volfied`, `bublbobl`, `arkanoid` | да | замеров нет; лёгкие | **да** | baseline |
 | **Arcade** | 4/4 | `dkong`, `dkongjr`, `dkong3`, `invaders` | да (r1800) | Z80 3 МГц + i8035, лёгкое железо | **да** | сделано: `d_dkong` + `d_invaders`; хак-версии DK без ROM |
+| **Taito F3** | 24 в `roms/taito` | `bublbob2`, `cleopatr`, `gunlock` | да (r1823) | 20–45 fps; `draw` 13–21 мс, `run` до 42 мс | **нет** | r1826–r1830: профиль + специализация `draw_scanlines` + бленд без таблицы; **приостановлено (вариант 2)**: без переписывания пиксельного цикла потолок ~15 мс CPU |
 
 ## 5. Разбор по системам
 
@@ -416,6 +418,7 @@
 | 10 | Midway | TMS34010, DCS speedhack (DCS локально) | 50+ fps MK/MK2 |
 | 11 | Namco/Taito | Baseline | 60 fps |
 | 12 | Arcade | сделано (r1800): `d_dkong` + `d_invaders` | 60 fps, стенд |
+| 13 | Taito F3 | профиль и оптимизация рендера (r1826–r1830), **приостановлено** | вернуться после портирования M62/M72-линии |
 
 ## 8. Риски и открытые вопросы
 

@@ -1222,6 +1222,14 @@ arm-none-eabi-nm build/h3_bare.elf | grep -E "_bstart1|_bend1|_gb_heap|_coherent
 > r1817: `d_qix`, `6821pia` (Qix, Zoo Keeper, Slither).
 > r1818/r1819: сервисные входы (service2–4), маппинг по `szInfo`.
 > r1820: `d_asuka` (Cadash, Asuka, Galmedes).
+> r1823: `d_taitof3`, `taitof3_snd`, `taitof3_video`, `es5506`, `mb87078` (Taito F3).
+> r1826–r1830: F3 — opt-копия видео (`cores/cps1_opt/taitof3_video_opt.cpp`,
+> `F3_OPT`), профиль частей кадра, специализация `draw_scanlines` по числу
+> слоёв, бленд без таблицы `m_add_sat`; остановлено на r1830 (вариант 2).
+> r1831: `d_m62`, `irem_sound` (Irem M62: Kung-Fu Master, Lode Runner 1–4).
+> r1832/r1833: perf-логи (FPS, F3-профиль, Amiga/Frodo fps) за флагами
+> `ARC_PERF_LOG`/`F3_PROFILE`/`AMIGA_PERF_LOG`/`AMIGA_SPLIT_LOG`/`FRODO_PERF_LOG`
+> = 0; диагностика (machine/roms/keys/throttle/scaler/ошибки) остаётся.
 
 ## CPS-1 (Capcom Play System 1) — вендор для H3 bare-metal
 

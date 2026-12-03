@@ -1,8 +1,130 @@
-# HANDOVER — текущее состояние (r1822)
+# HANDOVER — текущее состояние (r1833)
+
+## r1833 — perf-логи выключены во всех системах (отладочный спам)
+
+- Аркады: `cps1_host.cpp` — `FPS: … run= draw= snd=` и замеры кадра под
+  `ARC_PERF_LOG` (0). Покрывает все аркадные системы: CPS-1/2, Neo Geo,
+  Toaplan, Cave, Sega S16, Namco, Taito, Data East, Psikyo, Midway, M92,
+  Irem, Konami — host общий.
+- Amiga: `puae_host.c` — `Amiga perf` (`AMIGA_PERF_LOG`), `Amiga split`
+  (`AMIGA_SPLIT_LOG`); `uae4all_host.c` — `Amiga perf` (`AMIGA_PERF_LOG`).
+- C64: `frodo_host.c` — `FRODO perf` (`FRODO_PERF_LOG`).
+- r1832: F3-профиль (`F3: mem= … draw=`) под `F3_PROFILE` (0).
+- Диагностика оставлена: `machine`, `roms N/N ok`, `keys`, `throttle`,
+  `scaler`, `ARC in`, `fs: fopen miss`, ошибки ROM/CRC, `AUDIO-END`.
+- Проверка образа: строк `FPS:`, `FRODO perf:`, `Amiga perf:`, `Amiga split:`,
+  `F3: mem=` — 0; `CPS: throttle`, `ARC in:`, `ROM CRC`, `TAI: game` — на месте.
+- Сборка: **28 073 388 Б** (−2 КБ), `linkcheck: OK`, `r1833` в образе.
+
+## r1832 — F3-профиль под флагом (спам в логе)
+
+- Печать `F3: mem= spr= layers= scan= copy= line= vram= draw= us` обёрнута
+  в `#if F3_PROFILE` (0); замеры остаются, стоят ~1 мкс на кадр.
+- Сборка r1832: 28 075 372 Б, `linkcheck: OK`.
+
+## r1831 — Irem M62: драйвер установлен, ROM разнесены
+
+- Скопированы из эталона `d_m62.cpp` (25 драйверов), `irem_sound.cpp/h`
+  (AY8910 ×2 + MSM5205 + samples/DAC); `CPU M6803` уже в `cpu/m6800`
+  (интерфейс совпадает с эталоном по SHA1).
+- `Makefile`: `CPS1_IREM := d_m62 irem_sound d_m72 irem_cpu` (правило
+  `c1ir_%` — общее, вендор не правился).
+- `driverlist.h`: 5 сетов с ROM — `kungfum`, `ldrun`, `ldrun2`, `ldrun3`,
+  `ldrun4`; остальные 20 драйверов ждут ROM.
+- `roms/irem` = 13 zip (8 M72 + 5 M62). У `ldrun3`/`ldrun4` в FBNeo
+  внешние сэмплы `tr606drumkit` — их нет, ударные будут молчать.
+- Сборка: **28 075 692 Б** (+110 КБ), `linkcheck: OK`, `r1831` в образе.
+- Ждёт стенд: `kungfum`, `ldrun`, `ldrun2`, `ldrun3`, `ldrun4`.
 
 > Исторические ссылки на `docs/AUDIT/*` и старые `docs/AUDIT_2026-*.md` —
 > архив: файлы удалены, выводы перенесены в записи ниже;
 > (файл `AUDIT_2026-11-27_LAYERS.md` удалён).
+
+## r1830 — бленд F3 без таблицы m_add_sat
+
+- Стенд r1829: специализация `draw_scanlines` дала эффект (`draw` 3977→1714,
+  8203→6759, 9085→2296 мкс), но сцены с альфой остаются 12–26 мс.
+- `m_add_sat[256][256]` (64 КБ) заменена на `f3_add_sat()` (сложение +
+  clamp): в бленде было по 3 случайных чтения таблицы на пиксель — промахи
+  L2 в DRAM дороже двух инструкций. Математика тождественна.
+- Удалён цикл инициализации 65536 значений в `TaitoF3VideoInit()`.
+- Сборка: **27 965 452 Б** (−6.1 КБ), `linkcheck: OK`, `r1830` в образе.
+- Стенд r1830: таблица оказалась не узким местом (`draw` в пределах ±2%
+  от r1829); выигрыш r1829 сохраняется. Решение владельца (вариант 2):
+  **оптимизацию F3 приостановить на r1830** и вернуться к портированию
+  игр; профиль `F3: mem= spr= layers= scan= copy= line= vram= draw= us`
+  остаётся в opt-копии как штатный диагностический вывод.
+- Потолок F3 без переписывания рендера: даже при нулевом рендере остаётся
+  ~15 мс эмуляции 68EC020, т.е. 58 Гц в тяжёлых сценах недостижимы.
+
+## r1829 — draw_scanlines: специализация по числу слоёв
+
+- Стенд r1828: `draw` 4.0–26.1 мс = 92–97% от `scan`; `line` 0.12–0.69,
+  `vram` 0.02–0.04 мс. Значит тормозит пиксельный цикл `draw_scanlines`
+  (320 px × 232 строки, `switch(skip_layer_num)` и косвенные вызовы
+  `dpix` на каждый пиксель).
+- Тело вынесено в `template<INT32 skip_layer_num> draw_scanlines_impl`,
+  диспетчер `draw_scanlines` — switch по 0..5. Поведение идентично, но
+  `switch` в пиксельном цикле сворачивается на константе.
+- Сборка: **27 971 596 Б** (+24 КБ на специализации), `linkcheck: OK`,
+  `r1829` в образе.
+- Откат: `make F3_OPT=0` + clean.
+
+## r1828 — подпрофиль scan: line / vram / draw
+
+- Стенд r1827 (`bublbob2`, `cleopatr`): `scan` 4.1–20.7 мс — доминирует;
+  `layers` 2.8–5.1, `copy` 1.6–2.1, `mem` 1.2, `spr` 0.15–1.2.
+- `scan` разложен: `line` (4× `get_line_ram_info`), `vram`
+  (`get_vram_info`), `draw` (`scanline_draw` → `draw_scanlines`).
+- Строка: `F3: mem= spr= layers= scan= copy= line= vram= draw= us`.
+- Сборка: **27 947 292 Б**, `linkcheck: OK`, `r1828` в образе.
+
+## r1827 — профиль F3: добавлена часть copy
+
+- К `mem/spr/layers/scan` добавлен замер `copy` (копия `output_bitmap` →
+  `pBurnDraw`, 320×224×4 ≈ 286 КБ). Печать:
+  `F3: mem=.. spr=.. layers=.. scan=.. copy=.. us`.
+- Сборка: **27 946 588 Б**, `linkcheck: OK`, `r1827` в образе.
+
+## r1826 — профиль внутри F3 (opt-копия видео)
+
+- Стенд r1825: F3 `run` 21–45 мс (draw 1.7, snd 0.24) — узкое место внутри
+  `BurnDrvFrame`; падение 21→36 мс по ходу.
+- `h3_bare/cores/cps1_opt/taitof3_video_opt.cpp` — копия вендорного
+  `taitof3_video` с замерами частей кадра (`mem` — два memset, `spr` —
+  спрайты+альфа, `layers` — pf/pixel/vram, `scan` — line RAM + scanline).
+  `F3_OPT ?= 1` (откат `make F3_OPT=0`, после смены — clean).
+- Сборка: **27 946 332 Б**, `linkcheck: OK`, `r1826` в образе.
+- Нужен лог F3: строка `F3: mem=.. spr=.. layers=.. scan=.. us`.
+
+## r1825 — профиль кадра F3: run / draw / snd
+
+- Стенд r1824: F3 (`bublbob2`, `cleopatr`, `gunlock`, `gblchmp`, `spcinv95`)
+  20–43 fps, с падением по ходу (38→19); TNZS (`drtoppel`) — 60 fps.
+- В лог добавлена разбивка: `FPS: X (N us) run=.. draw=.. snd=..`
+  (BurnDrvFrame / рендер+flip / звук) — средние за 120 кадров.
+- Сборка: **27 945 428 Б**, `linkcheck: OK`, `r1825` в образе.
+- Нужен лог F3 с этой строкой.
+
+## r1824 — диагностика фактического fps (F3 «тормозят»)
+
+- `CPS: throttle N Hz` — это ЦЕЛЕВОЙ период драйвера, по нему просадку не
+  видно. В цикле аркад добавлен реальный замер: раз в 120 кадров
+  `FPS: X.X (N us/frame)` (от начала кадра до конца рендера, с учётом
+  throttle).
+- Сборка: **27 944 788 Б**, `linkcheck: OK`, `r1824` в образе.
+- Нужен лог стенда по F3: `FPS:` для `bublbob2`/`gunlock`/`cleopatr`.
+
+## r1823 — Taito F3 (9 сето́в)
+
+- Вендорены `d_taitof3.cpp` (102 драйвера), `taitof3_snd`, `taitof3_video`,
+  `es5506` (звук) и `mb87078` (усилитель/микшер, без него snd не собирался).
+- `Makefile`: `CPS1_TAI += d_taitof3 taitof3_snd taitof3_video`;
+  `CPS1_TAIS += es5506`; `CPS1_DEV += mb87078`; `driverlist.h` +102.
+- ROM: `gunlock`, `lightbr`, `gblchmp`, `bublbob2`, `spcinv95`, `elvactr`,
+  `cleopatr`, `pbobble3`, `landmakr` → `roms/taito` (24 zip).
+- Сборка: **27 944 340 Б**, `linkcheck: OK`, `r1823` в образе.
+- Стенд не проверялся.
 
 ## r1822 — гигиена варнингов: 138 272 → 1 662
 

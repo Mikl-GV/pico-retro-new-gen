@@ -1122,7 +1122,7 @@ M92_OPT ?= 1
 
 CPS1_BURN  := burn burn_bitmap burn_gun burn_led burn_memory burn_pal burn_sha1 burn_shift burn_sound cheat debug_track hiscore load tilemap_generic tiles_generic timer
 CPS1_CAP   := cps cps2_crpt cps_config cps_draw cps_mem cps_obj cps_pal cps_run cps_rw cps_scr cpsr cpsrd cpst ctv d_cps1 d_cps2 fcrash_snd kabuki ps ps_m ps_z qs qs_c qs_z sf2mdt_snd
-CPS1_DEV   := eeprom i2ceeprom timekpr resnet nmk112 watchdog taito_m68705 mc8123 8255ppi dtimer 6821pia
+CPS1_DEV   := eeprom i2ceeprom timekpr resnet nmk112 watchdog taito_m68705 mc8123 8255ppi dtimer 6821pia mb87078
 CPS1_SND   := burn_ym2151 burn_ym2203 msm5205 msm6295 samples dac segapcm upd7759 burn_ym2413 burn_ym2612 rf5c68
 CPS1_SNDC  := fm ym2151 fmopl ym2413 ym2612 ay8910
 CPS1_Z80   := z80 z80ctc z80daisy z80pio
@@ -1130,7 +1130,9 @@ CPS1_Z80   := z80 z80ctc z80daisy z80pio
 CPS1_MID   := midtunit d_tunit dcs2k
 # Irem M72 (r1670): R-Type, R-Type II, Image Fight, X Multiply, Gallop.
 # CPU V30 (nec) + Z80, YM2151, DAC, защитный mcs51 (i8051) — всё уже в сборке.
-CPS1_IREM  := d_m72 irem_cpu
+# Irem M62 (r1831): Kung-Fu Master, Lode Runner 1–4 и др.; CPU M6803 (есть
+# в cpu/m6800), звук irem_sound (AY8910 ×2 + MSM5205 + samples/DAC).
+CPS1_IREM  := d_m62 irem_sound d_m72 irem_cpu
 # Konami 68000 (r1787): составы объявлены здесь — CPS1_OBJ (:=) ниже
 # раскрывается немедленно, правила сборки — в секции Konami после Data East.
 CPS1_KON  := d_tmnt d_xmen d_simpsons d_vendetta d_gijoe konamiic k052109 k053251 k051960 k053245 k053247 k054000 k051733 k053250 k055555 k054338 k056832 konamigx
@@ -1412,14 +1414,26 @@ $(BUILD)/c1cpu_upd7810.o: $(CPS1)/src/cpu/upd7810/upd7810.cpp | $(BUILD)
 # Taito (r1623): d_taitomisc (Rastan, Rainbow Islands, Volfied) + d_bublbobl +
 # d_arkanoid. IC-модули Taito (taito_ic/cchip/tc*) — общие для всех плат этой
 # ветки; звук YM3526 (только bublbobl). CPU: M68K/Z80/M6805 — уже в дереве.
-CPS1_TAI := d_taitomisc d_bublbobl d_arkanoid d_taitosj d_chaknpop d_lkage d_tnzs d_qix d_asuka tnzs_prot taito taito_ic cchip pc080sn \
+CPS1_TAI := d_taitomisc d_bublbobl d_arkanoid d_taitosj d_chaknpop d_lkage d_tnzs d_qix d_asuka d_taitof3 taitof3_snd tnzs_prot taito taito_ic cchip pc080sn \
             pc090oj tc0100scn tc0110pcr tc0140syt tc0150rod tc0180vcu \
             tc0220ioc tc0280grd tc0360pri tc0480scp tc0510nio tc0640fio
+# r1826: Taito F3 — профиль/оптимизация видео в opt-копии
+# (h3_bare/cores/cps1_opt/taitof3_video_opt.cpp); вендор не правится.
+# Откат: `make F3_OPT=0` (после смены флага — make clean).
+F3_OPT ?= 1
+ifeq ($(F3_OPT),1)
+CPS1_TAI += taitof3_video
+$(BUILD)/c1ta_taitof3_video.o: $(TOP)h3_bare/cores/cps1_opt/taitof3_video_opt.cpp | $(BUILD)
+	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<
+	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
+else
+CPS1_TAI += taitof3_video
+endif
 OBJ += $(addprefix $(BUILD)/c1ta_,$(addsuffix .o,$(CPS1_TAI)))
 $(BUILD)/c1ta_%.o: $(CPS1)/src/burn/drv/taito/%.cpp | $(BUILD)
 	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<
 	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
-CPS1_TAIS := burn_ym3526
+CPS1_TAIS := burn_ym3526 es5506
 OBJ += $(addprefix $(BUILD)/c1tas_,$(addsuffix .o,$(CPS1_TAIS)))
 $(BUILD)/c1tas_%.o: $(CPS1)/src/burn/snd/%.cpp | $(BUILD)
 	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<

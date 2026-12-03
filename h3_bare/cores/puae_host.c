@@ -33,6 +33,14 @@
 
 #include "libretro.h"
 
+// r1832: perf-логи (fps/split) — отладочный спам, в релизе выключены.
+#ifndef AMIGA_PERF_LOG
+#define AMIGA_PERF_LOG 0
+#endif
+#ifndef AMIGA_SPLIT_LOG
+#define AMIGA_SPLIT_LOG 0
+#endif
+
 #include "emu.h"
 #include "h3_hs_timer.h"
 #include "usb_kbd.h"
@@ -824,10 +832,13 @@ exit:
     if (nframes) {
         printf("Amiga disk reads=%u bytes=%u opens=%u\n",
                g_fs_read_ops, g_fs_read_bytes, g_fs_rom_opens);
+#if AMIGA_PERF_LOG
         printf("Amiga perf: fps=%.1f core=%.1fms video=%.1fms\n",
                (double)nframes * 1000000.0 / (double)(t_core + t_video),
                (double)t_core / (double)nframes / 1000.0,
                (double)t_video / (double)nframes / 1000.0);
+#endif
+#if AMIGA_SPLIT_LOG
         if (g_vid_frames)
             printf("Amiga split: video-in-core=%.1fms emu-only=%.1fms\n",
                    (double)g_vid_us_sum / (double)g_vid_frames / 1000.0,
