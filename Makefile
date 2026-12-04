@@ -1160,6 +1160,13 @@ CPS1_KONS := k053260 k054539 k007232
 CPS1_M92  := d_m92 d_m107
 CPS1_M92D := pic8259
 CPS1_M92S := iremga20
+# Technos (r1853): Double Dragon 1/2 (pre90s/d_ddragon), China Gate
+# (pre90s/d_chinagat), Bogeyman (pre90s/d_bogeyman), WWF Superstars
+# (pre90s/d_wwfsstar); Double Dragon 3 (pst90s/d_ddragon3) и WWF WrestleFest
+# (pst90s/d_wwfwfest). CPU 6809/HD6309/68000/Z80/6502, звук YM2151+MSM6295/
+# MSM5205/AY8910 — всё в дереве. ROM-каталог /roms/technos.
+CPS1_TEC  := d_ddragon d_chinagat d_bogeyman d_wwfsstar
+CPS1_TEC9 := d_ddragon3 d_wwfwfest
 # Sega System 1 + Zaxxon (r1799): Flicky, My Hero, Gardia, Congo Bongo, Zaxxon,
 # Super Zaxxon, Future Spy, Ixion, Tip Top. CPU Z80 (в дереве) + i8751 (mcs51,
 # уже в сборке); звук SN76496/сэмплы; MC-8123, 8255PPI, dtimer — в CPS1_DEV.
@@ -1198,6 +1205,8 @@ OBJ += $(addprefix $(BUILD)/c1s_,$(addsuffix .o,$(CPS1_M92S)))
 OBJ += $(addprefix $(BUILD)/c1s1_,$(addsuffix .o,$(CPS1_SYS1)))
 OBJ += $(addprefix $(BUILD)/c1pk_,$(addsuffix .o,$(CPS1_ARCD)))
 OBJ += $(addprefix $(BUILD)/c1pk_,$(addsuffix .o,$(CPS1_CAP9)))
+OBJ += $(addprefix $(BUILD)/c1pk_,$(addsuffix .o,$(CPS1_TEC)))
+OBJ += $(addprefix $(BUILD)/c1p9_,$(addsuffix .o,$(CPS1_TEC9)))
 OBJ += $(addprefix $(BUILD)/c1d_,$(addsuffix .o,$(CPS1_ARCDD)))
 OBJ += $(addprefix $(BUILD)/c1s_,$(addsuffix .o,$(CPS1_ARCPS)))
 OBJ += $(addprefix $(BUILD)/c1mu_,$(addsuffix .o,$(CPS1_ARCC)))
@@ -1225,6 +1234,8 @@ CPS1_OBJ := $(addprefix $(BUILD)/c1b_,$(addsuffix .o,$(CPS1_BURN))) \
 	$(addprefix $(BUILD)/c1s1_,$(addsuffix .o,$(CPS1_SYS1))) \
 	$(addprefix $(BUILD)/c1pk_,$(addsuffix .o,$(CPS1_ARCD))) \
 	$(addprefix $(BUILD)/c1pk_,$(addsuffix .o,$(CPS1_CAP9))) \
+	$(addprefix $(BUILD)/c1pk_,$(addsuffix .o,$(CPS1_TEC))) \
+	$(addprefix $(BUILD)/c1p9_,$(addsuffix .o,$(CPS1_TEC9))) \
 	$(addprefix $(BUILD)/c1d_,$(addsuffix .o,$(CPS1_ARCDD))) \
 	$(addprefix $(BUILD)/c1s_,$(addsuffix .o,$(CPS1_ARCPS))) \
 	$(addprefix $(BUILD)/c1mu_,$(addsuffix .o,$(CPS1_ARCC))) \
@@ -1523,6 +1534,10 @@ $(BUILD)/c1s1_%.o: $(CPS1)/src/burn/drv/sega/%.cpp | $(BUILD)
 	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
 # Arcade-классика (r1800): drv/pre90s (d_dkong, d_invaders) и CPU i8x41.
 $(BUILD)/c1pk_%.o: $(CPS1)/src/burn/drv/pre90s/%.cpp | $(BUILD)
+	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<
+	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
+# Technos pst90s (r1853): d_ddragon3, d_wwfwfest (drv/pst90s).
+$(BUILD)/c1p9_%.o: $(CPS1)/src/burn/drv/pst90s/%.cpp | $(BUILD)
 	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<
 	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
 $(BUILD)/c1mu_%.o: $(CPS1)/src/cpu/i8x41/%.cpp | $(BUILD)

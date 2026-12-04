@@ -960,6 +960,7 @@ static int s_wil_manual = 0; // r1849: Auto Up / Manual Down — защёлка 
 static int s_wil_service_prev = 0;
 static int g_m92     = 0;    // активен Irem M92/M107 (hook/inthunt/rtypeleo, r1793)
 static int g_kon     = 0;    // активен Konami 68000 (tmnt/xmen/simpsons/vendetta/gijoe, r1787)
+static int g_tec     = 0;    // r1853: активен Technos (ddragon/wwf, HARDWARE_TECHNOS)
 static int g_c2      = 0;    // активен Sega System C2 (columns/puyo, r1788)
 static int g_s24     = 0;    // активен Sega System 24 (gground/hotrod/bnzabros, r1788)
 static int g_sys1    = 0;    // активен Sega System 1 (flicky/myhero/congo, r1799)
@@ -970,6 +971,7 @@ static int g_root_atarisy1 = 0; // r1835: корень ROM /roms/AtariST1 (Atari
 static int g_root_atarisy2 = 0; // r1839: корень ROM /roms/AtariST2 (Atari System 2)
 static int g_root_williams = 0; // r1840: корень ROM /roms/williams (Williams 6809)
 static int g_root_capcom = 0;   // r1851: корень ROM /roms/capcom (Capcom pre90s)
+static int g_root_technos = 0;  // r1853: корень ROM /roms/technos (Technos)
 static int g_nam_log_done = 0;   // диагностика name-based ввода: слоты уже напечатаны
 static int g_cps_hw_tried = 0;      // попытка поднять DE2 GSU уже была
 static int g_cps_scaler_logged = 0; // r1789: путь рендера (hw/sw) выведен в лог
@@ -1396,7 +1398,7 @@ static void host_update_input(void)
         toa_write_input(&p1, &p2);
 
     // --- Namco/Taito/Data East/Psikyo: по списку входов драйвера каждый кадр ---
-    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_c2 || g_s24 || g_sys1 || g_zax || g_arcade || g_atari || g_wil || g_cap9) nam_write_input(&p1, &p2);
+    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_tec || g_c2 || g_s24 || g_sys1 || g_zax || g_arcade || g_atari || g_wil || g_cap9) nam_write_input(&p1, &p2);
 }
 
 // снять суффикс .zip/.ZIP
@@ -1503,6 +1505,7 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     // HARDWARE_MISC_PRE90S; система определяется папкой ROM.
     g_root_williams = (root && !strcmp(root, "/roms/williams")) ? 1 : 0;
     g_root_capcom = (root && !strcmp(root, "/roms/capcom")) ? 1 : 0;
+    g_root_technos = (root && !strcmp(root, "/roms/technos")) ? 1 : 0;
     emu_prepare();
     emulog_begin("ARC");
     emulog_field("ARC", "sys", "%s", root);
@@ -1684,6 +1687,10 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     // различаем по папке ROM /roms/capcom.
     g_cap9 = (g_root_capcom && (hw == HARDWARE_MISC_PRE90S ||
               (BurnDrvGetHardwareCode() & 0xFF000000) == HARDWARE_PREFIX_CAPCOM_MISC)) ? 1 : 0;
+    // r1853: Technos — ddragon/ddragon2/wwfsstar/ddragon3/wwfwfest идут с
+    // HARDWARE_TECHNOS (0x16xxxxxx), bogeyman/chinagat помечены MISC_PRE90S;
+    // система определяется папкой ROM /roms/technos.
+    g_tec = (g_root_technos && (hw == HARDWARE_TECHNOS || hw == HARDWARE_MISC_PRE90S)) ? 1 : 0;
     g_c2   = (hw == HARDWARE_SEGA_MISC && !g_zax) ? 1 : 0;
     g_sys1 = (hw == HARDWARE_SEGA_SYSTEM1) ? 1 : 0;
     g_s24  = (hw == HARDWARE_SEGA_SYSTEM24) ? 1 : 0;
@@ -1693,7 +1700,7 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     // NeoGeo/Toaplan/Cave/Sega: у них свои регистры ввода.
     {
         INT32 pf = BurnDrvGetHardwareCode() & 0xFF000000;
-        g_nam = (!g_neo_input && !g_toa && !g_cave && !g_sega && !g_arcade && !g_atari && !g_wil && !g_cap9 &&
+        g_nam = (!g_neo_input && !g_toa && !g_cave && !g_sega && !g_arcade && !g_atari && !g_wil && !g_cap9 && !g_tec &&
                  (pf == HARDWARE_PREFIX_MISC_PRE90S || pf == HARDWARE_PREFIX_MISC_POST90S ||
                   pf == HARDWARE_PREFIX_PACMAN || pf == HARDWARE_PREFIX_GALAXIAN)) ? 1 : 0;
         // r1623: Taito — свой префикс (HARDWARE_TAITO_* = 0x0Bxxxxxx); ввод у
@@ -1728,7 +1735,7 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     // Namco/Taito/Data East/Psikyo: дефолты из таблиц драйвера
     // (Service Mode/Coinage/Free Play). Остальным не включаем — годами жили
     // с нулевыми DIP.
-    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_c2 || g_s24 || g_sys1 || g_zax || g_arcade || g_atari || g_wil || g_cap9)
+    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_tec || g_c2 || g_s24 || g_sys1 || g_zax || g_arcade || g_atari || g_wil || g_cap9)
         arc_dip_defaults();
 
     // r1654: Normal-путь FBNeo для YM2610 (gunbird): чип рендерится сразу в
@@ -2126,6 +2133,28 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         g_frame_h = fh;
         printf("KON: game %s full=%dx%d -> %dx%d pitch=%d\n",
                game, (int)fw, (int)fh, g_frame_w, g_frame_h, (int)nBurnPitch);
+    } else if (g_tec) {
+        // r1853: Technos (Double Dragon 1/2/3, China Gate, Bogeyman, WWF) —
+        // кадр 256×240/320×240; драйвер отдаёт его BurnTransferCopy как есть
+        // (pitch = ширина), поворот не нужен.
+        INT32 fw = 0, fh = 0;
+        BurnDrvGetFullSize(&fw, &fh);
+        if (fh <= 0 || fh > 320 || fw <= 0 || fw > CPS1_W) {
+            fb_clear();
+            fb_text_center("FBNeo: frame too big", 210, 2, 0x00FF4444);
+            fb_text_center(game, 250, 2, 0x00FFFFFF);
+            fb_flush();
+            BurnDrvExit();
+            emulog_field("ARC", "init", "FAILED: frame too big (%dx%d)", (int)fw, (int)fh);
+            emulog_end("ARC");
+            emu_audio_stop();
+            return;
+        }
+        nBurnPitch = fw * 2;
+        g_frame_w = fw;
+        g_frame_h = fh;
+        printf("TEC: game %s full=%dx%d -> %dx%d pitch=%d\n",
+               game, (int)fw, (int)fh, g_frame_w, g_frame_h, (int)nBurnPitch);
     } else if (g_c2 || g_s24) {
         // r1788: Sega System C2 (Columns, Puyo Puyo 1/2) и System 24
         // (Gain Ground, Hot Rod, Bonanza Bros) — драйвер отдаёт кадр
@@ -2242,6 +2271,7 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         else if (g_irem) { tag = "IRM"; svc = 1; }
         else if (g_m92) { tag = "M92"; svc = 1; }
         else if (g_kon) { tag = "KON"; svc = 1; }
+        else if (g_tec) { tag = "TEC"; svc = 1; }
         else if (g_c2) { tag = "C2"; svc = 1; }
         else if (g_s24) { tag = "S24"; svc = 1; }
         else if (g_sys1) { tag = "S1"; svc = 1; }
@@ -2536,6 +2566,13 @@ void emu_run_capcom(const uint8_t* rom, uint32_t size, const char* rom_name)
 void emu_run_konami(const uint8_t* rom, uint32_t size, const char* rom_name)
 {
     run_cps("/roms/konami", rom, size, rom_name);
+}
+
+// Technos (r1853): d_ddragon (Double Dragon 1/2), d_chinagat, d_bogeyman,
+// d_wwfsstar (pre90s); d_ddragon3, d_wwfwfest (pst90s) — корень /roms/technos.
+void emu_run_technos(const uint8_t* rom, uint32_t size, const char* rom_name)
+{
+    run_cps("/roms/technos", rom, size, rom_name);
 }
 
 // Sega System C2 / System 24 (r1788): d_segac2 (Columns, Puyo Puyo 1/2) и

@@ -91,6 +91,7 @@
 | Williams 6809 | `roms/williams` | 5 | 5 | `defender`, `joust`, `robotron`, `sinistar`, `bubbles` (r1840) |
 | Midway T-unit | `roms/midway` | 2 | 2 | — |
 | Konami 68000/6809 | `roms/konami` | 9 | 9 | + `contra`, `gradius3`, `xexex` (r1852; HD6309, K007121/K007452); стенд — **ОК** (2026-12-04) |
+| Technos | `roms/technos` | 7 | 7 | `ddragonj`, `ddragon2`, `ddragon3`, `chinagat`, `bogeyman`, `wwfwfest`, `wwfsstar` (r1854) |
 | Irem M92/M107 | `roms/m92` | 7 | 7 | `uccops`, `gunforc2`, `majtitl2`, `thndblst` |
 | Sega System C2/24 | `roms/segac2` | 4 | 4 | — |
 | Sega System 1/Zaxxon | `roms/segasys1` | 3 | 3 | `zaxxon`, `myhero`, `wboy`, `choplift` и др. |
@@ -426,6 +427,7 @@
 | 15 | Atari System 2 | `d_atarisy2` + PDP-11 T11, кадр 512×384 (r1839) | стенд: `paperboy`, `720`, `ssprint` — **проверено, ОК** (2026-12-04) |
 | 16 | Williams 6809 | `d_williams` + `hc55516`, меню `/roms/williams` (r1840) | стенд: `defender`, `robotron`, `joust` |
 | 17 | Capcom pre90s | `d_1942`, `d_1943`, `d_gng`, `d_commando`, `d_gunsmoke`, `d_bionicc`, `d_sidearms`, `d_sonson`, `d_blktiger`; меню `/roms/capcom`, DIP через `arc_dip_defaults` (r1851) | стенд: 9 сетов — **проверено, ОК** (2026-12-04); `gng` — нет полного сета |
+| 18 | Technos (d_ddragon, d_chinagat, d_bogeyman, d_wwfsstar, d_ddragon3, d_wwfwfest) | меню /roms/technos, флаг g_tec (HARDWARE_TECHNOS + MISC_PRE90S), правило c1p9_ (r1853/r1854) | стенд: ждёт проверки |
 
 ## 8. Риски и открытые вопросы
 

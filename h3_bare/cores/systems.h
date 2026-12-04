@@ -98,6 +98,9 @@ SYS("irem",       "Irem (Arcade)",                ARCADE,   READY),
 // Sunset Riders) — 68000 + Z80 + KONAMI_CPU, папка /roms/konami.
 // r1852: Contra (6809/HD6309), Gradius III и Xexex (68000) — та же папка.
 SYS("konami",     "Konami (Arcade)",              ARCADE,   READY),
+// r1853: Technos — Double Dragon 1/2/3, China Gate, Bogeyman, WWF
+// Superstars/WrestleFest; папка /roms/technos (6809/HD6309/68000/6502).
+SYS("technos",    "Technos (Arcade)",             ARCADE,   READY),
 // r1788: Sega System C2 (Columns, Puyo Puyo 1/2) и System 24 (Gain Ground,
 // Hot Rod, Bonanza Bros) — 68000+Z80, папка /roms/segac2.
 SYS("segac2",     "Sega System C2/24",            ARCADE,   READY),

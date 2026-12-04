@@ -48,7 +48,7 @@ ROM с SD (FAT32), звук I2S0 через CPU2, TFT — дополнение. 
 |---|---|---|---|---|---|
 | P1 | **Capcom pre90s** | `d_1942`, `d_1943`, `d_gng`, `d_commando`, `d_gunsmoke`, `d_bionicc`, `d_sidearms`, `d_sonson`, `d_blktiger` | 10+ (`1942`, `1943`, `1943kai`, `gng`, `commando`, `gunsmoke`, `bionicc`, `sidearms`, `sonson`, `blktiger`) | низкая | 60 fps, ввод, звук |
 | P2 | **Konami 68000** | `d_contra`, `d_gradius3`, `d_xexex` | 9 (`contra`, `gradius3`, `nemesis`, `salamand`, `scontra`, `ajax`, `aliens`, `xexex`, `yiear`) | низкая-средняя | 60 fps, звук |
-| P3 | **Data East pre90s** | `d_ddragon` | 7 (`ddragon`, `ddragon2`, `ddragon3`, `chinagat`, `bogeyman`, `wwfwfest`, `wwfsstar`) | низкая | 60 fps |
+| P3 | **Technos (Double Dragon)** | `d_ddragon`, `d_chinagat`, `d_bogeyman`, `d_wwfsstar`, `d_ddragon3`, `d_wwfwfest` | 7 (`ddragonj`, `ddragon2`, `ddragon3`, `chinagat`, `bogeyman`, `wwfwfest`, `wwfsstar`) | низкая | 60 fps (r1854) |
 | P4 | **Tecmo / NMK / Nintendo / Universal** | `d_tecmo`, `d_ninjakd2`, `d_punchout`, `d_popeye`, `d_mrdo` | 3+ (`rygar`, `solomon`, `ninjak`, `ninjakd2`, `punchout`, `popeye`, `mrdo`) | низкая | 60 fps |
 | P5 | **Sega System E** | `d_segae` (10 драйверов) | 2 (`fantzn2`, `ccastles`) | низкая | 60 fps |
 | P6 | **Sega Hang-On / OutRun** | `d_hangon`, `d_outrun` | 4 (`hangon`, `shangon`, `enduror`, `outrun`) | средняя (дорожный рендер) | 60 fps |
@@ -86,4 +86,8 @@ ROM с SD (FAT32), звук I2S0 через CPU2, TFT — дополнение. 
   (contra 11/11, gradius3 25/25, xexex 15/15). Сборка 28 857 092 Б,
   `linkcheck: OK`, `r1852` в образе.
 - 2026-12-04: **P2 закрыт на стенде** — Contra, Gradius III, Xexex: экран, ввод,
-  звук OK. Следующий по плану — **P3 Data East pre90s**.
+  звук OK. Следующий по плану — **P3 Technos**.
+- 2026-12-04: **P3 собран** (r1854) — Double Dragon 1/2 (`ddragonj` — ревизия ROM),
+  DD3, China Gate, Bogeyman, WWF Superstars/WrestleFest; `/roms/technos` — 7 сетов,
+  CRC по дескрипторам сходятся полностью, правило `c1p9_` (drv/pst90s). Сборка
+  28 966 244 Б, `linkcheck: OK`, `r1854` в образе. Ждёт стенда.

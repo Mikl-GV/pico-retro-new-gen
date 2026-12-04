@@ -2076,6 +2076,14 @@ extern struct BurnDriver BurnDrvGijoe;
 extern struct BurnDriver BurnDrvContra;
 extern struct BurnDriver BurnDrvGrdius3;
 extern struct BurnDriver BurnDrvXexex;
+// r1853: Technos — Double Dragon 1/2/3, China Gate, Bogeyman, WWF.
+extern struct BurnDriver BurnDrvDdragonj;
+extern struct BurnDriver BurnDrvDdragon2;
+extern struct BurnDriver BurnDrvDdragon3;
+extern struct BurnDriver BurnDrvChinagat;
+extern struct BurnDriver BurnDrvBogeyman;
+extern struct BurnDriver BurnDrvWwfwfest;
+extern struct BurnDriver BurnDrvWwfsstar;
 
 // Sega System C2 / System 24 (r1788): C2 — Columns, Puyo Puyo 1/2;
 // System 24 — Gain Ground, Hot Rod, Bonanza Bros. Папка /roms/segac2.
@@ -4756,6 +4764,14 @@ static struct BurnDriver* pDriver[] = {
     &BurnDrvContra,
     &BurnDrvGrdius3,
     &BurnDrvXexex,
+    // Technos (r1853)
+    &BurnDrvDdragonj,
+    &BurnDrvDdragon2,
+    &BurnDrvDdragon3,
+    &BurnDrvChinagat,
+    &BurnDrvBogeyman,
+    &BurnDrvWwfwfest,
+    &BurnDrvWwfsstar,
     // Sega System C2 / System 24 (r1788)
     &BurnDrvColumns,
     &BurnDrvPuyo,

@@ -1,4 +1,23 @@
-# HANDOVER — текущее состояние (r1852)
+# HANDOVER — текущее состояние (r1854)
+
+## r1854 — P3 Technos: Double Dragon 1/2/3, China Gate, Bogeyman, WWF (`/roms/technos`)
+
+- Вендоринг: `drv/pre90s/d_ddragon.cpp` (ddragon 1/2), `d_chinagat.cpp`, `d_bogeyman.cpp`,
+  `d_wwfsstar.cpp`; новая папка `drv/pst90s/` — `d_ddragon3.cpp`, `d_wwfwfest.cpp`.
+- `Makefile`: `CPS1_TEC` на правиле `c1pk_` (pre90s), `CPS1_TEC9` на новом правиле
+  `c1p9_` (drv/pst90s); объекты в `OBJ` и `CPS1_OBJ`.
+- `driverlist.h`: extern + записи `BurnDrvDdragonj` (ревизия ROM), `Ddragon2`, `Ddragon3`,
+  `Chinagat`, `Bogeyman`, `Wwfwfest`, `Wwfsstar`.
+- `systems.h` — пункт `technos` «Technos (Arcade)»; `emu.h` — `emu_run_technos`;
+  `rom_browser.c` — диспетчер + `is_arcade_sys`.
+- `cps1_host.cpp`: `g_tec = g_root_technos && (hw == HARDWARE_TECHNOS || hw == HARDWARE_MISC_PRE90S)`,
+  исключён из `g_nam`, входит в `arc_dip_defaults`/`nam_write_input`, кадр — ветка `TEC`
+  (как Konami: BurnTransferCopy как есть, pitch = ширина), тег лога `TEC`.
+- ROM `roms/technos` — 7 zip; CRC по дескрипторам: ddragon 23/23, ddragon2 19/19,
+  ddragon3 17/17, chinagat 15/15, bogeyman 13/13, wwfwfest 15/15, wwfsstar 14/14.
+  `ddragon.zip` — это японская ревизия: переименован в `ddragonj.zip`, в меню `ddragonj`.
+- Сборка: **28 966 244 Б**, `linkcheck: OK`, `r1854` в образе; новых ошибок нет.
+- Ждёт стенда: экран/ввод/звук всех 7 сето́в.
 
 ## r1852 — Konami: Contra, Gradius III, Xexex (`/roms/konami`)
 
