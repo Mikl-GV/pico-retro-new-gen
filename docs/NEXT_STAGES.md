@@ -90,4 +90,6 @@ ROM с SD (FAT32), звук I2S0 через CPU2, TFT — дополнение. 
 - 2026-12-04: **P3 собран** (r1854) — Double Dragon 1/2 (`ddragonj` — ревизия ROM),
   DD3, China Gate, Bogeyman, WWF Superstars/WrestleFest; `/roms/technos` — 7 сетов,
   CRC по дескрипторам сходятся полностью, правило `c1p9_` (drv/pst90s). Сборка
-  28 966 244 Б, `linkcheck: OK`, `r1854` в образе. Ждёт стенда.
+  28 966 244 Б, `linkcheck: OK`, `r1854` в образе.
+- 2026-12-04: **P3 закрыт на стенде** — 7 сето́в: экран, ввод, звук ОК.
+  Следующий по плану — **P4 Tecmo/NMK/Nintendo/Universal**.

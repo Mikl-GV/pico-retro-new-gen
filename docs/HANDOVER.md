@@ -17,7 +17,7 @@
   ddragon3 17/17, chinagat 15/15, bogeyman 13/13, wwfwfest 15/15, wwfsstar 14/14.
   `ddragon.zip` — это японская ревизия: переименован в `ddragonj.zip`, в меню `ddragonj`.
 - Сборка: **28 966 244 Б**, `linkcheck: OK`, `r1854` в образе; новых ошибок нет.
-- Ждёт стенда: экран/ввод/звук всех 7 сето́в.
+- **Стенд: проверено, ОК** (2026-12-04) — 7 сето́в: экран, ввод, звук.
 
 ## r1852 — Konami: Contra, Gradius III, Xexex (`/roms/konami`)
 
