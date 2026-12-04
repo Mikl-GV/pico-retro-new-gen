@@ -117,15 +117,16 @@ extern UINT8 NeoDiag[2];
 #define TOA_W   320
 #define TOA_H   240
 // r1660: Midway T-unit (MK/MK2) — кадр 400×254/256 (TMS34010 рисует
-// scanline'ы прямо в pTransDraw шириной 400). Буфер g_frame на 384×320 слов
-// его вмещает (400·256 = 102400 < 122880), отдельный массив не нужен.
+// scanline'ы прямо в pTransDraw шириной 400). Буфер g_frame на 512×448 слов
+// его вмещает (400·256 = 102400 < 229376), отдельный массив не нужен.
 #define CPS_MID_W 400
 // r1789: Sega System 24 отдаёт full 496×384 (Gain Ground — вся область платы;
 // FBNeo показывает этот кадр как есть).
 // r1839: Atari System 2 (paperboy/720/ssprint/csprint/apb) — full 512×384,
 // максимум теперь 512×384; остальные системы ниже.
+// r1856: Classics Vol. 2 (popeye 512×448, punchout 256×448) — максимум 512×448.
 #define CPS_MAX_W 512
-#define CPS_MAX_H 384
+#define CPS_MAX_H 448
 #define FB_ADDR ((uint32_t*)0x5F900000u)
 #define FB_W    1024
 #define FB_H    600
@@ -137,7 +138,10 @@ static struct {
     uint8_t guard[256];
 } g_frame_mem __attribute__((aligned(16)));
 #define g_frame g_frame_mem.frame
-_Static_assert(CPS_MAX_W * CPS_MAX_H * sizeof(uint16_t) == 0x60000, "g_frame: размер кадра не 0x60000");
+_Static_assert(CPS_MAX_W * CPS_MAX_H * sizeof(uint16_t) == 0x70000, "g_frame: размер кадра не 0x70000");
+// r1857: буфер поворота кадра на 270° (Punch-Out!! 256×448 -> 448×256) —
+// размер с запасом под любой кадр CPS_MAX; используется только g_rot270.
+static uint16_t g_rot_buf[CPS_MAX_W * CPS_MAX_H] __attribute__((aligned(16)));
 static int g_frame_h = CPS1_H;   // высота активного кадра: 224 (CPS/NEO) или 320 (Toaplan вертик.)
 static int g_frame_w = 0;        // ширина активного кадра: 0 = брать из nBurnPitch (питч 320)
 // r1624: драйвер объявлен BDF_ORIENTATION_FLIPPED — монитор ставили вверх
@@ -148,7 +152,7 @@ static int g_arc_flip = 0;
 // ---- r1512: аппаратный DE2 GSU (вместо программного host_render_frame) ----
 // 32-битный DE2-буфер кадра аркад (CPS-1/CPS-2/NEOGEO/Toaplan/Cave/S16/FBNeo).
 // Размер активного кадра ПЕРЕМЕННЫЙ по играм/драйверам: 384×224 (CPS),
-// 304×224 (NEO), 304×240 (Toaplan-гор), до 384×320 (буфер макс. — как g_frame).
+// 304×224 (NEO), 304×240 (Toaplan-гор), до 512×448 (буфер макс. — как g_frame).
 // В cps_render_frame кадр из pBurnDraw (RGB565, страйд nBurnPitch/2) пишется
 // в XRGB8888 (строки по w слов, DE2 PITCH = INSIZE — урок r1495); DE2 GSU
 // растягивает на всю высоту FB_H=600 с сохранением пропорций (contain,
@@ -825,6 +829,19 @@ static void cps_convert_sync(const uint16_t* src, int w, int h, int sstride) {
     usb_cache_clean((uint32_t)(uintptr_t)d, (uint32_t)((size_t)w * h * 4u));
 }
 
+// r1857: поворот на 270° по часовой (= 90° против часовой):
+// dst(y,x) = src(w-1-y, x); размеры меняются местами (w×h -> h×w).
+static void rot270_copy(const uint16_t* src, int w, int h, int sstride, uint16_t* dst)
+{
+    // dst(x,y) = src(w-1-y, x) построчно: dst[y*h + x] = src[x*sstride + (w-1-y)].
+    for (int y = 0; y < w; y++) {
+        uint16_t* drow = dst + (size_t)y * (size_t)h;
+        const uint16_t* scol = src + (size_t)(w - 1 - y);
+        for (int x = 0; x < h; x++)
+            drow[x] = scol[(size_t)x * (size_t)sstride];
+    }
+}
+
 // r1512: рендер кадра аркады на DE2 GSU (вместо программного host_render_frame).
 // Источник — pBurnDraw (RGB565, активная ширина страйда nBurnPitch/2, высота
 // g_frame_h). Конвертируем активную область в XRGB8888 (cps_rgb32, упакован
@@ -845,8 +862,8 @@ static void cps_render_frame(void) {
     if (w <= 0 || w > CPS_MAX_W) w = CPS_MAX_W;
     int h = g_frame_h;
     if (h <= 0 || h > CPS_MAX_H) h = CPS1_H;
-    // cps_rgb32 — 2×496×384 слов (максимум S24): 400×256 T-unit и
-    // 496×384 Gain Ground укладываются. Шире/выше — программный путь.
+    // cps_rgb32 — 2×512×448 слов (максимум Classics Vol. 2): 400×256 T-unit,
+    // 496×384 Gain Ground и 512×448 popeye укладываются. Шире/выше — программный путь.
     if ((size_t)w * (size_t)h > (size_t)CPS_MAX_W * CPS_MAX_H) return;
     int sstride = nBurnPitch >> 1;
     if (sstride <= 0 || sstride > CPS_MAX_W) sstride = w;
@@ -961,6 +978,8 @@ static int s_wil_service_prev = 0;
 static int g_m92     = 0;    // активен Irem M92/M107 (hook/inthunt/rtypeleo, r1793)
 static int g_kon     = 0;    // активен Konami 68000 (tmnt/xmen/simpsons/vendetta/gijoe, r1787)
 static int g_tec     = 0;    // r1853: активен Technos (ddragon/wwf, HARDWARE_TECHNOS)
+static int g_arc2    = 0;    // r1855: Classics Vol. 2 (rygar/popeye/mrdo, MISC_PRE90S)
+static int g_rot270  = 0;    // r1857: поворот кадра на 270° (Punch-Out!!)
 static int g_c2      = 0;    // активен Sega System C2 (columns/puyo, r1788)
 static int g_s24     = 0;    // активен Sega System 24 (gground/hotrod/bnzabros, r1788)
 static int g_sys1    = 0;    // активен Sega System 1 (flicky/myhero/congo, r1799)
@@ -972,6 +991,7 @@ static int g_root_atarisy2 = 0; // r1839: корень ROM /roms/AtariST2 (Atari
 static int g_root_williams = 0; // r1840: корень ROM /roms/williams (Williams 6809)
 static int g_root_capcom = 0;   // r1851: корень ROM /roms/capcom (Capcom pre90s)
 static int g_root_technos = 0;  // r1853: корень ROM /roms/technos (Technos)
+static int g_root_classics2 = 0; // r1855: корень ROM /roms/classics2 (Classics Vol. 2)
 static int g_nam_log_done = 0;   // диагностика name-based ввода: слоты уже напечатаны
 static int g_cps_hw_tried = 0;      // попытка поднять DE2 GSU уже была
 static int g_cps_scaler_logged = 0; // r1789: путь рендера (hw/sw) выведен в лог
@@ -1398,7 +1418,7 @@ static void host_update_input(void)
         toa_write_input(&p1, &p2);
 
     // --- Namco/Taito/Data East/Psikyo: по списку входов драйвера каждый кадр ---
-    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_tec || g_c2 || g_s24 || g_sys1 || g_zax || g_arcade || g_atari || g_wil || g_cap9) nam_write_input(&p1, &p2);
+    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_tec || g_arc2 || g_c2 || g_s24 || g_sys1 || g_zax || g_arcade || g_atari || g_wil || g_cap9) nam_write_input(&p1, &p2);
 }
 
 // снять суффикс .zip/.ZIP
@@ -1506,6 +1526,7 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     g_root_williams = (root && !strcmp(root, "/roms/williams")) ? 1 : 0;
     g_root_capcom = (root && !strcmp(root, "/roms/capcom")) ? 1 : 0;
     g_root_technos = (root && !strcmp(root, "/roms/technos")) ? 1 : 0;
+    g_root_classics2 = (root && !strcmp(root, "/roms/classics2")) ? 1 : 0;
     emu_prepare();
     emulog_begin("ARC");
     emulog_field("ARC", "sys", "%s", root);
@@ -1691,6 +1712,11 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     // HARDWARE_TECHNOS (0x16xxxxxx), bogeyman/chinagat помечены MISC_PRE90S;
     // система определяется папкой ROM /roms/technos.
     g_tec = (g_root_technos && (hw == HARDWARE_TECHNOS || hw == HARDWARE_MISC_PRE90S)) ? 1 : 0;
+    // r1855: Classics Vol. 2 (Rygar, Solomon's Key, Ninja Kid II, Punch-Out!!,
+    // Popeye, Mr. Do!) — все на HARDWARE_MISC_PRE90S; система по папке ROM.
+    g_arc2 = (g_root_classics2 && hw == HARDWARE_MISC_PRE90S) ? 1 : 0;
+    // r1857: Punch-Out!! — кадр 256×448 (портрет); выводим повёрнутым на 270°.
+    g_rot270 = (g_arc2 && !strcmp(game, "punchout")) ? 1 : 0;
     g_c2   = (hw == HARDWARE_SEGA_MISC && !g_zax) ? 1 : 0;
     g_sys1 = (hw == HARDWARE_SEGA_SYSTEM1) ? 1 : 0;
     g_s24  = (hw == HARDWARE_SEGA_SYSTEM24) ? 1 : 0;
@@ -1700,7 +1726,7 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     // NeoGeo/Toaplan/Cave/Sega: у них свои регистры ввода.
     {
         INT32 pf = BurnDrvGetHardwareCode() & 0xFF000000;
-        g_nam = (!g_neo_input && !g_toa && !g_cave && !g_sega && !g_arcade && !g_atari && !g_wil && !g_cap9 && !g_tec &&
+        g_nam = (!g_neo_input && !g_toa && !g_cave && !g_sega && !g_arcade && !g_atari && !g_wil && !g_cap9 && !g_tec && !g_arc2 &&
                  (pf == HARDWARE_PREFIX_MISC_PRE90S || pf == HARDWARE_PREFIX_MISC_POST90S ||
                   pf == HARDWARE_PREFIX_PACMAN || pf == HARDWARE_PREFIX_GALAXIAN)) ? 1 : 0;
         // r1623: Taito — свой префикс (HARDWARE_TAITO_* = 0x0Bxxxxxx); ввод у
@@ -1735,7 +1761,7 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     // Namco/Taito/Data East/Psikyo: дефолты из таблиц драйвера
     // (Service Mode/Coinage/Free Play). Остальным не включаем — годами жили
     // с нулевыми DIP.
-    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_tec || g_c2 || g_s24 || g_sys1 || g_zax || g_arcade || g_atari || g_wil || g_cap9)
+    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_tec || g_arc2 || g_c2 || g_s24 || g_sys1 || g_zax || g_arcade || g_atari || g_wil || g_cap9)
         arc_dip_defaults();
 
     // r1654: Normal-путь FBNeo для YM2610 (gunbird): чип рендерится сразу в
@@ -2155,6 +2181,29 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         g_frame_h = fh;
         printf("TEC: game %s full=%dx%d -> %dx%d pitch=%d\n",
                game, (int)fw, (int)fh, g_frame_w, g_frame_h, (int)nBurnPitch);
+    } else if (g_arc2) {
+        // r1855: Classics Vol. 2 (Rygar, Solomon's Key, Ninja Kid II,
+        // Punch-Out!!, Popeye, Mr. Do!) — кадр до 512×448 (popeye/punchout
+        // в удвоенном разрешении), BurnTransferCopy отдаёт как есть;
+        // вертикальные (popeye/mrdo) — как Toaplan.
+        INT32 fw = 0, fh = 0;
+        BurnDrvGetFullSize(&fw, &fh);
+        if (fh <= 0 || fh > CPS_MAX_H || fw <= 0 || fw > CPS_MAX_W) {
+            fb_clear();
+            fb_text_center("FBNeo: frame too big", 210, 2, 0x00FF4444);
+            fb_text_center(game, 250, 2, 0x00FFFFFF);
+            fb_flush();
+            BurnDrvExit();
+            emulog_field("ARC", "init", "FAILED: frame too big (%dx%d)", (int)fw, (int)fh);
+            emulog_end("ARC");
+            emu_audio_stop();
+            return;
+        }
+        nBurnPitch = fw * 2;
+        g_frame_w = fw;
+        g_frame_h = fh;
+        printf("CL2: game %s full=%dx%d -> %dx%d pitch=%d\n",
+               game, (int)fw, (int)fh, g_frame_w, g_frame_h, (int)nBurnPitch);
     } else if (g_c2 || g_s24) {
         // r1788: Sega System C2 (Columns, Puyo Puyo 1/2) и System 24
         // (Gain Ground, Hot Rod, Bonanza Bros) — драйвер отдаёт кадр
@@ -2272,6 +2321,7 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         else if (g_m92) { tag = "M92"; svc = 1; }
         else if (g_kon) { tag = "KON"; svc = 1; }
         else if (g_tec) { tag = "TEC"; svc = 1; }
+        else if (g_arc2) { tag = "CL2"; svc = 1; }
         else if (g_c2) { tag = "C2"; svc = 1; }
         else if (g_s24) { tag = "S24"; svc = 1; }
         else if (g_sys1) { tag = "S1"; svc = 1; }
@@ -2377,12 +2427,34 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         // НИКОГДА, поэтому все аркадные системы шли программным путём: отсюда
         // «нет бордюра, виден старый фон». Пробуем слой один раз, при неудаче
         // остаёмся на программном contain.
+        // r1857: Punch-Out!! — поворот кадра на 270° до рендера (оба пути:
+        // DE2 GSU и программный); pBurnDraw/размеры подменяются на кадр.
+        const uint16_t* saved_draw = (const uint16_t*)pBurnDraw;
+        int saved_w = g_frame_w, saved_h = g_frame_h, saved_pitch = nBurnPitch;
+        int rot = 0;
+        if (g_rot270 && saved_draw && saved_w > 0 && saved_h > 0 &&
+            saved_w <= CPS_MAX_W && saved_h <= CPS_MAX_H) {
+            int sstride = nBurnPitch >> 1;
+            if (sstride <= 0 || sstride > CPS_MAX_W) sstride = saved_w;
+            rot270_copy(saved_draw, saved_w, saved_h, sstride, g_rot_buf);
+            pBurnDraw = (UINT8*)g_rot_buf;
+            nBurnPitch = saved_h * 2;
+            g_frame_w = saved_h;
+            g_frame_h = saved_w;
+            rot = 1;
+        }
         if (g_cps_hw_scaler_active || !g_cps_hw_tried) {
             g_cps_hw_tried = 1;
             cps_render_frame();
         }
         if (!g_cps_hw_scaler_active)
             host_render_frame();
+        if (rot) {
+            pBurnDraw = (UINT8*)saved_draw;
+            nBurnPitch = saved_pitch;
+            g_frame_w = saved_w;
+            g_frame_h = saved_h;
+        }
 
         // r1789: одна строка за сессию — каким путём идёт кадр: аппаратный
         // DE2 GSU или программный contain на CPU. Раньше путь нужно было
@@ -2573,6 +2645,13 @@ void emu_run_konami(const uint8_t* rom, uint32_t size, const char* rom_name)
 void emu_run_technos(const uint8_t* rom, uint32_t size, const char* rom_name)
 {
     run_cps("/roms/technos", rom, size, rom_name);
+}
+
+// Classics Vol. 2 (r1855): rygar/solomon/ninjakd2/punchout/popeye/mrdo —
+// корень /roms/classics2.
+void emu_run_classics2(const uint8_t* rom, uint32_t size, const char* rom_name)
+{
+    run_cps("/roms/classics2", rom, size, rom_name);
 }
 
 // Sega System C2 / System 24 (r1788): d_segac2 (Columns, Puyo Puyo 1/2) и

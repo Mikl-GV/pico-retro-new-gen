@@ -36,6 +36,7 @@
 | Namco | `namco` | 33 | 33 | +10 (r1803) |
 | Konami | `konami` | 9 | 9 | +3 (r1803) |
 | Technos | `technos` | 7 | 7 | +7 (r1854) |
+| Classics Vol. 2 | `classics2` | 6 | 6 | +6 (r1855) |
 | Taito | `taito` | 24 | 24 | +Taito SJ…F3 (r1814–r1823), включая 9 сето́в F3 |
 | Sega System C2/24 | `segac2` | 5 | 5 | +`sonicfgt` (r1803) |
 | Sega System 1/Zaxxon | `segasys1` | 9 | 9 | +6 (r1801) |

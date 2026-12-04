@@ -428,6 +428,7 @@
 | 16 | Williams 6809 | `d_williams` + `hc55516`, меню `/roms/williams` (r1840) | стенд: `defender`, `robotron`, `joust` |
 | 17 | Capcom pre90s | `d_1942`, `d_1943`, `d_gng`, `d_commando`, `d_gunsmoke`, `d_bionicc`, `d_sidearms`, `d_sonson`, `d_blktiger`; меню `/roms/capcom`, DIP через `arc_dip_defaults` (r1851) | стенд: 9 сетов — **проверено, ОК** (2026-12-04); `gng` — нет полного сета |
 | 18 | Technos (d_ddragon, d_chinagat, d_bogeyman, d_wwfsstar, d_ddragon3, d_wwfwfest) | меню /roms/technos, флаг g_tec (HARDWARE_TECHNOS + MISC_PRE90S), правило c1p9_ (r1853/r1854) | стенд: 7 сето́в — **проверено, ОК** (2026-12-04) |
+| 19 | Classics Vol. 2 (`d_tecmo`, `d_solomon`, `d_ninjakd2`, `d_punchout`, `d_popeye`, `d_mrdo`) | меню `/roms/classics2`, флаг `g_arc2` (`MISC_PRE90S` + папка), VLM5030 в `CPS1_SND`, кадр 512×448 (r1856), punchout — поворот 270° (r1857) | стенд: 6 сето́в — **проверено, ОК** (2026-12-04) |
 
 ## 8. Риски и открытые вопросы
 

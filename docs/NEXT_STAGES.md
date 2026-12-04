@@ -93,3 +93,14 @@ ROM с SD (FAT32), звук I2S0 через CPU2, TFT — дополнение. 
   28 966 244 Б, `linkcheck: OK`, `r1854` в образе.
 - 2026-12-04: **P3 закрыт на стенде** — 7 сето́в: экран, ввод, звук ОК.
   Следующий по плану — **P4 Tecmo/NMK/Nintendo/Universal**.
+- 2026-12-04: **P4 собран** (r1855) — Rygar, Solomon's Key, Ninja Kid II, Punch-Out!!,
+  Popeye, Mr. Do!; `/roms/classics2` — 6 сетов, CRC по дескрипторам сходятся
+  (mrdo: `u001_pal16r6cn.j2` — `BRF_OPT`), VLM5030 добавлен в `CPS1_SND`.
+  Сборка 29 105 228 Б, `linkcheck: OK`, `r1855` в образе.
+- 2026-12-04: **стенд r1855**: Popeye (512×448) и Punch-Out!! (256×448) не стартовали
+  (`FAILED: frame too big`). **r1856**: `CPS_MAX_H` 384→448, буфер `g_frame` 0x70000,
+  `cps_rgb32` 2×512×448, лимиты ветки `CL2`; `linkcheck: OK`.
+- 2026-12-04: **r1857** — Punch-Out!!: поворот кадра на 270° (`rot270_copy`,
+  `g_rot_buf`), оба пути рендера; 29 107 084 Б, `linkcheck: OK`.
+- 2026-12-04: **P4 закрыт на стенде** — 6 сето́в, поворот Punch-Out!! верный.
+  Следующий — **P5 Sega System E**.

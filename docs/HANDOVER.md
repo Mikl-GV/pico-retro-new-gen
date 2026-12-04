@@ -1,4 +1,42 @@
-# HANDOVER — текущее состояние (r1854)
+# HANDOVER — текущее состояние (r1857)
+
+## r1857 — Punch-Out!!: поворот кадра на 270°
+
+- Кадр драйвера 256×448 (портрет) выводится повёрнутым на 270° по часовой
+  (= 90° против часовой): `rot270_copy()` переставляет оси (448×256, stride = 448);
+  буфер `g_rot_buf` (0x70000, рядом с `g_frame_mem`, без перекрытия).
+- В call site рендера `pBurnDraw`/`nBurnPitch`/`g_frame_w/h` подменяются на кадр,
+  затем восстанавливаются — работают оба пути (DE2 GSU и программный).
+- Флаг `g_rot270` — только для драйвера `punchout` в `/roms/classics2`.
+- Сборка: **29 107 084 Б**, `linkcheck: OK`, `r1857` в образе.
+- Стенд: направление вращения проверить (при «не туда» — поменять 270↔90).
+
+## r1856 — Classics Vol. 2: кадры 512×448 (Popeye/Punch-Out!!)
+
+- Стенд r1855: Popeye 512×448 и Punch-Out!! 256×448 не стартовали (`FAILED: frame too big`)
+  из-за лимита `CPS_MAX_H=384`. Поднят до 448: `CPS_MAX_H`, буфер `g_frame` (0x70000, guard),
+  `cps_rgb32` (2×512×448, .rgb_hi), `_Static_assert` 0x70000; ветка `CL2` проверяет
+  `CPS_MAX_W/CPS_MAX_H`. Комментарии буферов обновлены.
+- Сборка: **29 105 228 Б**, `linkcheck: OK`, `r1856` в образе; BSS `g_frame_mem` = 0x70100.
+- Ждёт стенда: Popeye и Punch-Out!! (остальные 4 сета Classics2 проверены в r1855).
+
+## r1855 — Classics Vol. 2: Rygar, Solomon's Key, Ninja Kid II, Punch-Out!!, Popeye, Mr. Do! (`/roms/classics2`)
+
+- Вендоринг из эталона: `drv/pre90s/d_tecmo.cpp` (Rygar), `d_solomon.cpp`, `d_ninjakd2.cpp`,
+  `d_punchout.cpp`, `d_popeye.cpp`, `d_mrdo.cpp`; новый звуковой модуль `snd/vlm5030.cpp|h`
+  (голос Punch-Out!!) — добавлен в `CPS1_SND`. YM3812 уже собирался (CPS1_SND3), MC8123,
+  NES APU, AY8910, SN76496, MSM5205, watchdog — в дереве.
+- `Makefile`: `CPS1_ARC2` на общем правиле `c1pk_` (drv/pre90s); объекты в `OBJ` и `CPS1_OBJ`.
+- `driverlist.h`: extern + записи `BurnDrvRygar`, `BurnDrvSolomon`, `BurnDrvNinjakd2`,
+  `BurnDrvPunchout`, `BurnDrvPopeye`, `BurnDrvmrdo` (имя символа в эталоне — `BurnDrvmrdo`).
+- `systems.h` — пункт `classics2` «Classics Vol. 2»; `emu.h` — `emu_run_classics2`;
+  `rom_browser.c` — диспетчер + `is_arcade_sys`.
+- `cps1_host.cpp`: `g_arc2 = g_root_classics2 && hw == HARDWARE_MISC_PRE90S`, исключён
+  из `g_nam`, входит в `arc_dip_defaults`/`nam_write_input`, кадр — ветка `CL2`, тег `CL2`.
+- ROM `roms/classics2` — 6 zip; CRC по дескрипторам: rygar 18/18, solomon 12/12,
+  ninjakd2 13/13, punchout 39/39, popeye 14/14, mrdo 14/14 (`u001_pal16r6cn.j2` — `BRF_OPT`).
+- Сборка: **29 105 228 Б**, `linkcheck: OK`, `r1855` в образе.
+- **Стенд: проверено, ОК** (2026-12-04) — все 6 сето́в, включая поворот Punch-Out!! на 270°.
 
 ## r1854 — P3 Technos: Double Dragon 1/2/3, China Gate, Bogeyman, WWF (`/roms/technos`)
 

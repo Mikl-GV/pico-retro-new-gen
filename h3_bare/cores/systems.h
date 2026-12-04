@@ -101,6 +101,9 @@ SYS("konami",     "Konami (Arcade)",              ARCADE,   READY),
 // r1853: Technos — Double Dragon 1/2/3, China Gate, Bogeyman, WWF
 // Superstars/WrestleFest; папка /roms/technos (6809/HD6309/68000/6502).
 SYS("technos",    "Technos (Arcade)",             ARCADE,   READY),
+// r1855: Classics Vol. 2 — Rygar, Solomon's Key, Ninja Kid II, Punch-Out!!,
+// Popeye, Mr. Do!; папка /roms/classics2 (HARDWARE_MISC_PRE90S).
+SYS("classics2",  "Arcade Classic 2",              ARCADE,   READY),
 // r1788: Sega System C2 (Columns, Puyo Puyo 1/2) и System 24 (Gain Ground,
 // Hot Rod, Bonanza Bros) — 68000+Z80, папка /roms/segac2.
 SYS("segac2",     "Sega System C2/24",            ARCADE,   READY),
@@ -114,7 +117,7 @@ SYS("m92",        "Irem M92/M107",                ARCADE,   READY),
 SYS("segasys1",   "Sega System 1/Zaxxon",          ARCADE,   READY),
 // r1800: Arcade-классика (Donkey Kong 1-3, Space Invaders, Ozma Wars) —
 // Z80 + i8035 (mcs48), 8257 DMA, TMS5110/NES APU, папка /roms/arcade.
-SYS("arcade",     "Arcade (Classic)",              ARCADE,   READY),
+SYS("arcade",     "Arcade Classic 1",              ARCADE,   READY),
 // r1835: Atari System 1 (Marble Madness, Indiana Jones, Road Blasters,
 // Road Runner, Peter Pack Rat) — M6502 + JSA/MO, папка /roms/AtariST1.
 SYS_DIR("atarisy1", "Atari System 1", "AtariST1", ARCADE, READY),

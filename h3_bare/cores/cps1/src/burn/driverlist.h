@@ -2084,6 +2084,14 @@ extern struct BurnDriver BurnDrvChinagat;
 extern struct BurnDriver BurnDrvBogeyman;
 extern struct BurnDriver BurnDrvWwfwfest;
 extern struct BurnDriver BurnDrvWwfsstar;
+// r1855: Classics Vol. 2 — Rygar, Solomon's Key, Ninja Kid II, Punch-Out!!,
+// Popeye, Mr. Do! (pre90s, /roms/classics2).
+extern struct BurnDriver BurnDrvRygar;
+extern struct BurnDriver BurnDrvSolomon;
+extern struct BurnDriver BurnDrvNinjakd2;
+extern struct BurnDriver BurnDrvPunchout;
+extern struct BurnDriver BurnDrvPopeye;
+extern struct BurnDriver BurnDrvmrdo;
 
 // Sega System C2 / System 24 (r1788): C2 — Columns, Puyo Puyo 1/2;
 // System 24 — Gain Ground, Hot Rod, Bonanza Bros. Папка /roms/segac2.
@@ -4772,6 +4780,13 @@ static struct BurnDriver* pDriver[] = {
     &BurnDrvBogeyman,
     &BurnDrvWwfwfest,
     &BurnDrvWwfsstar,
+    // Classics Vol. 2 (r1855)
+    &BurnDrvRygar,
+    &BurnDrvSolomon,
+    &BurnDrvNinjakd2,
+    &BurnDrvPunchout,
+    &BurnDrvPopeye,
+    &BurnDrvmrdo,
     // Sega System C2 / System 24 (r1788)
     &BurnDrvColumns,
     &BurnDrvPuyo,
