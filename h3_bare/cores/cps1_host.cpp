@@ -121,9 +121,10 @@ extern UINT8 NeoDiag[2];
 // его вмещает (400·256 = 102400 < 122880), отдельный массив не нужен.
 #define CPS_MID_W 400
 // r1789: Sega System 24 отдаёт full 496×384 (Gain Ground — вся область платы;
-// FBNeo показывает этот кадр как есть). Буфер кадра и GSU-конвертер
-// рассчитаны на максимум 496×384; остальные системы до него не дотягивают.
-#define CPS_MAX_W 496
+// FBNeo показывает этот кадр как есть).
+// r1839: Atari System 2 (paperboy/720/ssprint/csprint/apb) — full 512×384,
+// максимум теперь 512×384; остальные системы ниже.
+#define CPS_MAX_W 512
 #define CPS_MAX_H 384
 #define FB_ADDR ((uint32_t*)0x5F900000u)
 #define FB_W    1024
@@ -136,7 +137,7 @@ static struct {
     uint8_t guard[256];
 } g_frame_mem __attribute__((aligned(16)));
 #define g_frame g_frame_mem.frame
-_Static_assert(CPS_MAX_W * CPS_MAX_H * sizeof(uint16_t) == 0x5D000, "g_frame: размер кадра не 0x5D000");
+_Static_assert(CPS_MAX_W * CPS_MAX_H * sizeof(uint16_t) == 0x60000, "g_frame: размер кадра не 0x60000");
 static int g_frame_h = CPS1_H;   // высота активного кадра: 224 (CPS/NEO) или 320 (Toaplan вертик.)
 static int g_frame_w = 0;        // ширина активного кадра: 0 = брать из nBurnPitch (питч 320)
 // r1624: драйвер объявлен BDF_ORIENTATION_FLIPPED — монитор ставили вверх
@@ -953,6 +954,9 @@ static int g_psikyo   = 0;    // активен Psikyo PS3 (s1945, tengai, r1627
 static int g_mid      = 0;    // активен Midway T-unit (MK/MK2, r1660)
 static int g_irem    = 0;    // активен Irem M72 (rtype/rtype2/imgfight, r1670)
 static int g_atari   = 0;    // r1835: Atari System 1 (marble/indytemp/roadblst)
+static int g_wil     = 0;    // r1840: Williams 6809 (defender/joust/robotron)
+static int s_wil_manual = 0; // r1849: Auto Up / Manual Down — защёлка (PORT_TOGGLE)
+static int s_wil_service_prev = 0;
 static int g_m92     = 0;    // активен Irem M92/M107 (hook/inthunt/rtypeleo, r1793)
 static int g_kon     = 0;    // активен Konami 68000 (tmnt/xmen/simpsons/vendetta/gijoe, r1787)
 static int g_c2      = 0;    // активен Sega System C2 (columns/puyo, r1788)
@@ -962,6 +966,8 @@ static int g_zax     = 0;    // активен Sega Zaxxon (zaxxon/szaxxon/futsp
 static int g_arcade  = 0;    // активен Arcade-классика (dkong/invaders, r1800)
 static int g_root_arcade = 0; // r1804: корень ROM /roms/arcade — система по папке
 static int g_root_atarisy1 = 0; // r1835: корень ROM /roms/AtariST1 (Atari System 1)
+static int g_root_atarisy2 = 0; // r1839: корень ROM /roms/AtariST2 (Atari System 2)
+static int g_root_williams = 0; // r1840: корень ROM /roms/williams (Williams 6809)
 static int g_nam_log_done = 0;   // диагностика name-based ввода: слоты уже напечатаны
 static int g_cps_hw_tried = 0;      // попытка поднять DE2 GSU уже была
 static int g_cps_scaler_logged = 0; // r1789: путь рендера (hw/sw) выведен в лог
@@ -1146,6 +1152,11 @@ static void nam_write_input(const HostPad* p1, const HostPad* p2)
         else if (!strcmp(base, "service2")) slot = 13;
         else if (!strcmp(base, "service3")) slot = 14;
         else if (!strcmp(base, "service4")) slot = 15;
+        // r1842: служебные входы Williams («Advance», «Tilt») тоже надо
+        // записывать, иначе они остаются 0 = зажаты (active low) и на старте
+        // открывают сервисное меню. Кнопок на них нет — всегда отпущены.
+        else if (!strcmp(base, "diag")) slot = 13;
+        else if (!strcmp(base, "tilt")) slot = 15;
 
         // r1614: в galaxian-семействе (Amidar, Galaga, Kingball, Galaxian) имена
         // идут без префикса игрока: «Up»/«Fire 1» — это P1, а P2 там
@@ -1204,12 +1215,27 @@ static void nam_write_input(const HostPad* p1, const HostPad* p2)
             if (g_nam) {
                 UINT8 idle = s_nam_idle[pl][s];
                 *dst[pl][s] = v[s] ? (idle ? 0 : 1) : idle;   // r1697: полярность
+            } else if (g_wil) {
+                /* r1849: «Auto Up / Manual Down» в MAME — PORT_TOGGLE:
+                   каждое нажатие T переключает режим, а не удерживает его.
+                   Без защёлки из сервисного меню Defender не выйти. */
+                int pressed = hp[pl]->service ? 1 : 0;
+                if (pl == 0) {
+                    if (pressed && !s_wil_service_prev) s_wil_manual ^= 1;
+                    s_wil_service_prev = pressed;
+                }
+                if (s == 12)      *dst[pl][s] = (pl == 0) ? s_wil_manual : 0;
+                else if (s == 13) *dst[pl][s] = hp[pl]->kick3 ? 1 : 0;
+                else if (s >= 14) *dst[pl][s] = 0;
+                else              *dst[pl][s] = v[s] ? 1 : 0;
             } else {
                 *dst[pl][s] = v[s] ? 1 : 0;
             }
         }
         // Весло: дельта за кадр (драйвер интегрирует её сам).
-        if (g_atari) {
+        // Весло/аналог: Atari System 1/2 (r1837) и Williams (r1846: у
+        // Sinistar Stick X/Y — BIT_ANALOG_REL через 49-way PIA).
+        if (g_atari || g_wil) {
             // r1837: Atari System 1 читает оси как обычный аналог (ProcessAnalog
             // без LINEAR, ±0x3f0 = полный ход): джойстик roadrunn — X и Y,
             // руль roadblst — ось X.
@@ -1368,7 +1394,7 @@ static void host_update_input(void)
         toa_write_input(&p1, &p2);
 
     // --- Namco/Taito/Data East/Psikyo: по списку входов драйвера каждый кадр ---
-    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_c2 || g_s24 || g_sys1 || g_zax || g_arcade || g_atari) nam_write_input(&p1, &p2);
+    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_c2 || g_s24 || g_sys1 || g_zax || g_arcade || g_atari || g_wil) nam_write_input(&p1, &p2);
 }
 
 // снять суффикс .zip/.ZIP
@@ -1470,6 +1496,10 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     // r1835: Atari System 1 живёт в /roms/AtariST1, но помечен в FBNeo как
     // HARDWARE_MISC_PRE90S (тот же код, что Namco) — различаем по папке.
     g_root_atarisy1 = (root && !strcmp(root, "/roms/AtariST1")) ? 1 : 0;
+    g_root_atarisy2 = (root && !strcmp(root, "/roms/AtariST2")) ? 1 : 0;
+    // r1840: Williams 6809 (defender/joust/robotron/sinistar/bubbles) — тот же
+    // HARDWARE_MISC_PRE90S; система определяется папкой ROM.
+    g_root_williams = (root && !strcmp(root, "/roms/williams")) ? 1 : 0;
     emu_prepare();
     emulog_begin("ARC");
     emulog_field("ARC", "sys", "%s", root);
@@ -1641,7 +1671,11 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     g_arcade = (hw == HARDWARE_MISC_PRE90S && g_root_arcade) ? 1 : 0;
     // r1835: Atari System 1 — тот же HARDWARE_MISC_PRE90S; кадр и ввод идут
     // общей Namco-веткой, флаг нужен для тега лога и явного учёта ввода.
-    g_atari = (hw == HARDWARE_MISC_PRE90S && g_root_atarisy1) ? 1 : 0;
+    // r1835/r1839: Atari System 1 и 2 — тот же HARDWARE_MISC_PRE90S, что у
+    // Namco; различаем по папке ROM.
+    g_atari = (hw == HARDWARE_MISC_PRE90S && (g_root_atarisy1 || g_root_atarisy2)) ? 1 : 0;
+    // r1840: Williams 6809 — кадр 292×240, входы по стандартным именам.
+    g_wil = (hw == HARDWARE_MISC_PRE90S && g_root_williams) ? 1 : 0;
     g_c2   = (hw == HARDWARE_SEGA_MISC && !g_zax) ? 1 : 0;
     g_sys1 = (hw == HARDWARE_SEGA_SYSTEM1) ? 1 : 0;
     g_s24  = (hw == HARDWARE_SEGA_SYSTEM24) ? 1 : 0;
@@ -1651,7 +1685,7 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     // NeoGeo/Toaplan/Cave/Sega: у них свои регистры ввода.
     {
         INT32 pf = BurnDrvGetHardwareCode() & 0xFF000000;
-        g_nam = (!g_neo_input && !g_toa && !g_cave && !g_sega && !g_arcade &&
+        g_nam = (!g_neo_input && !g_toa && !g_cave && !g_sega && !g_arcade && !g_atari && !g_wil &&
                  (pf == HARDWARE_PREFIX_MISC_PRE90S || pf == HARDWARE_PREFIX_MISC_POST90S ||
                   pf == HARDWARE_PREFIX_PACMAN || pf == HARDWARE_PREFIX_GALAXIAN)) ? 1 : 0;
         // r1623: Taito — свой префикс (HARDWARE_TAITO_* = 0x0Bxxxxxx); ввод у
@@ -1686,7 +1720,7 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     // Namco/Taito/Data East/Psikyo: дефолты из таблиц драйвера
     // (Service Mode/Coinage/Free Play). Остальным не включаем — годами жили
     // с нулевыми DIP.
-    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_c2 || g_s24 || g_sys1 || g_zax || g_arcade || g_atari)
+    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_c2 || g_s24 || g_sys1 || g_zax || g_arcade || g_atari || g_wil)
         arc_dip_defaults();
 
     // r1654: Normal-путь FBNeo для YM2610 (gunbird): чип рендерится сразу в
@@ -1838,6 +1872,49 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         g_frame_w = nw;
         g_frame_h = nh;
         printf("S16: game %s full=%dx%d -> %dx%d pitch=%d\n",
+               game, (int)fw, (int)fh, g_frame_w, g_frame_h, (int)nBurnPitch);
+    } else if (g_wil) {
+        // r1840: Williams 6809 — кадр драйвера как есть (292×240 у defender/
+        // joust/robotron/sinistar/bubbles), GSU масштабирует в экран.
+        INT32 fw = 0, fh = 0;
+        BurnDrvGetFullSize(&fw, &fh);
+        if (fh <= 0 || fh > CPS_MAX_H || fw <= 0 || fw > CPS_MAX_W) {
+            fb_clear();
+            fb_text_center("FBNeo: frame too big", 210, 2, 0x00FF4444);
+            fb_text_center(game, 250, 2, 0x00FFFFFF);
+            fb_flush();
+            BurnDrvExit();
+            emulog_field("ARC", "init", "FAILED: frame too big (%dx%d)", (int)fw, (int)fh);
+            emulog_end("ARC");
+            emu_audio_stop();
+            return;
+        }
+        nBurnPitch = fw * 2;
+        g_frame_w = fw;
+        g_frame_h = fh;
+        printf("WIL: game %s full=%dx%d -> %dx%d pitch=%d\n",
+               game, (int)fw, (int)fh, g_frame_w, g_frame_h, (int)nBurnPitch);
+    } else if (g_atari) {
+        // r1839: Atari System 1 (336×240) и 2 (512×384) — кадр драйвера как
+        // есть: field не обрезаем (у ST2 картинка 512×384, Namco-ветка
+        // ограничена CPS1_W=384), GSU масштабирует в экран.
+        INT32 fw = 0, fh = 0;
+        BurnDrvGetFullSize(&fw, &fh);
+        if (fh <= 0 || fh > CPS_MAX_H || fw <= 0 || fw > CPS_MAX_W) {
+            fb_clear();
+            fb_text_center("FBNeo: frame too big", 210, 2, 0x00FF4444);
+            fb_text_center(game, 250, 2, 0x00FFFFFF);
+            fb_flush();
+            BurnDrvExit();
+            emulog_field("ARC", "init", "FAILED: frame too big (%dx%d)", (int)fw, (int)fh);
+            emulog_end("ARC");
+            emu_audio_stop();
+            return;
+        }
+        nBurnPitch = fw * 2;
+        g_frame_w = fw;
+        g_frame_h = fh;
+        printf("ASI: game %s full=%dx%d -> %dx%d pitch=%d\n",
                game, (int)fw, (int)fh, g_frame_w, g_frame_h, (int)nBurnPitch);
     } else if (g_nam) {
         // r1614: Namco — кадр драйвера как есть (Pac-Man 288×224, Galaga
@@ -2127,6 +2204,7 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         else if (g_cave) tag = "CAV";
         else if (g_sega) tag = "S16";
         else if (g_atari) { tag = "ASI"; svc = 1; }
+        else if (g_wil) { tag = "WIL"; svc = 1; }
         else if (g_nam) { tag = "NAM"; svc = 1; }
         else if (g_taito) { tag = "TAI"; svc = 1; }
         else if (g_de) { tag = "DE"; svc = 1; }
@@ -2396,6 +2474,25 @@ void emu_run_arcade(const uint8_t* rom, uint32_t size, const char* rom_name)
 void emu_run_atarisy1(const uint8_t* rom, uint32_t size, const char* rom_name)
 {
     run_cps("/roms/AtariST1", rom, size, rom_name);
+}
+
+// Atari System 2 (r1839): d_atarisy2 (Paperboy, 720, Super Sprint,
+// Championship Sprint, APB) — корень /roms/AtariST2. CPU PDP-11 (T11) +
+// M6502 (звук), видео MO, кадр 512×384.
+void emu_run_atarisy2(const uint8_t* rom, uint32_t size, const char* rom_name)
+{
+    run_cps("/roms/AtariST2", rom, size, rom_name);
+}
+
+// Williams 6809 (r1840): d_williams (Defender, Joust, Robotron, Sinistar,
+// Bubbles) — корень /roms/williams. CPU M6809 + M6800 (PIA 6821), звук
+// DAC/HC55516, кадр 292×240.
+void emu_run_williams(const uint8_t* rom, uint32_t size, const char* rom_name)
+{
+    /* r1849: новая игра — режим Auto Up (защёлка Manual Down сброшена). */
+    s_wil_manual = 0;
+    s_wil_service_prev = 0;
+    run_cps("/roms/williams", rom, size, rom_name);
 }
 
 // Konami 68000 (r1787): d_tmnt (TMNT, Sunset Riders), d_xmen, d_simpsons,

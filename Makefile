@@ -1076,7 +1076,7 @@ CPS1_INC := -I$(CPS1)/src -I$(CPS1)/src/burn -I$(CPS1)/src/burn/devices \
 	-I$(CPS1)/src/burn/drv/taito -I$(CPS1)/src/burn/drv/dataeast \
 	-I$(CPS1)/src/burn/drv/psikyo -I$(CPS1)/src/burn/drv/midway \
 	-I$(CPS1)/src/burn/drv/irem -I$(CPS1)/src/burn/drv/konami -I$(CPS1)/src/cpu/konami \
-	-I$(CPS1)/src/cpu/m6502 -I$(CPS1)/src/cpu/h6280 \
+    -I$(CPS1)/src/cpu/m6502 -I$(CPS1)/src/cpu/h6280 -I$(CPS1)/src/cpu/t11 \
 	-I$(BUILD) -I$(CPS1_ZLIB) $(INCLUDES)
 CPS1_CFLAGS := -mcpu=cortex-a7 -mfpu=neon -mfloat-abi=softfp -marm -ffreestanding $(DEPFLAGS) \
 	-Wall -Wextra -O3 -fomit-frame-pointer -fno-strict-aliasing -fwrapv \
@@ -1123,7 +1123,7 @@ M92_OPT ?= 1
 CPS1_BURN  := burn burn_bitmap burn_gun burn_led burn_memory burn_pal burn_sha1 burn_shift burn_sound cheat debug_track hiscore load tilemap_generic tiles_generic timer
 CPS1_CAP   := cps cps2_crpt cps_config cps_draw cps_mem cps_obj cps_pal cps_run cps_rw cps_scr cpsr cpsrd cpst ctv d_cps1 d_cps2 fcrash_snd kabuki ps ps_m ps_z qs qs_c qs_z sf2mdt_snd
 CPS1_DEV   := eeprom i2ceeprom timekpr resnet nmk112 watchdog taito_m68705 mc8123 8255ppi dtimer 6821pia mb87078 atariic atarimo atarijsa slapstic
-CPS1_SND   := burn_ym2151 burn_ym2203 msm5205 msm6295 samples dac segapcm upd7759 burn_ym2413 burn_ym2612 rf5c68 pokey tms5220
+CPS1_SND   := burn_ym2151 burn_ym2203 msm5205 msm6295 samples dac segapcm upd7759 burn_ym2413 burn_ym2612 rf5c68 pokey tms5220 hc55516
 CPS1_SNDC  := fm ym2151 fmopl ym2413 ym2612 ay8910
 CPS1_Z80   := z80 z80ctc z80daisy z80pio
 # Midway T-unit (r1660): драйвер + звук DCS (MK2) на ADSP2100.
@@ -1135,7 +1135,7 @@ CPS1_MID   := midtunit d_tunit dcs2k
 # Atari System 1 (r1834): Marble Madness, Indiana Jones, Road Blasters,
 # Road Runner, Peter Pack Rat. CPU M6502 (есть), звук JSA (YM2151+MSM6295+
 # POKEY+TMS5220), видео MO (atarimo). Объекты — префикс c1at_.
-CPS1_ATARI := d_atarisy1
+CPS1_ATARI := d_atarisy1 d_atarisy2
 CPS1_IREM  := d_m62 irem_sound d_m72 irem_cpu
 # Konami 68000 (r1787): составы объявлены здесь — CPS1_OBJ (:=) ниже
 # раскрывается немедленно, правила сборки — в секции Konami после Data East.
@@ -1160,7 +1160,9 @@ CPS1_SYS1 := d_sys1 d_zaxxon
 # Arcade-классика (r1800): d_dkong (65 драйверов) и d_invaders (10) —
 # Z80 + i8035 (mcs48), 8257 DMA, TMS5110, NES APU; кадр 224×256 (вертикальный).
 # ROM-каталог /roms/arcade; HARDWARE_MISC_PRE90S + DRV_SYSTEM "Miscellaneous".
-CPS1_ARCD  := d_dkong d_invaders
+# r1840: Williams 6809 (defender/joust/robotron/sinistar/bubbles) —
+# drv/pre90s, CPU M6809+M6800 (PIA 6821), звук DAC/HC55516.
+CPS1_ARCD  := d_dkong d_invaders d_williams
 CPS1_ARCDD := 8257dma
 CPS1_ARCPS := tms5110 nes_apu
 CPS1_ARCC  := mcs48
@@ -1392,7 +1394,8 @@ $(BUILD)/c1nm_namco_c45.o: $(CPS1)/src/burn/devices/namco_c45.cpp | $(BUILD)
 	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
 OBJ += $(BUILD)/c1cpu_m6809_intf.o $(BUILD)/c1cpu_m6809.o \
        $(BUILD)/c1cpu_m6800_intf.o $(BUILD)/c1cpu_m6800.o \
-       $(BUILD)/c1cpu_s2650_intf.o $(BUILD)/c1cpu_s2650.o
+       $(BUILD)/c1cpu_s2650_intf.o $(BUILD)/c1cpu_s2650.o \
+       $(BUILD)/c1cpu_t11_intf.o $(BUILD)/c1cpu_t11.o
 $(BUILD)/c1cpu_m6809_intf.o: $(CPS1)/src/cpu/m6809_intf.cpp | $(BUILD)
 	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -I$(CPS1)/src/cpu/m6809 -c -o $@.tmp $<
 	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
@@ -1407,6 +1410,15 @@ $(BUILD)/c1cpu_m6800.o: $(CPS1)/src/cpu/m6800/m6800.cpp | $(BUILD)
 	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
 $(BUILD)/c1cpu_s2650_intf.o: $(CPS1)/src/cpu/s2650_intf.cpp | $(BUILD)
 	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -I$(CPS1)/src/cpu/s2650 -c -o $@.tmp $<
+	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
+# r1839: PDP-11 (T11) — CPU Atari System 2 (paperboy/720/ssprint/csprint/apb).
+# t11ops.c и t11table.c подключаются внутрь t11.cpp (#include), отдельно не
+# собираются; t11_intf — интерфейс FBNeo.
+$(BUILD)/c1cpu_t11_intf.o: $(CPS1)/src/cpu/t11_intf.cpp | $(BUILD)
+	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -I$(CPS1)/src/cpu/t11 -c -o $@.tmp $<
+	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
+$(BUILD)/c1cpu_t11.o: $(CPS1)/src/cpu/t11/t11.cpp | $(BUILD)
+	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -I$(CPS1)/src/cpu/t11 -c -o $@.tmp $<
 	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
 $(BUILD)/c1cpu_s2650.o: $(CPS1)/src/cpu/s2650/s2650.cpp | $(BUILD)
 	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<

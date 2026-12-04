@@ -2056,6 +2056,14 @@ extern struct BurnDriver BurnDrvRoadblst;
 extern struct BurnDriver BurnDrvRoadrunn;
 extern struct BurnDriver BurnDrvPeterpak;
 
+// Atari System 2 (r1839): Paperboy, 720, Super Sprint, Championship Sprint,
+// APB. CPU PDP-11 (T11) + M6502 (звук), папка /roms/AtariST2.
+extern struct BurnDriver BurnDrvPaperboy;
+extern struct BurnDriver BurnDrvDrv720;
+extern struct BurnDriver BurnDrvSsprint;
+extern struct BurnDriver BurnDrvCsprint;
+extern struct BurnDriver BurnDrvApb;
+
 // Konami 68000 (r1787): d_tmnt (TMNT, Sunset Riders), d_xmen, d_simpsons,
 // d_vendetta, d_gijoe — 6 сетов из /roms/konami.
 extern struct BurnDriver BurnDrvTmnt22pu;
@@ -2332,6 +2340,14 @@ extern struct BurnDriver BurnDrvSitv;
 extern struct BurnDriver BurnDrvOzmawars;
 extern struct BurnDriver BurnDrvOzmawars2;
 extern struct BurnDriver BurnDrvOzmawars3;
+
+// Williams 6809 (r1840): Defender, Joust, Robotron, Sinistar, Bubbles.
+// Папка /roms/williams; CPU M6809 + M6800 (PIA 6821), звук DAC/HC55516.
+extern struct BurnDriver BurnDrvDefender;
+extern struct BurnDriver BurnDrvJoust;
+extern struct BurnDriver BurnDrvRobotron;
+extern struct BurnDriver BurnDrvSinistar;
+extern struct BurnDriver BurnDrvBubbles;
 // r1803: драйверы собраны, но не были в списке; их ROM лежат в roms/fbneo.
 extern struct BurnDriver BurnDrvArmorcar;
 extern struct BurnDriver BurnDrvBongo;
@@ -4708,6 +4724,12 @@ static struct BurnDriver* pDriver[] = {
     &BurnDrvRoadblst,
     &BurnDrvRoadrunn,
     &BurnDrvPeterpak,
+    // Atari System 2 (r1839)
+    &BurnDrvPaperboy,
+    &BurnDrvDrv720,
+    &BurnDrvSsprint,
+    &BurnDrvCsprint,
+    &BurnDrvApb,
     // Konami 68000 (r1787)
     &BurnDrvTmnt22pu,
     &BurnDrvSsridersubc,
@@ -4974,6 +4996,12 @@ static struct BurnDriver* pDriver[] = {
     &BurnDrvOzmawars,
     &BurnDrvOzmawars2,
     &BurnDrvOzmawars3,
+    // Williams 6809 (r1840)
+    &BurnDrvDefender,
+    &BurnDrvJoust,
+    &BurnDrvRobotron,
+    &BurnDrvSinistar,
+    &BurnDrvBubbles,
     // r1803: Galaxian, Pac-Man, Namco MISC, Konami 68K, T-unit, M72, DEC0, C2
     &BurnDrvArmorcar,
     &BurnDrvBongo,

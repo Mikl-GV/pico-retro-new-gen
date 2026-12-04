@@ -114,6 +114,12 @@ SYS("arcade",     "Arcade (Classic)",              ARCADE,   READY),
 // r1835: Atari System 1 (Marble Madness, Indiana Jones, Road Blasters,
 // Road Runner, Peter Pack Rat) — M6502 + JSA/MO, папка /roms/AtariST1.
 SYS_DIR("atarisy1", "Atari System 1", "AtariST1", ARCADE, READY),
+// r1839: Atari System 2 (Paperboy, 720, Super Sprint, Championship Sprint,
+// APB) — PDP-11 (T11) + M6502, кадр 512×384, папка /roms/AtariST2.
+SYS_DIR("atarisy2", "Atari System 2", "AtariST2", ARCADE, READY),
+// r1840: Williams 6809 (Defender, Joust, Robotron, Sinistar, Bubbles) —
+// M6809 + M6800, звук DAC/HC55516, папка /roms/williams.
+SYS_DIR("williams", "Williams (Arcade)", "williams", ARCADE, READY),
     SYS("cave",       "Cave (68K) STGs",              ARCADE,   READY),
     // -- Компьютеры --
     SYS("zxspectrum", "ZX Spectrum 48k/128k",        COMPUTER, READY),

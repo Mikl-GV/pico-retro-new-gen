@@ -1,4 +1,167 @@
-# HANDOVER — текущее состояние (r1838)
+# HANDOVER — текущее состояние (r1849)
+
+## r1849 — Williams: «Auto Up / Manual Down» как защёлка (выход из теста)
+
+- В MAME этот вход — `IPT_SERVICE1 PORT_TOGGLE`: каждое нажатие ПЕРЕКЛЮЧАЕТ
+  режим (Auto Up ↔ Manual Down), а не удерживает его. Хост же писал уровень
+  «нажато/отпущено», поэтому из сервисного меню Defender выйти было нельзя
+  (R листал экраны — это Advance).
+- `nam_write_input` (ветка `g_wil`): `T` теперь защёлка `s_wil_manual`
+  (фронт нажатия инвертирует бит 12); при запуске игры режим сбрасывается в
+  Auto Up (`emu_run_williams`).
+- Сборка: **28 556 908 Б**, `linkcheck: OK`, `r1849` в образе.
+- Выход из теста Defender: **T** (переключить в Auto Up), затем 1/Enter
+  (Start); R — листать экраны теста, 5/S — монета.
+
+## r1848 — Williams: Advance перенесён с Q на R (Defender застревал в тесте)
+
+- В r1847 «Advance» был повешен на Q, но Q — это одновременно Fire 4
+  (`Thrust`) в игровом списке Defender: нажатие Thrust открывало сервисный
+  тест, а выйти из него было нечем (Q снова давало и Thrust, и Advance).
+- Теперь `Advance` = **R** (kick3, у Williams свободна), Fire 4 = Q,
+  Fire 5 = E, `Auto Up / Manual Down` = T.
+- Сборка: **28 557 804 Б**, `linkcheck: OK`, `r1848` в образе.
+- Ждёт стенд: `defender` (выход из теста по R), остальные Williams — как в r1847.
+
+## r1847 — Williams: полярность по MAME (все входы active-high)
+
+- Проверено по MAME `src/mame/williams/williams.cpp`: у Defender, Robotron,
+  Joust, Bubbles, Sinistar **все** входы — `IP_ACTIVE_HIGH` (нажато = 1,
+  отпущено = 0), инверсии нет ни для одного порта. Прошлые правки
+  (r1842–r1846) инвертировали служебные входы — отсюда «зажатые кнопки»,
+  чёрный экран и листание сервисного меню.
+- `nam_write_input`, ветка `g_wil`: обычная прямая запись; служебные без
+  кнопок (`High Score Reset`, `Tilt`) = 0; `Auto Up / Manual Down` — T;
+  **`Advance` — Q** (kick1), чтобы можно было пройти/покинуть сервисный
+  экран и завершить self-test.
+- Сборка: **28 557 804 Б**, `linkcheck: OK`, `r1847` в образе.
+- Ждёт стенд: `defender`, `robotron`, `joust`, `bubbles`, `sinistar`
+  (в Joust/Bubbles self-test — Q = Advance, затем 1/Enter = Start).
+
+## r1846 — Williams: сброс из-за Tilt, оси Sinistar
+
+- Joust/Robotron/Bubbles: три тестовых экрана и чёрный экран — это цикл
+  watchdog-сброса. Причина: «High Score Reset» и «Tilt» (PIA1 биты 3 и 6)
+  активны ВЫСОКИМ уровнем, а r1845 писал в них 1. Теперь слот 13 (`Advance`,
+  активен низким) = 1, слоты 14/15 (`High Score Reset`, `Tilt`) = 0.
+- Sinistar: направления — аналоговые `P1 Stick X/Y` (`DrvAnalogPort0/1` через
+  49-way PIA), а ветка записи осей была только для Atari. Теперь `ax/ay`
+  пишутся и для `g_wil` (±0x3f0 = полный ход `ProcessAnalog`).
+- Сборка: **28 557 740 Б**, `linkcheck: OK`, `r1846` в образе.
+- Ждёт стенд: `sinistar` (направления), `robotron` (движение/coin),
+  `joust`, `bubbles` (нет цикла сброса).
+
+## r1845 — Williams: A/B/C больше не открывают сервисное меню
+
+- Симптом: нажатие игровых кнопок открывало тестовое меню. Причина: слоты
+  служебных входов 13..15 (`Advance`, `High Score Reset`, `Tilt`) брали
+  значения из `v[13..15]`, то есть из тех же A/B/C, что и игровые Fire 1/2/3.
+  «Advance» активен низким — нажатие A давало 0 и игра уходила в меню.
+- Теперь для `g_wil`: слоты 13..15 всегда 1 (отпущены), `service`
+  (Auto Up/Manual Down, активный высокий) — прямо из T, игровые — напрямую.
+- Маппинг Williams: стрелки → up/down/left/right; Z/пад A → Fire 1;
+  X/пад B → Fire 2 (Smart Bomb); C/пад C → Fire 3 (Hyperspace);
+  Q → Fire 4 (Thrust); E → Fire 5 (Reverse); 1/Enter — Start, 5/S — Coin,
+  T — Manual Down (service).
+- Сборка: **28 557 740 Б**, `linkcheck: OK`, `r1845` в образе.
+
+## r1844 — Williams: «Auto Up / Manual Down» не инвертировать
+
+- Симптом r1843: без нажатой кнопки — чёрный экран, при зажатой — картинка.
+  Причина: вход `service` (PIA1 бит 0, «Auto Up / Manual Down») активен
+  ВЫСОКИМ уровнем; инверсия писала 1 в покое — игра уходила в Manual Down и
+  гасила экран.
+- Теперь для `g_wil` инвертируются только слоты 13..15 (Advance, High Score
+  Reset, Tilt — активны низким), а `service` (12) пишется напрямую.
+- Сборка: **28 557 676 Б**, `linkcheck: OK`, `r1844` в образе.
+
+## r1843 — Williams: правильная полярность входов; bubbles.zip приведён к FBNeo
+
+- r1842 инвертировал ВСЕ входы Williams — при отпущенных кнопках игра шла
+  сама. Уточнено: игровые входы (PIA0: coin/start/джойстик/кнопки) активны
+  ВЫСОКИМ уровнем (нажато = 1), служебные (PIA1: Auto Up/Manual Down,
+  Advance, High Score Reset, Tilt) — НИЗКИМ. Теперь инвертируются только
+  слоты 12..15 (`nam_write_input`, ветка `g_wil`).
+- `roms/williams/bubbles.zip`: файлы MAME-набора (`bubbles.1b`…) совпали по
+  CRC32 с драйвером FBNeo и переименованы в архивные имена
+  (`bubbles_rom_1b_16-3012-40.4e`, `video_sound_rom_5_std_771.ic12`,
+  `decoder_rom_*`). Резервная копия — `bubbles.zip.bak`; код вендора не
+  правился.
+- Сборка: **28 557 612 Б**, `linkcheck: OK`, `r1843` в образе.
+- Ждёт стенд: `defender`/`robotron`/`joust`/`sinistar`/`bubbles`.
+
+## r1842 — Williams: входы active-low (инженерное меню на старте)
+
+- Симптом: `defender`/`joust`/`robotron`/`sinistar` при запуске уходили в
+  сервисное меню. Причина: у Williams 6809 входы PIA активны НИЗКИМ уровнем
+  (кнопка замыкает линию на землю), а хост писал отпущенную кнопку нулём —
+  «Auto Up / Manual Down» (service) и «Advance» (diag) читались как зажатые.
+- `nam_write_input`: для `g_wil` запись инвертирована (`нажато → 0`,
+  `отпущено → 1`); добавлен маппинг служебных `diag` (slot 13) и `tilt`
+  (slot 15) — они тоже пишутся отпущенными, иначе оставались 0.
+- Сборка: **28 557 676 Б**, `linkcheck: OK`, `r1842` в образе.
+- Отдельно: `bubbles.zip` в `roms/williams` не совпал по именам файлов
+  (`MISSING bubbles_rom_*`), т.е. это другая ревизия (Bubblesr/Bubblesp) —
+  нужен родительский сет `bubbles`.
+
+## r1841 — FAT: надёжное удаление записей каталога
+
+- `dentries_mark_deleted()` — общий коммит: один read-modify-write на СЕКТОР
+  (раньше на каждую запись), порядок — сначала сектора с LFN (`0x0F`),
+  последним сектор с 8.3-записью. Если всё в одном секторе — ровно один
+  секторный запрос: либо файл цел, либо удалён; обрыв питания не оставляет
+  висячих LFN.
+- `fat_delete_file` переведён на неё; `fat_write_end` гасит старую запись
+  тем же коммитом (поле `old_raw` больше не нужно — удалено).
+- `fat_write_file`: старый файл больше не удаляется ДО записи нового
+  (обрыв/ошибка не теряет старый); новая dentry пишется, старая гасится после
+  успеха, затем освобождается её цепочка. При ошибке после выделения
+  кластеров новая цепочка освобождается (раньше — утечка).
+- `fat_mkdir`: при ошибке после выделения кластера — `fat_free_chain`
+  (утечка места при сбое записи сектора/каталога).
+- `fat_free_chain`: `g_free_count` растёт при освобождении, `fsinfo_store()`
+  обновляет FSInfo (раньше счётчик свободных только убывал и врал).
+- Сборка: **28 556 204 Б**, `linkcheck: OK`, `r1841` в образе.
+- Ждёт стенд: FTP DELE/STOR, удаление ROM из браузера, перезапись
+  `retro.cfg` — на FAT32 и exFAT-носителе.
+
+## r1840 — Williams 6809 (Defender, Joust, Robotron, Sinistar, Bubbles)
+
+- Скопированы из эталона: `drv/pre90s/d_williams.cpp` (правило `c1pk_%`
+  уже было), звук `hc55516.cpp/h` (в `CPS1_SND`).
+- `Makefile`: `CPS1_ARCD := d_dkong d_invaders d_williams`.
+- `driverlist.h`: 5 родительских сетов — `defender`, `joust`, `robotron`,
+  `sinistar`, `bubbles` (ROM в `roms/williams`, 5 zip).
+- Меню: `systems.h` — «Williams (Arcade)», папка `/roms/williams`;
+  `emu.h` + `cps1_host.cpp` — `emu_run_williams`, флаг `g_wil` (драйверы
+  помечены `HARDWARE_MISC_PRE90S`, как Atari/Namco — различаем по папке),
+  ветка кадра 292×240, тег `WIL`; `rom_browser.c` — диспетчер и
+  `is_arcade_sys`.
+- Ввод: `p1 up/down/left/right`, `p1 fire 1..5` — стандартные имена,
+  покрыты `nam_write_input`.
+- Сборка: **28 556 012 Б**, `linkcheck: OK`, `r1840` в образе.
+- Ждёт стенд: `defender`, `robotron`, `joust`, `sinistar`, `bubbles`.
+
+## r1839 — Atari System 2
+
+- Скопированы из эталона: `d_atarisy2.cpp` (drv/atari), CPU **T11** (PDP-11):
+  `cpu/t11/t11.cpp` + `t11ops.c`/`t11table.c` (подключаются внутрь t11.cpp),
+  `cpu/t11_intf.cpp/h`; звук M6502 + YM2151 + POKEY + TMS5220 (всё уже есть).
+- `Makefile`: `CPS1_ATARI := d_atarisy1 d_atarisy2`; объекты `c1cpu_t11_intf.o`
+  и `c1cpu_t11.o`; в `CPS1_INC` добавлен `-I$(CPS1)/src/cpu/t11` (t11_intf.h
+  включает t11.h).
+- Кадр ST2 — **512×384**: `CPS_MAX_W` 496→512, `g_frame` 0x60000 (static_assert),
+  `cps_rgb32` 0x248000 (`.rgb_hi` 0x53000000..0x53248000, запас до 0x53E00CE4).
+- `systems.h`: пункт «Atari System 2», папка `/roms/AtariST2`; `emu.h` +
+  `cps1_host.cpp` — `emu_run_atarisy2`, `g_root_atarisy2`; `g_atari` для обеих
+  систем, отдельная ветка кадра (не Namco: он ограничен 384 по ширине),
+  `g_nam` исключает Atari; `rom_browser.c` — диспетчер и `is_arcade_sys`.
+- `driverlist.h`: 5 родительских сетов — `paperboy`, `720`, `ssprint`,
+  `csprint`, `apb` (в `roms/AtariST2` 24 zip, клоны ждут).
+- Ввод: `Stick X/Y` (paperboy/720), `Wheel`+`Pedal` (ssprint/csprint/apb),
+  `Spinner` (720) — покрыты веткой `g_atari` (r1836–r1838).
+- Сборка: **28 485 972 Б**, `linkcheck: OK`, `r1839` в образе.
+- Ждёт стенд: `paperboy`, `720`, `ssprint`, `csprint`, `apb`.
 
 ## r1838 — Road Runner: инверсия оси Y
 

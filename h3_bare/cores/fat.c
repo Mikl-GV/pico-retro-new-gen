@@ -699,18 +699,18 @@ int fat_mkdir(const char* parent_path, const char* name) {
     make_dir_entry(zero, ".", new_cl, 1);
     // вторая ".."
     make_dir_entry(zero + 32, "..", parent.first_cluster, 2);
-    if (blk_write(new_sec, zero) < 0) return -1;
+    if (blk_write(new_sec, zero) < 0) { fat_free_chain(new_cl); return -1; }
     // остальные секторы кластера — ЧИСТЫЕ нули. Раньше сюда писался тот же
     // `zero` с ".", "..", из-за чего каждый сектор кластера выглядел как
     // начало директории и на ПК/в парсерах появлялись мусорные записи.
     uint8_t empty[512];
     memset(empty, 0, 512);
     for (uint32_t s = 1; s < g_sec_per_cluster; s++) {
-        if (blk_write(new_sec + s, empty) < 0) return -1;
+        if (blk_write(new_sec + s, empty) < 0) { fat_free_chain(new_cl); return -1; }
     }
 
     // 4. Отметить в FAT: новый кластер = END (0x0FFFFFFF)
-    if (fat_set_cluster(new_cl, 0x0FFFFFFF) < 0) return -1;
+    if (fat_set_cluster(new_cl, 0x0FFFFFFF) < 0) { fat_free_chain(new_cl); return -1; }
 
     // 5. Создать запись(и) в родительской папке: LFN-фрагменты + 8.3
     int namelen = (int)strlen(name);
@@ -735,13 +735,17 @@ int fat_mkdir(const char* parent_path, const char* name) {
     int off;
     if (lfn_count > 0) {
         // Нужны lfn_count + 1 (8.3) подряд свободных записей
-        if (find_free_entries(parent.first_cluster, lfn_count + 1, &dummy_sec, &off) < 0)
+        if (find_free_entries(parent.first_cluster, lfn_count + 1, &dummy_sec, &off) < 0) {
+            fat_free_chain(new_cl);
             return -1;
+        }
     } else {
-        if (find_free_entry(parent.first_cluster, &dummy_sec, &off) < 0)
+        if (find_free_entry(parent.first_cluster, &dummy_sec, &off) < 0) {
+            fat_free_chain(new_cl);
             return -1;
+        }
     }
-    if (blk_read(dummy_sec, g_sector) < 0) return -1;
+    if (blk_read(dummy_sec, g_sector) < 0) { fat_free_chain(new_cl); return -1; }
 
     // 8.3 имя (заглавное, короткое) — им же считаем checksum
     uint8_t short83[11];
@@ -763,7 +767,7 @@ int fat_mkdir(const char* parent_path, const char* name) {
     } else {
         make_dir_entry(g_sector + off, name, new_cl, 0);
     }
-    if (blk_write(dummy_sec, g_sector) < 0) return -1;
+    if (blk_write(dummy_sec, g_sector) < 0) { fat_free_chain(new_cl); return -1; }
 
     return 0;
 }
@@ -910,14 +914,38 @@ static int find_dentry_loc(const char* dir, const char* name, dentry_loc_t* out)
 // Помечает 0xE5 саму запись и все её LFN-фрагменты, затем освобождает
 // кластеры в обеих FAT. Нулевой первый кластер (пустой файл) — не ошибка,
 // цепочки у него нет: r1274/F-02 — раньше такие файлы не удалялись вовсе.
+/* r1841: погасить записи файла (LFN + 8.3) минимальным числом секторных
+   операций: один read-modify-write на сектор; последним идёт сектор с
+   8.3-записью (loc->sec[cnt-1]). Обрыв питания посреди удаления оставляет
+   файл живым под коротким именем — висячих LFN не появляется. Раньше
+   каждая запись писалась отдельно (2N обращений к тому же сектору).
+   Возвращает 0 при успехе, -1 при ошибке ввода-вывода. */
+static int dentries_mark_deleted(const dentry_loc_t* loc) {
+    const uint32_t last_sec = loc->sec[loc->cnt - 1];   // 8.3-запись
+
+    for (int k = 0; k < loc->cnt - 1; k++) {
+        uint32_t s = loc->sec[k];
+        if (s == last_sec) continue;
+        int seen = 0;
+        for (int j = 0; j < k; j++) if (loc->sec[j] == s) { seen = 1; break; }
+        if (seen) continue;
+        if (blk_read(s, g_sector) < 0) return -1;
+        for (int m = 0; m < loc->cnt; m++)
+            if (loc->sec[m] == s) g_sector[loc->off[m]] = 0xE5;
+        if (blk_write(s, g_sector) < 0) return -1;
+    }
+
+    if (blk_read(last_sec, g_sector) < 0) return -1;
+    for (int m = 0; m < loc->cnt; m++)
+        if (loc->sec[m] == last_sec) g_sector[loc->off[m]] = 0xE5;
+    if (blk_write(last_sec, g_sector) < 0) return -1;
+    return 0;
+}
+
 int fat_delete_file(const char* dir, const char* name) {
     dentry_loc_t loc;
     if (!find_dentry_loc(dir, name, &loc)) return -1;
-    for (int k = 0; k < loc.cnt; k++) {
-        if (blk_read(loc.sec[k], g_sector) < 0) return -1;
-        g_sector[loc.off[k]] = 0xE5;
-        if (blk_write(loc.sec[k], g_sector) < 0) return -1;
-    }
+    if (dentries_mark_deleted(&loc) < 0) return -1;
     if (loc.first_cluster >= 2) fat_free_chain(loc.first_cluster);
     return 0;
 }
@@ -968,7 +996,8 @@ static int path_lookup(const char* path, fat_entry_t* out, char* buf, int buflen
 }
 
 // Записать файл в существующую директорию (dir_path — "/" или "/roms/...", name — имя файла).
-// Если файл с таким именем уже есть — перезаписывает (удаляет старую запись, берёт свежие кластеры).
+// Если файл с таким именем уже есть — новая запись пишется рядом, старая
+// гасится только после успеха (r1841), затем освобождается её цепочка.
 // Данные пишутся байтами в цепочку кластеров (размер округляется до кластера, остаток — 0xFF? нет, нулями).
 // Возвращает: len при успехе, -1 при ошибке. Имя должно быть 8.3-совместимым (без пробелов, <=8 символов + опц. расширение <=3).
 int fat_write_file(const char* dir_path, const char* name, const uint8_t* data, uint32_t len) {
@@ -989,14 +1018,12 @@ int fat_write_file(const char* dir_path, const char* name, const uint8_t* data, 
     if (parent.size != 0) return -1;
     FATLOG("  fat: wr1a dir ok cl=%u\r\n", parent.first_cluster);
 
-    // 2. Если файл уже есть — удалить (освободить старые кластеры и запись)
-    fat_entry_t old;
-    if (fat_find(dir_path, name, &old)) {
-        FATLOG("  fat: wr1b delete old size=%u\r\n", old.size);
-        /* r1274: не игнорируем провал удаления — иначе рядом с новым файлом
-           осталась бы старая запись, и LIST/FIND видели бы её первой. */
-        if (fat_delete_file(dir_path, name) < 0) return -1;
-    }
+    // 2. Старый файл (если есть) — только запоминаем: его запись гасим
+    //    ПОСЛЕ успешной записи новой (r1841). Раньше удаляли сразу, и обрыв
+    //    питания/ошибка записи нового файла оставляла вместо него пустоту.
+    dentry_loc_t old_loc;
+    int had_old = find_dentry_loc(dir_path, name, &old_loc) ? 1 : 0;
+    FATLOG("  fat: wr1b old=%d\r\n", had_old);
     FATLOG("  fat: wr1c alloc %u cl\r\n", (len + (g_sec_per_cluster*512) - 1) / (g_sec_per_cluster*512));
 
     // 3. Выделить цепочку кластеров (для пустого файла — ни одного)
@@ -1028,10 +1055,10 @@ int fat_write_file(const char* dir_path, const char* name, const uint8_t* data, 
             if (chunk > 512) chunk = 512;
             if (chunk < 512) {
                 // последний сектор — читаем, правим хвост, пишем (сохранить остаток сектора)
-                if (blk_read(sec + s, buf) < 0) return -1;
+                if (blk_read(sec + s, buf) < 0) { if (first_cl) fat_free_chain(first_cl); return -1; }
             }
             memcpy(buf, data + pos, chunk);
-            if (blk_write(sec + s, buf) < 0) return -1;
+            if (blk_write(sec + s, buf) < 0) { if (first_cl) fat_free_chain(first_cl); return -1; }
             pos += chunk;
         }
         cl = fat_next_cluster(cl);
@@ -1040,8 +1067,8 @@ int fat_write_file(const char* dir_path, const char* name, const uint8_t* data, 
 
     // 5. Запись в директорию (спрашиваем свободную запись: 1 = 8.3, без LFN)
     uint32_t dentry_sec; int dentry_off;
-    if (find_free_entry(parent.first_cluster, &dentry_sec, &dentry_off) < 0) return -1;
-    if (blk_read(dentry_sec, g_sector) < 0) return -1;
+    if (find_free_entry(parent.first_cluster, &dentry_sec, &dentry_off) < 0) { if (first_cl) fat_free_chain(first_cl); return -1; }
+    if (blk_read(dentry_sec, g_sector) < 0) { if (first_cl) fat_free_chain(first_cl); return -1; }
     FATLOG("  fat: wr4 dentry sec=%u off=%d\r\n", dentry_sec, dentry_off);
 
     // 8.3 имя: до 8 символов + '.' + до 3 расширение, в верхнем регистре
@@ -1090,7 +1117,17 @@ int fat_write_file(const char* dir_path, const char* name, const uint8_t* data, 
     g_sector[dentry_off + 31] = (len >> 24) & 0xFF;
     memcpy(g_sector + dentry_off, short83, 11);
 
-    if (blk_write(dentry_sec, g_sector) < 0) return -1;
+    if (blk_write(dentry_sec, g_sector) < 0) {
+        if (first_cl) fat_free_chain(first_cl);
+        return -1;
+    }
+
+    /* r1841: новая запись уже на диске — гасим старую (LFN→8.3, один
+       коммит на сектор) и освобождаем её цепочку. */
+    if (had_old) {
+        if (dentries_mark_deleted(&old_loc) == 0 && old_loc.first_cluster >= 2)
+            fat_free_chain(old_loc.first_cluster);
+    }
 
     return (int)len;
 }
@@ -1166,12 +1203,11 @@ static struct {
     uint32_t first_cluster;
     uint32_t last_cluster;
     uint32_t prev_first;    /* r971: first_cluster СТАРОГО файла (если был) */
-    /* r1274 (K-01): старая запись каталога (8.3 + LFN) и её исходные байты.
+    /* r1274 (K-01): старая запись каталога (8.3 + LFN).
        Гасим 0xE5 только в fat_write_end, после записи новой записи. */
     int      old_cnt;
     uint32_t old_sec[21];
     int      old_off[21];
-    uint8_t  old_raw[21][32];
     uint32_t cur_cluster;   /* 0 = нужно выделить следующий */
     uint32_t size;
     uint32_t cl_off;        /* смещение внутри текущего кластера */
@@ -1196,12 +1232,19 @@ static void fat_free_chain(uint32_t fc) {
     // Жёсткие 100000 при кластере 512 Б (крупный файл) обрезали цепочку:
     // файл исчезал, но хвост кластеров оставался занятым (утечка места).
     uint32_t clim = chain_guard_limit();
+    int freed = 0;
     while (fc >= 2 && fc < 0x0FFFFFF8 && guard++ < clim) {
         uint32_t next = fat_next_cluster(fc);
-        fat_set_cluster(fc, 0);
+        if (fat_set_cluster(fc, 0) == 0) {
+            /* r1841: FSInfo free_count тоже растёт — иначе после удалений
+               счётчик свободных кластеров уползал вниз и врал. */
+            if (g_free_count != 0xFFFFFFFFu) g_free_count++;
+            freed = 1;
+        }
         if (next == fc || next == 0 || next >= 0x0FFFFFF8) break;
         fc = next;
     }
+    if (freed) fsinfo_store();
 }
 
 int fat_write_begin(const char* dir_path, const char* name) {
@@ -1229,11 +1272,6 @@ int fat_write_begin(const char* dir_path, const char* name) {
         for (int k = 0; k < old.cnt; k++) {
             g_wr.old_sec[k] = old.sec[k];
             g_wr.old_off[k] = old.off[k];
-            if (blk_read(old.sec[k], g_sector) < 0) {
-                memset(&g_wr, 0, sizeof(g_wr));
-                return -1;
-            }
-            memcpy(g_wr.old_raw[k], g_sector + old.off[k], 32);
         }
     }
 
@@ -1351,15 +1389,20 @@ int fat_write_end(void) {
     g_sector[off + 31] = (uint8_t)((sz >> 24) & 0xFF);
     if (blk_write(g_wr.dentry_sec, g_sector) < 0) return -1;
     /* r1274 (K-01): новая запись на диске — гасим старую 8.3-запись и все её
-       LFN-фрагменты (в исходные байты возвращаем только первый символ 0xE5).
+       LFN-фрагменты. r1841: тем же секторным коммитом, что и DELETE (LFN
+       первыми, 8.3 последней, один read-modify-write на сектор).
        Цепочку старого файла освобождаем, лишь если погашены ВСЕ его записи:
        иначе в каталоге осталась бы ссылка на освобождённые кластеры. */
     int old_ok = 1;
-    for (int k = 0; k < g_wr.old_cnt; k++) {
-        if (blk_read(g_wr.old_sec[k], g_sector) < 0) { old_ok = 0; continue; }
-        memcpy(g_sector + g_wr.old_off[k], g_wr.old_raw[k], 32);
-        g_sector[g_wr.old_off[k]] = 0xE5;
-        if (blk_write(g_wr.old_sec[k], g_sector) < 0) old_ok = 0;
+    if (g_wr.old_cnt > 0) {
+        dentry_loc_t old;
+        memset(&old, 0, sizeof(old));
+        old.cnt = g_wr.old_cnt;
+        for (int k = 0; k < old.cnt && k < 21; k++) {
+            old.sec[k] = g_wr.old_sec[k];
+            old.off[k] = g_wr.old_off[k];
+        }
+        if (dentries_mark_deleted(&old) < 0) old_ok = 0;
     }
     g_wr.old_cnt = 0;
     /* r971: записи каталога указывают на НОВУЮ цепочку — теперь можно

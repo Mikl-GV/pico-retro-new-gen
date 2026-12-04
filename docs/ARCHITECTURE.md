@@ -1235,6 +1235,10 @@ arm-none-eabi-nm build/h3_bare.elf | grep -E "_bstart1|_bend1|_gb_heap|_coherent
 > r1836–r1838: ввод Atari System 1 — педаль `roadblst` (`Accelerator` как
 > ось-кнопка, `0xffff` при нажатии A/B/C), джойстик `roadrunn` (две оси,
 > ±0x3f0 по удержанию), инверсия оси Y (r1838).
+> r1839: `d_atarisy2`, CPU PDP-11 `t11`/`t11_intf`, пункт «Atari System 2»
+> (`/roms/AtariST2`), кадр 512×384 (`CPS_MAX_W` 512, `g_frame` 0x60000).
+> r1840: `d_williams` (drv/pre90s), `hc55516`, пункт «Williams (Arcade)»
+> (`/roms/williams`): Defender, Joust, Robotron, Sinistar, Bubbles.
 > r1832/r1833: perf-логи (FPS, F3-профиль, Amiga/Frodo fps) за флагами
 > `ARC_PERF_LOG`/`F3_PROFILE`/`AMIGA_PERF_LOG`/`AMIGA_SPLIT_LOG`/`FRODO_PERF_LOG`
 > = 0; диагностика (machine/roms/keys/throttle/scaler/ошибки) остаётся.

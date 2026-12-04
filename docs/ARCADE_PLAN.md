@@ -87,6 +87,8 @@
 | Irem M72 | `roms/irem` | 7 | 7 | — |
 | Irem M62 | `roms/irem` | 5 | 5 | `kungfum`, `ldrun`…`ldrun4` (r1831) |
 | Atari System 1 | `roms/AtariST1` | 26 | 5 род. | `marble`, `indytemp`, `roadblst`, `roadrunn`, `peterpak` (r1834; меню/папка — r1835; ввод: педаль r1836, джойстик r1837, инверсия Y r1838) |
+| Atari System 2 | `roms/AtariST2` | 24 | 5 род. | `paperboy`, `720`, `ssprint`, `csprint`, `apb` (r1839; CPU PDP-11 T11, кадр 512×384) |
+| Williams 6809 | `roms/williams` | 5 | 5 | `defender`, `joust`, `robotron`, `sinistar`, `bubbles` (r1840) |
 | Midway T-unit | `roms/midway` | 2 | 2 | — |
 | Konami 68000 | `roms/konami` | 6 | 6 | — |
 | Irem M92/M107 | `roms/m92` | 7 | 7 | `uccops`, `gunforc2`, `majtitl2`, `thndblst` |
@@ -421,6 +423,8 @@
 | 12 | Arcade | сделано (r1800): `d_dkong` + `d_invaders` | 60 fps, стенд |
 | 13 | Taito F3 | профиль и оптимизация рендера (r1826–r1830), **приостановлено** | вернуться после портирования M62/M72-линии |
 | 14 | Atari System 1 | `d_atarisy1` + JSA/MO/POKEY/TMS5220 (r1834), меню r1835, ввод r1836–r1838 | `roadblst`/`roadrunn` управление проверено на стенде |
+| 15 | Atari System 2 | `d_atarisy2` + PDP-11 T11, кадр 512×384 (r1839) | стенд: `paperboy`, `720`, `ssprint` |
+| 16 | Williams 6809 | `d_williams` + `hc55516`, меню `/roms/williams` (r1840) | стенд: `defender`, `robotron`, `joust` |
 
 ## 8. Риски и открытые вопросы
 

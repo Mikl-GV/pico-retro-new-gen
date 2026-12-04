@@ -74,9 +74,12 @@ Konami (`blswhstl`, `punkshot2`, `tmnt2pj` → `konami`), T-unit (`nbajamte` →
 4. **Irem M62 (~7).** Z80 уже есть; вендоринг `d_m62`.
 5. **Atari System 1 (26 сето́в).** Сделано в r1834: `d_atarisy1`, CPU M6502,
    звук JSA (YM2151/MSM6295/POKEY/TMS5220), видео MO; ROM в `roms/AtariST1`.
-6. **Atari System 2 (24 сета).** ROM готовы в `roms/AtariST2`.
+6. **Atari System 2 (24 сета).** Сделано в r1839: `d_atarisy2`, CPU PDP-11
+   (T11) + M6502 (звук), кадр 512×384; ROM в `roms/AtariST2`.
 7. **V6 — 6502/6809/custom (~123).** По подгруппам: Galaxian (Z80), Konami
    6809, Atari/Williams. Каждая подгруппа — отдельная версия.
+   Подгруппа Williams 6809 сделана в r1840: `defender`, `joust`, `robotron`,
+   `sinistar`, `bubbles` (`d_williams`, `/roms/williams`).
 8. **Тяжёлый рендер — System 32 и Super Scaler (7).** CPU 68K уже есть,
    оптимизировать спрайты; сравнить с System 16/18 (60 Гц).
 
