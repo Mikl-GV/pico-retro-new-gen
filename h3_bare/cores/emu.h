@@ -151,6 +151,7 @@ void emu_run_irem(const uint8_t* rom, uint32_t size, const char* rom_name);     
 void emu_run_m92(const uint8_t* rom, uint32_t size, const char* rom_name);      // r1793
 void emu_run_segasys1(const uint8_t* rom, uint32_t size, const char* rom_name); // r1799
 void emu_run_arcade(const uint8_t* rom, uint32_t size, const char* rom_name);   // r1800
+void emu_run_atarisy1(const uint8_t* rom, uint32_t size, const char* rom_name); // r1835
 void emu_run_konami(const uint8_t* rom, uint32_t size, const char* rom_name);   // r1787
 void emu_run_segac2(const uint8_t* rom, uint32_t size, const char* rom_name);   // r1788
 void emu_run_fbneo(const uint8_t* rom, uint32_t size, const char* rom_name);

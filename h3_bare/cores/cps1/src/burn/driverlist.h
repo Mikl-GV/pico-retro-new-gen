@@ -2048,6 +2048,14 @@ extern struct BurnDriver BurnDrvLdrun2;
 extern struct BurnDriver BurnDrvLdrun3;
 extern struct BurnDriver BurnDrvLdrun4;
 
+// Atari System 1 (r1834): Marble Madness, Indiana Jones, Road Blasters,
+// Road Runner, Peter Pack Rat. Папка /roms/AtariST1.
+extern struct BurnDriver BurnDrvMarble;
+extern struct BurnDriver BurnDrvIndytemp;
+extern struct BurnDriver BurnDrvRoadblst;
+extern struct BurnDriver BurnDrvRoadrunn;
+extern struct BurnDriver BurnDrvPeterpak;
+
 // Konami 68000 (r1787): d_tmnt (TMNT, Sunset Riders), d_xmen, d_simpsons,
 // d_vendetta, d_gijoe — 6 сетов из /roms/konami.
 extern struct BurnDriver BurnDrvTmnt22pu;
@@ -4694,6 +4702,12 @@ static struct BurnDriver* pDriver[] = {
     &BurnDrvLdrun2,
     &BurnDrvLdrun3,
     &BurnDrvLdrun4,
+    // Atari System 1 (r1834)
+    &BurnDrvMarble,
+    &BurnDrvIndytemp,
+    &BurnDrvRoadblst,
+    &BurnDrvRoadrunn,
+    &BurnDrvPeterpak,
     // Konami 68000 (r1787)
     &BurnDrvTmnt22pu,
     &BurnDrvSsridersubc,

@@ -111,6 +111,9 @@ SYS("segasys1",   "Sega System 1/Zaxxon",          ARCADE,   READY),
 // r1800: Arcade-классика (Donkey Kong 1-3, Space Invaders, Ozma Wars) —
 // Z80 + i8035 (mcs48), 8257 DMA, TMS5110/NES APU, папка /roms/arcade.
 SYS("arcade",     "Arcade (Classic)",              ARCADE,   READY),
+// r1835: Atari System 1 (Marble Madness, Indiana Jones, Road Blasters,
+// Road Runner, Peter Pack Rat) — M6502 + JSA/MO, папка /roms/AtariST1.
+SYS_DIR("atarisy1", "Atari System 1", "AtariST1", ARCADE, READY),
     SYS("cave",       "Cave (68K) STGs",              ARCADE,   READY),
     // -- Компьютеры --
     SYS("zxspectrum", "ZX Spectrum 48k/128k",        COMPUTER, READY),

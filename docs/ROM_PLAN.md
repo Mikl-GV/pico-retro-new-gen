@@ -72,8 +72,8 @@ Konami (`blswhstl`, `punkshot2`, `tmnt2pj` → `konami`), T-unit (`nbajamte` →
    Qix, Asuka, F3 (`d_taitof3`, 9 сето́в + `es5506`) в сборе. Далее —
    Taito L (`d_taitol`), Taito H (`d_taitoh`), остатки SJ.
 4. **Irem M62 (~7).** Z80 уже есть; вендоринг `d_m62`.
-5. **Atari System 1 (26 сето́в).** ROM готовы в `roms/AtariST1`; нужны
-   68010 и звуковой тракт платы.
+5. **Atari System 1 (26 сето́в).** Сделано в r1834: `d_atarisy1`, CPU M6502,
+   звук JSA (YM2151/MSM6295/POKEY/TMS5220), видео MO; ROM в `roms/AtariST1`.
 6. **Atari System 2 (24 сета).** ROM готовы в `roms/AtariST2`.
 7. **V6 — 6502/6809/custom (~123).** По подгруппам: Galaxian (Z80), Konami
    6809, Atari/Williams. Каждая подгруппа — отдельная версия.
@@ -146,7 +146,10 @@ _План (2026-11-29): Konami 68000 — следующая система (`doc
 добавлять эти zip рядом, в `/roms/konami`. Система подключена в r1787
 (`d_tmnt`, `d_xmen`, `d_simpsons`, `d_vendetta`, `d_gijoe`).
 
-Atari System 1 не интегрирована (r1798): сетов нет ни в `roms/fbneo`, ни на диске.
+Atari System 1 интегрирована в r1834 (`d_atarisy1`, `atariic`/`atarimo`/
+`atarijsa`/`slapstic`, звук `pokey`/`tms5220`); ROM лежат в `roms/AtariST1`
+(26 сето́в), в меню — 5 родительских: `marble`, `indytemp`, `roadblst`,
+`roadrunn`, `peterpak`.
 
 `/roms/m92` собрана из `roms/fbneo` — 7 сетов, 13.3 МБ (r1793):
 

@@ -1227,6 +1227,14 @@ arm-none-eabi-nm build/h3_bare.elf | grep -E "_bstart1|_bend1|_gb_heap|_coherent
 > `F3_OPT`), профиль частей кадра, специализация `draw_scanlines` по числу
 > слоёв, бленд без таблицы `m_add_sat`; остановлено на r1830 (вариант 2).
 > r1831: `d_m62`, `irem_sound` (Irem M62: Kung-Fu Master, Lode Runner 1–4).
+> r1834: `d_atarisy1`, `atariic`, `atarimo`, `atarijsa`, `slapstic`, `pokey`,
+> `tms5220`, `rectangle.h` (Atari System 1: Marble Madness, Indiana Jones,
+> Road Blasters, Road Runner, Peter Pack Rat).
+> r1835: Atari System 1 зарегистрирована в меню (`systems.h`, `SYS_DIR`
+> → `/roms/AtariST1`), `emu_run_atarisy1`, флаг `g_atari`, тег `ASI`.
+> r1836–r1838: ввод Atari System 1 — педаль `roadblst` (`Accelerator` как
+> ось-кнопка, `0xffff` при нажатии A/B/C), джойстик `roadrunn` (две оси,
+> ±0x3f0 по удержанию), инверсия оси Y (r1838).
 > r1832/r1833: perf-логи (FPS, F3-профиль, Amiga/Frodo fps) за флагами
 > `ARC_PERF_LOG`/`F3_PROFILE`/`AMIGA_PERF_LOG`/`AMIGA_SPLIT_LOG`/`FRODO_PERF_LOG`
 > = 0; диагностика (machine/roms/keys/throttle/scaler/ошибки) остаётся.

@@ -1122,8 +1122,8 @@ M92_OPT ?= 1
 
 CPS1_BURN  := burn burn_bitmap burn_gun burn_led burn_memory burn_pal burn_sha1 burn_shift burn_sound cheat debug_track hiscore load tilemap_generic tiles_generic timer
 CPS1_CAP   := cps cps2_crpt cps_config cps_draw cps_mem cps_obj cps_pal cps_run cps_rw cps_scr cpsr cpsrd cpst ctv d_cps1 d_cps2 fcrash_snd kabuki ps ps_m ps_z qs qs_c qs_z sf2mdt_snd
-CPS1_DEV   := eeprom i2ceeprom timekpr resnet nmk112 watchdog taito_m68705 mc8123 8255ppi dtimer 6821pia mb87078
-CPS1_SND   := burn_ym2151 burn_ym2203 msm5205 msm6295 samples dac segapcm upd7759 burn_ym2413 burn_ym2612 rf5c68
+CPS1_DEV   := eeprom i2ceeprom timekpr resnet nmk112 watchdog taito_m68705 mc8123 8255ppi dtimer 6821pia mb87078 atariic atarimo atarijsa slapstic
+CPS1_SND   := burn_ym2151 burn_ym2203 msm5205 msm6295 samples dac segapcm upd7759 burn_ym2413 burn_ym2612 rf5c68 pokey tms5220
 CPS1_SNDC  := fm ym2151 fmopl ym2413 ym2612 ay8910
 CPS1_Z80   := z80 z80ctc z80daisy z80pio
 # Midway T-unit (r1660): драйвер + звук DCS (MK2) на ADSP2100.
@@ -1132,6 +1132,10 @@ CPS1_MID   := midtunit d_tunit dcs2k
 # CPU V30 (nec) + Z80, YM2151, DAC, защитный mcs51 (i8051) — всё уже в сборке.
 # Irem M62 (r1831): Kung-Fu Master, Lode Runner 1–4 и др.; CPU M6803 (есть
 # в cpu/m6800), звук irem_sound (AY8910 ×2 + MSM5205 + samples/DAC).
+# Atari System 1 (r1834): Marble Madness, Indiana Jones, Road Blasters,
+# Road Runner, Peter Pack Rat. CPU M6502 (есть), звук JSA (YM2151+MSM6295+
+# POKEY+TMS5220), видео MO (atarimo). Объекты — префикс c1at_.
+CPS1_ATARI := d_atarisy1
 CPS1_IREM  := d_m62 irem_sound d_m72 irem_cpu
 # Konami 68000 (r1787): составы объявлены здесь — CPS1_OBJ (:=) ниже
 # раскрывается немедленно, правила сборки — в секции Konami после Data East.
@@ -1173,6 +1177,7 @@ OBJ += $(addprefix $(BUILD)/c1sc_,$(addsuffix .o,$(CPS1_SNDC)))
 OBJ += $(addprefix $(BUILD)/c1z_,$(addsuffix .o,$(CPS1_Z80)))
 OBJ += $(addprefix $(BUILD)/c1mw_,$(addsuffix .o,$(CPS1_MID)))
 OBJ += $(addprefix $(BUILD)/c1ir_,$(addsuffix .o,$(CPS1_IREM)))
+OBJ += $(addprefix $(BUILD)/c1at_,$(addsuffix .o,$(CPS1_ATARI)))
 OBJ += $(addprefix $(BUILD)/c1ir_,$(addsuffix .o,$(CPS1_M92)))
 OBJ += $(addprefix $(BUILD)/c1d_,$(addsuffix .o,$(CPS1_M92D)))
 OBJ += $(addprefix $(BUILD)/c1s_,$(addsuffix .o,$(CPS1_M92S)))
@@ -1195,6 +1200,7 @@ CPS1_OBJ := $(addprefix $(BUILD)/c1b_,$(addsuffix .o,$(CPS1_BURN))) \
 	$(addprefix $(BUILD)/c1z_,$(addsuffix .o,$(CPS1_Z80))) \
 	$(addprefix $(BUILD)/c1mw_,$(addsuffix .o,$(CPS1_MID))) \
 	$(addprefix $(BUILD)/c1ir_,$(addsuffix .o,$(CPS1_IREM))) \
+	$(addprefix $(BUILD)/c1at_,$(addsuffix .o,$(CPS1_ATARI))) \
 	$(addprefix $(BUILD)/c1ko_,$(addsuffix .o,$(CPS1_KON))) \
 	$(addprefix $(BUILD)/c1kd_,$(addsuffix .o,$(CPS1_KOND))) \
 	$(addprefix $(BUILD)/c1c2_,$(addsuffix .o,$(CPS1_SEGC2))) \
@@ -1587,6 +1593,10 @@ $(BUILD)/c1cpu_i8039.o: $(CPS1)/src/cpu/i8039/i8039.cpp | $(BUILD)
 # собирать (двойные определения). DCS (MK2) — отдельный CPU ADSP2100.
 $(BUILD)/c1mw_%.o: $(CPS1)/src/burn/drv/midway/%.cpp | $(BUILD)
 	$(CXX) $(CPS1_CXXFLAGS) -O3 $(CPS1_INC) -c -o $@.tmp $<
+	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
+# Atari System 1 (r1834): драйвер в drv/atari, объект c1at_.
+$(BUILD)/c1at_%.o: $(CPS1)/src/burn/drv/atari/%.cpp | $(BUILD)
+	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<
 	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
 # Irem M72 (r1670): драйвер и таблицы расшифровки защитного MCU.
 $(BUILD)/c1ir_%.o: $(CPS1)/src/burn/drv/irem/%.cpp | $(BUILD)

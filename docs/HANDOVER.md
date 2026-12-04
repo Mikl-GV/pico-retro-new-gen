@@ -1,4 +1,59 @@
-# HANDOVER — текущее состояние (r1833)
+# HANDOVER — текущее состояние (r1838)
+
+## r1838 — Road Runner: инверсия оси Y
+
+- Стенд r1837: «вверх/вниз» зеркальны — у roadrunn положительное значение
+  оси Y уводит вниз. В `nam_write_input` (ветка `g_atari`) знак Y изменён:
+  `down → +0x3f0`, `up → -0x3f0`.
+- Ось X и руль/педаль не менялись. Сборка: **28 195 132 Б**,
+  `linkcheck: OK`, `r1838` в образе.
+
+## r1837 — Road Runner: джойстик (две оси) для Atari System 1
+
+- Входы `roadrunn`: `P1 Stick X` (Analog[1]) и `P1 Stick Y` (Analog[0]) —
+  обе `BIT_ANALOG_REL`; хост запоминал только первую ось (как весло
+  Arkanoid), вторая игнорировалась, «вверх/вниз» не работало.
+- `nam_write_input`: оси Atari разложены по именам `szName` — `Stick X` →
+  `ax[pl]`, `Stick Y` → `ay[pl]`, `Wheel` → `an[pl]`, `Accelerator`/`Pedal`
+  → `ped[pl]`; для `g_atari` пишется абсолютный аналог по удержанию стрелок
+  (±0x3f0 = полный ход, `ProcessAnalog` без LINEAR), а не дельта.
+- `Left Hop`/`Right Hop` — это `p1 fire 1/2` (B1/B2), маппятся как раньше.
+- Сборка: **28 195 132 Б**, `linkcheck: OK`, `r1837` в образе.
+
+## r1836 — Road Blasters: педаль газа
+
+- `P1 Accelerator` объявлена `BIT_ANALOG_REL` с `szInfo "p1 fire 3"`, но игра
+  читает ось через `ProcessAnalog(INPUT_MIGHTBEDIGITAL)`; хост писал только
+  первую ось (руль), педаль молчала.
+- `nam_write_input`: имя `Accelerator`/`Pedal` (по `szName`) → ось `ped`;
+  нажатие A/B/C — `0xffff` (полный газ), отпущено — 0.
+- Сборка: **28 194 236 Б**, `linkcheck: OK`, `r1836` в образе.
+
+## r1835 — Atari System 1 в меню (папка /roms/AtariST1)
+
+- Причина: в r1834 драйверы собраны, но система не была зарегистрирована в
+  меню — пункта не было, ROM-браузер не знал папку.
+- `systems.h`: `SYS_DIR("atarisy1", "Atari System 1", "AtariST1", ARCADE, READY)`
+  — пункт в группе **Arcade**, папка на SD — `/roms/AtariST1` (заглавные S T).
+- `emu.h` + `cps1_host.cpp`: `emu_run_atarisy1()` → `run_cps("/roms/AtariST1")`;
+  флаги `g_root_atarisy1`/`g_atari` (драйверы помечены `HARDWARE_MISC_PRE90S`,
+  как Namco, — различаем по папке), тег лога `ASI`, ввод и DIP как у Namco.
+- `rom_browser.c`: `sys_id == "atarisy1"` в диспетчере и в `is_arcade_sys`.
+- Сборка: **28 193 852 Б**, `linkcheck: OK`, `r1835` в образе.
+
+## r1834 — Atari System 1
+
+- Скопированы из эталона: `d_atarisy1.cpp` (drv/atari), устройства `atariic`,
+  `atarimo`, `atarijsa`, `slapstic` (+ `rectangle.h`), звук `pokey`,
+  `tms5220` (+ `tms5220_tables.h`).
+- `Makefile`: `CPS1_DEV += atariic atarimo atarijsa slapstic`,
+  `CPS1_SND += pokey tms5220`, `CPS1_ATARI := d_atarisy1` (правило `c1at_%`,
+  объекты в `OBJ` и `CPS1_OBJ`).
+- `driverlist.h`: 5 родительских сетов — `marble`, `indytemp`, `roadblst`,
+  `roadrunn`, `peterpak`; в `roms/AtariST1` 26 zip (клоны ждут запроса).
+- Сборка: **28 193 532 Б**, `linkcheck: OK`, `r1834` в образе.
+- Стенд: `roadblst` и `roadrunn` проверены (управление — r1836–r1838);
+  `marble`, `indytemp`, `peterpak` — ждут.
 
 ## r1833 — perf-логи выключены во всех системах (отладочный спам)
 

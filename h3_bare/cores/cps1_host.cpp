@@ -952,6 +952,7 @@ static int g_de       = 0;    // активен Data East (DEC0: robocop/baddude
 static int g_psikyo   = 0;    // активен Psikyo PS3 (s1945, tengai, r1627)
 static int g_mid      = 0;    // активен Midway T-unit (MK/MK2, r1660)
 static int g_irem    = 0;    // активен Irem M72 (rtype/rtype2/imgfight, r1670)
+static int g_atari   = 0;    // r1835: Atari System 1 (marble/indytemp/roadblst)
 static int g_m92     = 0;    // активен Irem M92/M107 (hook/inthunt/rtypeleo, r1793)
 static int g_kon     = 0;    // активен Konami 68000 (tmnt/xmen/simpsons/vendetta/gijoe, r1787)
 static int g_c2      = 0;    // активен Sega System C2 (columns/puyo, r1788)
@@ -960,6 +961,7 @@ static int g_sys1    = 0;    // активен Sega System 1 (flicky/myhero/cong
 static int g_zax     = 0;    // активен Sega Zaxxon (zaxxon/szaxxon/futspy/ixion, r1799)
 static int g_arcade  = 0;    // активен Arcade-классика (dkong/invaders, r1800)
 static int g_root_arcade = 0; // r1804: корень ROM /roms/arcade — система по папке
+static int g_root_atarisy1 = 0; // r1835: корень ROM /roms/AtariST1 (Atari System 1)
 static int g_nam_log_done = 0;   // диагностика name-based ввода: слоты уже напечатаны
 static int g_cps_hw_tried = 0;      // попытка поднять DE2 GSU уже была
 static int g_cps_scaler_logged = 0; // r1789: путь рендера (hw/sw) выведен в лог
@@ -1043,12 +1045,29 @@ static void nam_input_reset(void) {
     s_nam_pol_ready = 0;
 }
 
+// r1836: поиск подстроки без учёта регистра («P1 Accelerator» → "accelerator").
+static int name_has(const char* s, const char* sub)
+{
+    if (!s || !sub) return 0;
+    size_t n = strlen(sub);
+    for (; *s; s++) {
+        size_t i = 0;
+        while (i < n && s[i] &&
+               ((s[i] >= 'A' && s[i] <= 'Z') ? (char)(s[i] + 32) : s[i]) == sub[i]) i++;
+        if (i == n) return 1;
+    }
+    return 0;
+}
+
 static void nam_write_input(const HostPad* p1, const HostPad* p2)
 {
     const HostPad* hp[2] = { p1, p2 };
     UINT8* dst[2][16];  // 0..3 направления, 4..9 B1..B6, 10 Coin, 11 Start,
                         // 12 Service, 13..15 Test Next/Slew Up/Slew Down (r1818)
     INT16* an[2] = { NULL, NULL };   // r1624: аналоговая ось (весло Arkanoid)
+    INT16* ped[2] = { NULL, NULL };  // r1836: педаль газа (roadblst Accelerator)
+    INT16* ax[2] = { NULL, NULL };   // r1837: ось X джойстика Atari (roadrunn Stick X)
+    INT16* ay[2] = { NULL, NULL };   // r1837: ось Y джойстика Atari (roadrunn Stick Y)
     memset(dst, 0, sizeof(dst));
 
     for (UINT32 i = 0; i < 96; i++) {
@@ -1082,7 +1101,18 @@ static void nam_write_input(const HostPad* p1, const HostPad* p2)
         // r1624: у Arkanoid весло объявлено BIT_ANALOG_REL («p1 right / left» →
         // Analog[0]); цифровой хост крутит ось шагом за кадр по left/right.
         if (is_rel) {
-            if (pl >= 0 && !an[pl]) an[pl] = (INT16*)p;
+            // r1836: педаль газа (Road Blasters: «P1 Accelerator») объявлена
+            // относительной осью, но игра читает её как кнопку через
+            // ProcessAnalog(INPUT_MIGHTBEDIGITAL): полный газ = 0xffff.
+            if (pl >= 0 && (name_has(ii.szName, "accelerator") || name_has(ii.szName, "pedal"))) {
+                if (!ped[pl]) ped[pl] = (INT16*)p;
+            } else if (pl >= 0 && name_has(ii.szName, "stick y")) {
+                if (!ay[pl]) ay[pl] = (INT16*)p;
+            } else if (pl >= 0 && name_has(ii.szName, "stick x")) {
+                if (!ax[pl]) ax[pl] = (INT16*)p;
+            } else if (pl >= 0 && !an[pl]) {
+                an[pl] = (INT16*)p;
+            }
             continue;
         }
 
@@ -1179,10 +1209,24 @@ static void nam_write_input(const HostPad* p1, const HostPad* p2)
             }
         }
         // Весло: дельта за кадр (драйвер интегрирует её сам).
-        if (an[pl]) {
+        if (g_atari) {
+            // r1837: Atari System 1 читает оси как обычный аналог (ProcessAnalog
+            // без LINEAR, ±0x3f0 = полный ход): джойстик roadrunn — X и Y,
+            // руль roadblst — ось X.
+            INT16 x = (INT16)((hp[pl]->right ? 0x3f0 : 0) - (hp[pl]->left ? 0x3f0 : 0));
+            // r1838: у roadrunn «вверх» — отрицательное значение оси Y
+            // (проверено на стенде: r1837 давал зеркальное управление).
+            INT16 y = (INT16)((hp[pl]->down ? 0x3f0 : 0) - (hp[pl]->up ? 0x3f0 : 0));
+            if (ax[pl]) *ax[pl] = x;
+            if (ay[pl]) *ay[pl] = y;
+            if (an[pl]) *an[pl] = x;
+        } else if (an[pl]) {
             int d = (int)hp[pl]->right - (int)hp[pl]->left;
             *an[pl] = (INT16)(d * ARC_PADDLE_STEP);
         }
+        // r1836: педаль газа — ось как кнопка: газ на A/B/C (или пад A).
+        if (ped[pl])
+            *ped[pl] = (hp[pl]->a || hp[pl]->b || hp[pl]->c) ? (INT16)-1 : 0;
     }
 
     // Диагностика: один раз на игру — сколько слотов входа реально нашлось.
@@ -1324,7 +1368,7 @@ static void host_update_input(void)
         toa_write_input(&p1, &p2);
 
     // --- Namco/Taito/Data East/Psikyo: по списку входов драйвера каждый кадр ---
-    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_c2 || g_s24 || g_sys1 || g_zax || g_arcade) nam_write_input(&p1, &p2);
+    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_c2 || g_s24 || g_sys1 || g_zax || g_arcade || g_atari) nam_write_input(&p1, &p2);
 }
 
 // снять суффикс .zip/.ZIP
@@ -1423,6 +1467,9 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     // r1804: систему задаёт папка ROM: /roms/arcade (dkong/invaders) или
     // /roms/namco (digdug/skykid/rallyx — тот же HARDWARE_MISC_PRE90S).
     g_root_arcade = (root && !strcmp(root, "/roms/arcade")) ? 1 : 0;
+    // r1835: Atari System 1 живёт в /roms/AtariST1, но помечен в FBNeo как
+    // HARDWARE_MISC_PRE90S (тот же код, что Namco) — различаем по папке.
+    g_root_atarisy1 = (root && !strcmp(root, "/roms/AtariST1")) ? 1 : 0;
     emu_prepare();
     emulog_begin("ARC");
     emulog_field("ARC", "sys", "%s", root);
@@ -1592,6 +1639,9 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     // r1804: MISC_PRE90S делят Arcade (dkong/invaders) и Namco (digdug,
     // skykid, rallyx — тоже «Miscellaneous»): систему задаёт папка ROM.
     g_arcade = (hw == HARDWARE_MISC_PRE90S && g_root_arcade) ? 1 : 0;
+    // r1835: Atari System 1 — тот же HARDWARE_MISC_PRE90S; кадр и ввод идут
+    // общей Namco-веткой, флаг нужен для тега лога и явного учёта ввода.
+    g_atari = (hw == HARDWARE_MISC_PRE90S && g_root_atarisy1) ? 1 : 0;
     g_c2   = (hw == HARDWARE_SEGA_MISC && !g_zax) ? 1 : 0;
     g_sys1 = (hw == HARDWARE_SEGA_SYSTEM1) ? 1 : 0;
     g_s24  = (hw == HARDWARE_SEGA_SYSTEM24) ? 1 : 0;
@@ -1636,7 +1686,7 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     // Namco/Taito/Data East/Psikyo: дефолты из таблиц драйвера
     // (Service Mode/Coinage/Free Play). Остальным не включаем — годами жили
     // с нулевыми DIP.
-    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_c2 || g_s24 || g_sys1 || g_zax || g_arcade)
+    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_c2 || g_s24 || g_sys1 || g_zax || g_arcade || g_atari)
         arc_dip_defaults();
 
     // r1654: Normal-путь FBNeo для YM2610 (gunbird): чип рендерится сразу в
@@ -2076,6 +2126,7 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         if (g_toa) tag = "TOA";
         else if (g_cave) tag = "CAV";
         else if (g_sega) tag = "S16";
+        else if (g_atari) { tag = "ASI"; svc = 1; }
         else if (g_nam) { tag = "NAM"; svc = 1; }
         else if (g_taito) { tag = "TAI"; svc = 1; }
         else if (g_de) { tag = "DE"; svc = 1; }
@@ -2337,6 +2388,14 @@ void emu_run_segasys1(const uint8_t* rom, uint32_t size, const char* rom_name)
 void emu_run_arcade(const uint8_t* rom, uint32_t size, const char* rom_name)
 {
     run_cps("/roms/arcade", rom, size, rom_name);
+}
+
+// Atari System 1 (r1835): d_atarisy1 (Marble Madness, Indiana Jones, Road
+// Blasters, Road Runner, Peter Pack Rat) — корень /roms/AtariST1. CPU M6502,
+// звук JSA (YM2151+MSM6295+POKEY+TMS5220), видео MO.
+void emu_run_atarisy1(const uint8_t* rom, uint32_t size, const char* rom_name)
+{
+    run_cps("/roms/AtariST1", rom, size, rom_name);
 }
 
 // Konami 68000 (r1787): d_tmnt (TMNT, Sunset Riders), d_xmen, d_simpsons,

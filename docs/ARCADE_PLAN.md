@@ -86,6 +86,7 @@
 | Data East | `roms/dataeast` | 4 | 4 | — |
 | Irem M72 | `roms/irem` | 7 | 7 | — |
 | Irem M62 | `roms/irem` | 5 | 5 | `kungfum`, `ldrun`…`ldrun4` (r1831) |
+| Atari System 1 | `roms/AtariST1` | 26 | 5 род. | `marble`, `indytemp`, `roadblst`, `roadrunn`, `peterpak` (r1834; меню/папка — r1835; ввод: педаль r1836, джойстик r1837, инверсия Y r1838) |
 | Midway T-unit | `roms/midway` | 2 | 2 | — |
 | Konami 68000 | `roms/konami` | 6 | 6 | — |
 | Irem M92/M107 | `roms/m92` | 7 | 7 | `uccops`, `gunforc2`, `majtitl2`, `thndblst` |
@@ -419,6 +420,7 @@
 | 11 | Namco/Taito | Baseline | 60 fps |
 | 12 | Arcade | сделано (r1800): `d_dkong` + `d_invaders` | 60 fps, стенд |
 | 13 | Taito F3 | профиль и оптимизация рендера (r1826–r1830), **приостановлено** | вернуться после портирования M62/M72-линии |
+| 14 | Atari System 1 | `d_atarisy1` + JSA/MO/POKEY/TMS5220 (r1834), меню r1835, ввод r1836–r1838 | `roadblst`/`roadrunn` управление проверено на стенде |
 
 ## 8. Риски и открытые вопросы
 

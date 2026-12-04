@@ -183,8 +183,10 @@ static void run_emulator(const char* sys_id, uint8_t* rom, uint32_t size,
         emu_run_midway(rom, size, sel_name);    // Midway T-unit — /roms/midway (r1660)
     else if (strcmp(sys_id, "irem") == 0)
         emu_run_irem(rom, size, sel_name);      // Irem M72 — /roms/irem (r1670)
-    else if (strcmp(sys_id, "konami") == 0)
-        emu_run_konami(rom, size, sel_name);    // Konami 68000 — /roms/konami (r1787)
+  else if (strcmp(sys_id, "konami") == 0)
+  emu_run_konami(rom, size, sel_name);    // Konami 68000 — /roms/konami (r1787)
+  else if (strcmp(sys_id, "atarisy1") == 0)
+  emu_run_atarisy1(rom, size, sel_name);  // Atari System 1 — /roms/AtariST1 (r1835)
     else if (strcmp(sys_id, "segac2") == 0)
         emu_run_segac2(rom, size, sel_name);    // Sega System C2/24 — /roms/segac2 (r1788)
     else if (strcmp(sys_id, "m92") == 0)
@@ -337,7 +339,7 @@ static int is_arcade_sys(const char* sys_id) {
            strcmp(sys_id, "segasys") == 0 || strcmp(sys_id, "namco") == 0 ||
            strcmp(sys_id, "taito") == 0 || strcmp(sys_id, "dataeast") == 0 ||
            strcmp(sys_id, "psikyo") == 0 || strcmp(sys_id, "midway") == 0 ||
-           strcmp(sys_id, "irem") == 0;
+           strcmp(sys_id, "irem") == 0 || strcmp(sys_id, "atarisy1") == 0;
 }
 
 static char rom_lc(char c) {
