@@ -90,7 +90,7 @@
 | Atari System 2 | `roms/AtariST2` | 24 | 5 род. | `paperboy`, `720`, `ssprint`, `csprint`, `apb` (r1839; CPU PDP-11 T11, кадр 512×384) |
 | Williams 6809 | `roms/williams` | 5 | 5 | `defender`, `joust`, `robotron`, `sinistar`, `bubbles` (r1840) |
 | Midway T-unit | `roms/midway` | 2 | 2 | — |
-| Konami 68000 | `roms/konami` | 6 | 6 | — |
+| Konami 68000/6809 | `roms/konami` | 9 | 9 | + `contra`, `gradius3`, `xexex` (r1852; HD6309, K007121/K007452); стенд — **ОК** (2026-12-04) |
 | Irem M92/M107 | `roms/m92` | 7 | 7 | `uccops`, `gunforc2`, `majtitl2`, `thndblst` |
 | Sega System C2/24 | `roms/segac2` | 4 | 4 | — |
 | Sega System 1/Zaxxon | `roms/segasys1` | 3 | 3 | `zaxxon`, `myhero`, `wboy`, `choplift` и др. |
@@ -423,8 +423,9 @@
 | 12 | Arcade | сделано (r1800): `d_dkong` + `d_invaders` | 60 fps, стенд |
 | 13 | Taito F3 | профиль и оптимизация рендера (r1826–r1830), **приостановлено** | вернуться после портирования M62/M72-линии |
 | 14 | Atari System 1 | `d_atarisy1` + JSA/MO/POKEY/TMS5220 (r1834), меню r1835, ввод r1836–r1838 | `roadblst`/`roadrunn` управление проверено на стенде |
-| 15 | Atari System 2 | `d_atarisy2` + PDP-11 T11, кадр 512×384 (r1839) | стенд: `paperboy`, `720`, `ssprint` |
+| 15 | Atari System 2 | `d_atarisy2` + PDP-11 T11, кадр 512×384 (r1839) | стенд: `paperboy`, `720`, `ssprint` — **проверено, ОК** (2026-12-04) |
 | 16 | Williams 6809 | `d_williams` + `hc55516`, меню `/roms/williams` (r1840) | стенд: `defender`, `robotron`, `joust` |
+| 17 | Capcom pre90s | `d_1942`, `d_1943`, `d_gng`, `d_commando`, `d_gunsmoke`, `d_bionicc`, `d_sidearms`, `d_sonson`, `d_blktiger`; меню `/roms/capcom`, DIP через `arc_dip_defaults` (r1851) | стенд: 9 сетов — **проверено, ОК** (2026-12-04); `gng` — нет полного сета |
 
 ## 8. Риски и открытые вопросы
 

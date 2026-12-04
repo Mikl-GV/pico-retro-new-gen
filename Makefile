@@ -43,10 +43,15 @@ CFLAGS += -Wno-sign-compare -Wno-parentheses -Wno-ignored-qualifiers
 # r1822: вендорные порты — misleading-indentation, неполные инициализаторы,
 # format/int-конверсии в отладочных printf.
 CFLAGS += -Wno-misleading-indentation -Wno-missing-field-initializers \
-	-Wno-format -Wno-int-conversion
+	-Wno-format
+# r1850: int-conversion/implicit-int/old-style-definition действуют только для C —
+# g++ на них ругался «valid for C/ObjC but not for C++» на каждом C++ файле.
+# Отдельная группа для C-компиляции; CXXFLAGS её отфильтровывает.
+C_ONLY_WARN := -Wno-int-conversion -Wno-implicit-int -Wno-old-style-definition
+CFLAGS += $(C_ONLY_WARN)
 # r1822: старый K&R-стиль в портах (mcume, bk, atari800, frodo): неявный int,
 # старые определения функций, fallthrough в switch.
-CFLAGS += -Wno-implicit-int -Wno-old-style-definition -Wno-implicit-fallthrough
+CFLAGS += -Wno-implicit-fallthrough
 CFLAGS += $(DEPFLAGS)
 # r1359: отладочные boot-трассы (LPAE-дампы, перечисление USB-устройств,
 # геометрия FAT и т.п.) компилируются только при make BOOT_VERBOSE=1.
@@ -67,7 +72,7 @@ INCLUDES := -I$(TOP)h3_bare/include -I$(TOP)h3_bare/cores \
 	-I$(TOP)h3_bare/cores/ngp -I$(TOP)h3_bare/cores/gba_sp \
 	-I$(TOP)h3_bare/src -I$(TOP)h3_bare/platform/fb
 SNES_INCLUDES := -I$(TOP)h3_bare/cores/snes -I$(TOP)h3_bare/cores/snes/libretro-common/include $(INCLUDES)
-CXXFLAGS := $(CFLAGS) -fno-exceptions -fno-rtti -fno-threadsafe-statics
+CXXFLAGS := $(filter-out $(C_ONLY_WARN),$(CFLAGS)) -fno-exceptions -fno-rtti -fno-threadsafe-statics
 # r1822: GPGX (C++17) использует register в custom.cpp — только для C++.
 CXXFLAGS += -Wno-register
 
@@ -748,6 +753,7 @@ CPC_CFLAGS := -mcpu=cortex-a7 -mfpu=neon -mfloat-abi=softfp -marm -Wall -Wextra 
 	$(CPC_INC) -D__LIBRETRO__ -D__STDC_FORMAT_MACROS -DINLINE="inline" -DHAVE_CONFIG_H \
 	-Wno-unused -Wno-unused-parameter -Wno-parentheses -Wno-sign-compare -Wno-array-bounds \
 	-Wno-incompatible-pointer-types -Wno-implicit-function-declaration -Wno-int-conversion
+
 # Ядро (категория cpc_, прямые файлы в cap32/)
 CPCC := cap32 slots crtc fdc psg tape cart asic z80 kbdauto \
 	lightgun_gunstick lightgun_phaser lightgun_lightgun
@@ -889,7 +895,6 @@ FRODO_CFLAGS := -mcpu=cortex-a7 -mfpu=neon -mfloat-abi=softfp -marm \
 	-DNO_LIBCO -DHAVE_CONFIG_H -DPRECISE_CPU_CYCLES=1 -DPRECISE_CIA_CYCLES=1 \
 	-DPC_IS_POINTER=0 -DKBD_LANG=0 -DFRODO_HPUX_REV=0 \
 	-Wno-unused -Wno-unused-parameter -Wno-sign-compare -Wno-parentheses \
-	-Wno-incompatible-pointer-types -Wno-implicit-function-declaration \
 	-Wno-format -Wno-misleading-indentation
 # Состав: Src C++ (ядро) + libretro-обвязка (libretro-core + core-mapper + graph).
 # main.cpp включает main_retro.i; Display.cpp — Display_retro.i; C64.cpp —
@@ -1019,8 +1024,7 @@ U4A_CFLAGS := -mcpu=cortex-a7 -mfpu=vfpv3-d16 -mfloat-abi=softfp -marm \
 	-DNO_MAIN_IN_MAIN_C -DNO_VKBD -DEMULATED_JOYSTICK -DUSE_ZFILE=1 -DCYCLONE_CORE=1 \
 	-DUSE_CYCLONE_CORE -DUSE_CYCLONE_MEMHANDLERS -DUSE_FAME_CORE -DUSE_UNDERSCORE \
 	-DOS_WITHOUT_MEMORY_MANAGEMENT -DROM_PATH_PREFIX=\"./\" -DDATA_PREFIX=\"./data/\" -DSAVE_PREFIX=\"./\" \
-	-Wno-unused -Wno-unused-parameter -Wno-sign-compare -Wno-parentheses \
-	-Wno-incompatible-pointer-types -Wno-implicit-function-declaration
+	-Wno-unused -Wno-unused-parameter -Wno-sign-compare -Wno-parentheses
 # Правила: явные имена объектов -> путь в дереве
 define U4A_RULE_cpp
 $(BUILD)/u4a_$(subst /,_,$(1)).o: $(U4A_ROOT)/$(1).cpp | $(BUILD)
@@ -1061,6 +1065,8 @@ $(BUILD)/u4a_renamed.stamp: $(U4A_OBJS) $(TOP)h3_bare/cores/uae4all_rename.sh
 # Vendored в h3_bare/cores/cps1/ (не libretro-ядро, а «нативный» FBNeo:
 # host сам выбирает драйвер и крутит BurnDrvFrame). Собственные флаги
 # из VENDOR.md: -D__fastcall= -DLSB_FIRST=1 -DEMU_M68K -DFBNEO_DEBUG.
+# r1850: -DEMU_M68K в флагах не нужен — m68000_intf.h определяет его сам
+# (переопределение давало warning на каждом файле с этим заголовком).
 # fm.c/ay8910.c/ym2151.c компилируются КАК C (gcc) — иначе имена C++
 # и линковка рассыпается. m68kops.c/h генерируются нативным m68kmake.
 # Конфликтующие с другими ядрами символы (m68k*/YM2612*) переименовываются
@@ -1081,7 +1087,7 @@ CPS1_INC := -I$(CPS1)/src -I$(CPS1)/src/burn -I$(CPS1)/src/burn/devices \
 CPS1_CFLAGS := -mcpu=cortex-a7 -mfpu=neon -mfloat-abi=softfp -marm -ffreestanding $(DEPFLAGS) \
 	-Wall -Wextra -O3 -fomit-frame-pointer -fno-strict-aliasing -fwrapv \
 	-DORANGE_PI_ONE -DALLWINNER_BARE_METAL -DNDEBUG \
-	-D__fastcall= -DLSB_FIRST=1 -DEMU_M68K
+	-D__fastcall= -DLSB_FIRST=1
 # r1822: вендор FBNeo — сравнения знаков/скобки/const на кастах (C-часть).
 CPS1_CFLAGS += -Wno-sign-compare -Wno-parentheses -Wno-ignored-qualifiers \
 	-Wno-unused-parameter -Wno-unused-variable -Wno-comment
@@ -1089,7 +1095,7 @@ CPS1_CFLAGS += -Wno-sign-compare -Wno-parentheses -Wno-ignored-qualifiers \
 CPS1_CXXFLAGS := -mcpu=cortex-a7 -mfpu=neon -mfloat-abi=softfp -marm $(DEPFLAGS) \
 	-Wall -Wextra -O3 -fomit-frame-pointer -fno-strict-aliasing -fwrapv \
 	-DORANGE_PI_ONE -DALLWINNER_BARE_METAL -DNDEBUG \
-    -D__fastcall= -DLSB_FIRST=1 -DEMU_M68K \
+    -D__fastcall= -DLSB_FIRST=1 \
     -fno-exceptions -fno-rtti -fno-threadsafe-statics \
     -Wno-write-strings   # r1822: вендор FBNeo — литералы в char* (стиль C++98)
     # r1822: вендор FBNeo — register (C++17), неиспользуемые параметры/переменные,
@@ -1139,7 +1145,9 @@ CPS1_ATARI := d_atarisy1 d_atarisy2
 CPS1_IREM  := d_m62 irem_sound d_m72 irem_cpu
 # Konami 68000 (r1787): составы объявлены здесь — CPS1_OBJ (:=) ниже
 # раскрывается немедленно, правила сборки — в секции Konami после Data East.
-CPS1_KON  := d_tmnt d_xmen d_simpsons d_vendetta d_gijoe konamiic k052109 k053251 k051960 k053245 k053247 k054000 k051733 k053250 k055555 k054338 k056832 konamigx
+# r1852: Contra (6809/HD6309, K007121/K007452), Gradius III и Xexex (68000,
+# konamiic/K007232/K054539) — те же правила c1ko_ (drv/konami).
+CPS1_KON  := d_tmnt d_xmen d_simpsons d_vendetta d_gijoe konamiic k052109 k053251 k051960 k053245 k053247 k054000 k051733 k053250 k055555 k054338 k056832 konamigx d_contra d_gradius3 d_xexex k007121 k007452
 # k051316/k053936 — общие видеомодули Konami (devices), не в drv/konami.
 CPS1_KOND := k051316 k053936
 # Sega System C2 + System 24 (r1788): Columns/Puyo, Gain Ground, Hot Rod,
@@ -1163,6 +1171,10 @@ CPS1_SYS1 := d_sys1 d_zaxxon
 # r1840: Williams 6809 (defender/joust/robotron/sinistar/bubbles) —
 # drv/pre90s, CPU M6809+M6800 (PIA 6821), звук DAC/HC55516.
 CPS1_ARCD  := d_dkong d_invaders d_williams
+# Capcom pre90s (r1851): 1942/1943/Ghouls n Ghosts/Commando/Gunsmoke/Bionic
+# Commando/Side Arms/SonSon/Black Tiger. CPU Z80/M6809/M68000 + mcs51 (защита),
+# звук AY8910/YM2203/YM2151, watchdog, burn_pal — всё уже в сборке.
+CPS1_CAP9  := d_1942 d_1943 d_gng d_commando d_gunsmoke d_bionicc d_sidearms d_sonson d_blktiger
 CPS1_ARCDD := 8257dma
 CPS1_ARCPS := tms5110 nes_apu
 CPS1_ARCC  := mcs48
@@ -1185,6 +1197,7 @@ OBJ += $(addprefix $(BUILD)/c1d_,$(addsuffix .o,$(CPS1_M92D)))
 OBJ += $(addprefix $(BUILD)/c1s_,$(addsuffix .o,$(CPS1_M92S)))
 OBJ += $(addprefix $(BUILD)/c1s1_,$(addsuffix .o,$(CPS1_SYS1)))
 OBJ += $(addprefix $(BUILD)/c1pk_,$(addsuffix .o,$(CPS1_ARCD)))
+OBJ += $(addprefix $(BUILD)/c1pk_,$(addsuffix .o,$(CPS1_CAP9)))
 OBJ += $(addprefix $(BUILD)/c1d_,$(addsuffix .o,$(CPS1_ARCDD)))
 OBJ += $(addprefix $(BUILD)/c1s_,$(addsuffix .o,$(CPS1_ARCPS)))
 OBJ += $(addprefix $(BUILD)/c1mu_,$(addsuffix .o,$(CPS1_ARCC)))
@@ -1211,6 +1224,7 @@ CPS1_OBJ := $(addprefix $(BUILD)/c1b_,$(addsuffix .o,$(CPS1_BURN))) \
 	$(addprefix $(BUILD)/c1s_,$(addsuffix .o,$(CPS1_M92S))) \
 	$(addprefix $(BUILD)/c1s1_,$(addsuffix .o,$(CPS1_SYS1))) \
 	$(addprefix $(BUILD)/c1pk_,$(addsuffix .o,$(CPS1_ARCD))) \
+	$(addprefix $(BUILD)/c1pk_,$(addsuffix .o,$(CPS1_CAP9))) \
 	$(addprefix $(BUILD)/c1d_,$(addsuffix .o,$(CPS1_ARCDD))) \
 	$(addprefix $(BUILD)/c1s_,$(addsuffix .o,$(CPS1_ARCPS))) \
 	$(addprefix $(BUILD)/c1mu_,$(addsuffix .o,$(CPS1_ARCC))) \
@@ -1393,6 +1407,7 @@ $(BUILD)/c1nm_namco_c45.o: $(CPS1)/src/burn/devices/namco_c45.cpp | $(BUILD)
 	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<
 	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
 OBJ += $(BUILD)/c1cpu_m6809_intf.o $(BUILD)/c1cpu_m6809.o \
+       $(BUILD)/c1cpu_hd6309_intf.o $(BUILD)/c1cpu_hd6309.o \
        $(BUILD)/c1cpu_m6800_intf.o $(BUILD)/c1cpu_m6800.o \
        $(BUILD)/c1cpu_s2650_intf.o $(BUILD)/c1cpu_s2650.o \
        $(BUILD)/c1cpu_t11_intf.o $(BUILD)/c1cpu_t11.o
@@ -1400,6 +1415,13 @@ $(BUILD)/c1cpu_m6809_intf.o: $(CPS1)/src/cpu/m6809_intf.cpp | $(BUILD)
 	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -I$(CPS1)/src/cpu/m6809 -c -o $@.tmp $<
 	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
 $(BUILD)/c1cpu_m6809.o: $(CPS1)/src/cpu/m6809/m6809.cpp | $(BUILD)
+	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<
+	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
+# r1852: HD6309 (Contra) — 6309ops.c/6309tbl.c подключаются внутрь hd6309.cpp.
+$(BUILD)/c1cpu_hd6309_intf.o: $(CPS1)/src/cpu/hd6309_intf.cpp | $(BUILD)
+	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -I$(CPS1)/src/cpu/hd6309 -c -o $@.tmp $<
+	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
+$(BUILD)/c1cpu_hd6309.o: $(CPS1)/src/cpu/hd6309/hd6309.cpp | $(BUILD)
 	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<
 	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
 $(BUILD)/c1cpu_m6800_intf.o: $(CPS1)/src/cpu/m6800_intf.cpp | $(BUILD)

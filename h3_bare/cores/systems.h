@@ -96,6 +96,7 @@ static const system_entry_t systems[] = {
 SYS("irem",       "Irem (Arcade)",                ARCADE,   READY),
 // r1787: Konami 68000 (TMNT, X-Men, The Simpsons, Vendetta, G.I. Joe,
 // Sunset Riders) — 68000 + Z80 + KONAMI_CPU, папка /roms/konami.
+// r1852: Contra (6809/HD6309), Gradius III и Xexex (68000) — та же папка.
 SYS("konami",     "Konami (Arcade)",              ARCADE,   READY),
 // r1788: Sega System C2 (Columns, Puyo Puyo 1/2) и System 24 (Gain Ground,
 // Hot Rod, Bonanza Bros) — 68000+Z80, папка /roms/segac2.
@@ -120,6 +121,9 @@ SYS_DIR("atarisy2", "Atari System 2", "AtariST2", ARCADE, READY),
 // r1840: Williams 6809 (Defender, Joust, Robotron, Sinistar, Bubbles) —
 // M6809 + M6800, звук DAC/HC55516, папка /roms/williams.
 SYS_DIR("williams", "Williams (Arcade)", "williams", ARCADE, READY),
+    // Capcom pre90s (r1851): 1942, 1943, 1943 Kai, Ghouls n Ghosts, Commando,
+    // Gunsmoke, Bionic Commando, Side Arms, SonSon, Black Tiger.
+    SYS_DIR("capcom", "Capcom Classics", "capcom", ARCADE, READY),
     SYS("cave",       "Cave (68K) STGs",              ARCADE,   READY),
     // -- Компьютеры --
     SYS("zxspectrum", "ZX Spectrum 48k/128k",        COMPUTER, READY),

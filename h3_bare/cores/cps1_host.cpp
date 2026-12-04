@@ -955,6 +955,7 @@ static int g_mid      = 0;    // активен Midway T-unit (MK/MK2, r1660)
 static int g_irem    = 0;    // активен Irem M72 (rtype/rtype2/imgfight, r1670)
 static int g_atari   = 0;    // r1835: Atari System 1 (marble/indytemp/roadblst)
 static int g_wil     = 0;    // r1840: Williams 6809 (defender/joust/robotron)
+static int g_cap9    = 0;    // r1851: Capcom pre90s (1942/1943/gng/...)
 static int s_wil_manual = 0; // r1849: Auto Up / Manual Down — защёлка (PORT_TOGGLE)
 static int s_wil_service_prev = 0;
 static int g_m92     = 0;    // активен Irem M92/M107 (hook/inthunt/rtypeleo, r1793)
@@ -968,6 +969,7 @@ static int g_root_arcade = 0; // r1804: корень ROM /roms/arcade — сис
 static int g_root_atarisy1 = 0; // r1835: корень ROM /roms/AtariST1 (Atari System 1)
 static int g_root_atarisy2 = 0; // r1839: корень ROM /roms/AtariST2 (Atari System 2)
 static int g_root_williams = 0; // r1840: корень ROM /roms/williams (Williams 6809)
+static int g_root_capcom = 0;   // r1851: корень ROM /roms/capcom (Capcom pre90s)
 static int g_nam_log_done = 0;   // диагностика name-based ввода: слоты уже напечатаны
 static int g_cps_hw_tried = 0;      // попытка поднять DE2 GSU уже была
 static int g_cps_scaler_logged = 0; // r1789: путь рендера (hw/sw) выведен в лог
@@ -1394,7 +1396,7 @@ static void host_update_input(void)
         toa_write_input(&p1, &p2);
 
     // --- Namco/Taito/Data East/Psikyo: по списку входов драйвера каждый кадр ---
-    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_c2 || g_s24 || g_sys1 || g_zax || g_arcade || g_atari || g_wil) nam_write_input(&p1, &p2);
+    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_c2 || g_s24 || g_sys1 || g_zax || g_arcade || g_atari || g_wil || g_cap9) nam_write_input(&p1, &p2);
 }
 
 // снять суффикс .zip/.ZIP
@@ -1500,6 +1502,7 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     // r1840: Williams 6809 (defender/joust/robotron/sinistar/bubbles) — тот же
     // HARDWARE_MISC_PRE90S; система определяется папкой ROM.
     g_root_williams = (root && !strcmp(root, "/roms/williams")) ? 1 : 0;
+    g_root_capcom = (root && !strcmp(root, "/roms/capcom")) ? 1 : 0;
     emu_prepare();
     emulog_begin("ARC");
     emulog_field("ARC", "sys", "%s", root);
@@ -1676,6 +1679,11 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     g_atari = (hw == HARDWARE_MISC_PRE90S && (g_root_atarisy1 || g_root_atarisy2)) ? 1 : 0;
     // r1840: Williams 6809 — кадр 292×240, входы по стандартным именам.
     g_wil = (hw == HARDWARE_MISC_PRE90S && g_root_williams) ? 1 : 0;
+    // r1851: Capcom pre90s — 1942/1943/gng/gunsmoke/bionicc/sonson/blktiger идут
+    // с HARWARE_CAPCOM_MISC (0x14000000), sidearms — с HARDWARE_MISC_PRE90S;
+    // различаем по папке ROM /roms/capcom.
+    g_cap9 = (g_root_capcom && (hw == HARDWARE_MISC_PRE90S ||
+              (BurnDrvGetHardwareCode() & 0xFF000000) == HARDWARE_PREFIX_CAPCOM_MISC)) ? 1 : 0;
     g_c2   = (hw == HARDWARE_SEGA_MISC && !g_zax) ? 1 : 0;
     g_sys1 = (hw == HARDWARE_SEGA_SYSTEM1) ? 1 : 0;
     g_s24  = (hw == HARDWARE_SEGA_SYSTEM24) ? 1 : 0;
@@ -1685,7 +1693,7 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     // NeoGeo/Toaplan/Cave/Sega: у них свои регистры ввода.
     {
         INT32 pf = BurnDrvGetHardwareCode() & 0xFF000000;
-        g_nam = (!g_neo_input && !g_toa && !g_cave && !g_sega && !g_arcade && !g_atari && !g_wil &&
+        g_nam = (!g_neo_input && !g_toa && !g_cave && !g_sega && !g_arcade && !g_atari && !g_wil && !g_cap9 &&
                  (pf == HARDWARE_PREFIX_MISC_PRE90S || pf == HARDWARE_PREFIX_MISC_POST90S ||
                   pf == HARDWARE_PREFIX_PACMAN || pf == HARDWARE_PREFIX_GALAXIAN)) ? 1 : 0;
         // r1623: Taito — свой префикс (HARDWARE_TAITO_* = 0x0Bxxxxxx); ввод у
@@ -1720,7 +1728,7 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     // Namco/Taito/Data East/Psikyo: дефолты из таблиц драйвера
     // (Service Mode/Coinage/Free Play). Остальным не включаем — годами жили
     // с нулевыми DIP.
-    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_c2 || g_s24 || g_sys1 || g_zax || g_arcade || g_atari || g_wil)
+    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_c2 || g_s24 || g_sys1 || g_zax || g_arcade || g_atari || g_wil || g_cap9)
         arc_dip_defaults();
 
     // r1654: Normal-путь FBNeo для YM2610 (gunbird): чип рендерится сразу в
@@ -1894,7 +1902,27 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         g_frame_h = fh;
         printf("WIL: game %s full=%dx%d -> %dx%d pitch=%d\n",
                game, (int)fw, (int)fh, g_frame_w, g_frame_h, (int)nBurnPitch);
-    } else if (g_atari) {
+    } else if (g_cap9) {
+        // r1851: Capcom pre90s — кадр драйвера как есть (1942/1943 — 224×256,
+        // вертикальные шутеры), GSU масштабирует в экран.
+        INT32 fw = 0, fh = 0;
+        BurnDrvGetFullSize(&fw, &fh);
+        if (fh <= 0 || fh > CPS_MAX_H || fw <= 0 || fw > CPS_MAX_W) {
+            fb_clear();
+            fb_text_center("FBNeo: frame too big", 210, 2, 0x00FF4444);
+            fb_text_center(game, 250, 2, 0x00FFFFFF);
+            fb_flush();
+            BurnDrvExit();
+            emulog_field("ARC", "init", "FAILED: frame too big (%dx%d)", (int)fw, (int)fh);
+            emulog_end("ARC");
+            emu_audio_stop();
+            return;
+        }
+        nBurnPitch = fw * 2;
+        g_frame_w = fw;
+        g_frame_h = fh;
+        printf("CAP9: game %s full=%dx%d -> %dx%d pitch=%d\n",
+               game, (int)fw, (int)fh, g_frame_w, g_frame_h, (int)nBurnPitch);    } else if (g_atari) {
         // r1839: Atari System 1 (336×240) и 2 (512×384) — кадр драйвера как
         // есть: field не обрезаем (у ST2 картинка 512×384, Namco-ветка
         // ограничена CPS1_W=384), GSU масштабирует в экран.
@@ -2205,6 +2233,7 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         else if (g_sega) tag = "S16";
         else if (g_atari) { tag = "ASI"; svc = 1; }
         else if (g_wil) { tag = "WIL"; svc = 1; }
+        else if (g_cap9) { tag = "CAP9"; svc = 1; }
         else if (g_nam) { tag = "NAM"; svc = 1; }
         else if (g_taito) { tag = "TAI"; svc = 1; }
         else if (g_de) { tag = "DE"; svc = 1; }
@@ -2495,6 +2524,13 @@ void emu_run_williams(const uint8_t* rom, uint32_t size, const char* rom_name)
     run_cps("/roms/williams", rom, size, rom_name);
 }
 
+// Capcom pre90s (r1851): d_1942, d_1943, d_gng, d_commando, d_gunsmoke,
+// d_bionicc, d_sidearms, d_sonson, d_blktiger — корень /roms/capcom.
+// CPU Z80/M6809/M68000 (+mcs51 защита), звук AY8910/YM2203/YM2151.
+void emu_run_capcom(const uint8_t* rom, uint32_t size, const char* rom_name)
+{
+    run_cps("/roms/capcom", rom, size, rom_name);
+}
 // Konami 68000 (r1787): d_tmnt (TMNT, Sunset Riders), d_xmen, d_simpsons,
 // d_vendetta, d_gijoe — корень /roms/konami.
 void emu_run_konami(const uint8_t* rom, uint32_t size, const char* rom_name)

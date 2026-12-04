@@ -2072,6 +2072,10 @@ extern struct BurnDriver BurnDrvXmen2pa;
 extern struct BurnDriver BurnDrvSimpsons2p;
 extern struct BurnDriver BurnDrvVendetta2pu;
 extern struct BurnDriver BurnDrvGijoe;
+// r1852: d_contra (6809/HD6309), d_gradius3, d_xexex (68000) — та же папка.
+extern struct BurnDriver BurnDrvContra;
+extern struct BurnDriver BurnDrvGrdius3;
+extern struct BurnDriver BurnDrvXexex;
 
 // Sega System C2 / System 24 (r1788): C2 — Columns, Puyo Puyo 1/2;
 // System 24 — Gain Ground, Hot Rod, Bonanza Bros. Папка /roms/segac2.
@@ -2683,7 +2687,18 @@ extern struct BurnDriver BurnDrvLandmakrj;
 extern struct BurnDriver BurnDrvLandmakrp;
 extern struct BurnDriver BurnDrvLandmakrhe;
 extern struct BurnDriver BurnDrvSonicfgt;
-
+// Capcom pre90s (r1851): 1942, 1943, 1943 Kai, Ghouls n Ghosts, Commando,
+// Gunsmoke, Bionic Commando, Side Arms, SonSon, Black Tiger.
+extern struct BurnDriver BurnDrvNineteen42;
+extern struct BurnDriver BurnDrvNineteen43;
+extern struct BurnDriver BurnDrvNineteen43kai;
+extern struct BurnDriver BurnDrvGng;
+extern struct BurnDriver BurnDrvCommando;
+extern struct BurnDriver BurnDrvGunsmoke;
+extern struct BurnDriver BurnDrvbionicc;
+extern struct BurnDriver BurnDrvSidearms;
+extern struct BurnDriver BurnDrvSonson;
+extern struct BurnDriver BurnDrvBlktiger;
 static struct BurnDriver* pDriver[] = {
     &BurnDrvGalaxian,
     &BurnDrvGalaxiana,
@@ -4737,6 +4752,10 @@ static struct BurnDriver* pDriver[] = {
     &BurnDrvSimpsons2p,
     &BurnDrvVendetta2pu,
     &BurnDrvGijoe,
+    // Konami 6809/68000 (r1852)
+    &BurnDrvContra,
+    &BurnDrvGrdius3,
+    &BurnDrvXexex,
     // Sega System C2 / System 24 (r1788)
     &BurnDrvColumns,
     &BurnDrvPuyo,
@@ -5323,7 +5342,17 @@ static struct BurnDriver* pDriver[] = {
     &BurnDrvLandmakrp,
     &BurnDrvLandmakrhe,
     &BurnDrvSonicfgt,
-};
+    // Capcom pre90s (r1851)
+    &BurnDrvNineteen42,
+    &BurnDrvNineteen43,
+    &BurnDrvNineteen43kai,
+    &BurnDrvGng,
+    &BurnDrvCommando,
+    &BurnDrvGunsmoke,
+    &BurnDrvbionicc,
+    &BurnDrvSidearms,
+    &BurnDrvSonson,
+    &BurnDrvBlktiger,};
 #define CPS_DRV_COUNT (sizeof(pDriver) / sizeof(pDriver[0]))
 typedef struct { char* game_name; char* sourcefile; } game_sourcefile_entry;
 static game_sourcefile_entry sourcefile_table[] = { { (char*)"", (char*)"" } };

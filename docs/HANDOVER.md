@@ -1,4 +1,73 @@
-# HANDOVER — текущее состояние (r1849)
+# HANDOVER — текущее состояние (r1852)
+
+## r1852 — Konami: Contra, Gradius III, Xexex (`/roms/konami`)
+
+- Вендоринг из эталона FBNeo `d025cfc`: `drv/konami/d_contra.cpp`, `d_gradius3.cpp`,
+  `d_xexex.cpp`, чипы `k007121`, `k007452` (Contra), CPU `cpu/hd6309/*` + `cpu/hd6309_intf.*`
+  (`6309ops.c`/`6309tbl.c` включаются внутрь `hd6309.cpp`). Имена сетов — родительские:
+  `contra` (6809 + HD6309), `gradius3` (68000 + K052109/K051960/K051937/K007232),
+  `xexex` (68000 + konamiic/K054539/EEPROM).
+- `Makefile`: `CPS1_KON` += `d_contra d_gradius3 d_xexex k007121 k007452` (правило `c1ko_`, drv/konami);
+  CPU-правила `c1cpu_hd6309_intf`/`c1cpu_hd6309` в секции CPU.
+- `driverlist.h`: extern + записи `BurnDrvContra`, `BurnDrvGrdius3`, `BurnDrvXexex`.
+- ROM: `roms/konami` — 12 zip; сверка с дескрипторами: contra 11/11, gradius3 25/25,
+  xexex 15/15 (NODUMP-файлы не требуются).
+- Сборка: **28 857 092 Б**, `linkcheck: OK`, `r1852` в образе; новых ошибок нет,
+  предупреждения только в вендорном `6309ops.c` (`dummy`/`t` set but not used, 4 шт.).
+- **Стенд: проверено, ОК** (2026-12-04) — Contra, Gradius III, Xexex: экран, ввод, звук.
+
+## r1851 — Capcom pre90s: 10 аркадных сетов (`/roms/capcom`)
+
+- Вендоринг из эталона FBNeo: `d_1942`, `d_1943`, `d_gng`, `d_commando`,
+  `d_gunsmoke`, `d_bionicc`, `d_sidearms`, `d_sonson`, `d_blktiger`
+  (`cores/cps1/src/burn/drv/pre90s/`). Новых CPU/звуков не потребовалось:
+  Z80, M6809, M68000, mcs51 (защита), AY8910, YM2203, YM2151, watchdog,
+  burn_pal уже в сборке.
+- `Makefile`: группа `CPS1_CAP9` на существующем правиле `c1pk_`
+  (drv/pre90s) + объекты в `OBJ`/`CPS1_OBJ`.
+- `driverlist.h`: 10 родительских сетов (клоны не включены): `1942`,
+  `1943`, `1943kai`, `gng`, `commando`, `gunsmoke`, `bionicc`, `sidearms`,
+  `sonson`, `blktiger`.
+- Меню: `SYS_DIR("capcom", "Capcom Classics", "capcom", ARCADE, READY)`,
+  `emu_run_capcom`, флаг `g_cap9` (по папке ROM + `HARWARE_CAPCOM_MISC`
+  0x14000000 либо `HARDWARE_MISC_PRE90S` у `sidearms`), ветка кадра
+  «как есть» (224×256 у вертикальных шутеров), ввод через
+  `nam_write_input`, тег лога `CAP9`, диспетчер в `rom_browser.c`.
+- ROM: `roms/capcom` — 10 сетов (из `roms/fbneo`).
+- Сборка: **28 722 196 Б**, `linkcheck: OK`, `r1851` в образе,
+  предупреждений 0, шума g++ 0.
+- **Стенд: проверено, ОК** (2026-12-04) — 1942/1943/1943kai, Commando,
+  Gunsmoke, Bionic Commando, Side Arms, SonSon, Black Tiger идут корректно.
+  Ghouls n Ghosts не запускается: в `gng.zip` нет `mm_c_03/04/05` (нужен полный
+  сет). Остальные наборы целые (`roms 19/19 … 37/37`).
+## r1850 — чистка предупреждений компилятора (малыми дельтами)
+
+- **Стенд: Atari System 2 — проверено, ОК** (2026-12-04): `paperboy`, `720`,
+  `ssprint` идут корректно, замечаний нет. Этап 15 `ARCADE_PLAN` закрыт.
+
+- Замер до работ: `make clean && make -j20` давал **1453** предупреждения (952
+  уникальных), из них **550+** — служебный шум g++ «command-line option
+  '-Wno-…' is valid for C/ObjC but not for C++».
+- `Makefile`: C-специфичные глушилки (`-Wno-int-conversion`,
+  `-Wno-implicit-int`, `-Wno-old-style-definition`) вынесены в `C_ONLY_WARN`,
+  `CXXFLAGS` отфильтровывает их через `$(filter-out …)`. Шум g++: **0**.
+- `Makefile`: убран дубль `-DEMU_M68K` из `CPS1_CFLAGS`/`CPS1_CXXFLAGS` —
+  `m68000_intf.h:16` определяет его сам, переопределение давало warning на
+  каждом файле cps1.
+- `cps1_opt/sys16_gfx_opt.cpp`: в `BootlegRenderTileLayer` удалена мёртвая
+  переменная `EffPage` (вендор присваивал, но не читал — слой берёт
+  `ActPage`); поведение рендера не изменилось.
+- Итог: **65** предупреждений, **13** уникальных, все — унаследованный стиль
+  вендорных портов (`picodrive`, `atari_st_cw`, `cps1/m68kfpu.c`). Наш код
+  (`cps1_opt`, `*_host.cpp`, `h3_bare/src`, `h3_bare/platform`) — **чист**.
+- Остаток намеренно не глушится: `-Wattributes`/`-Wsequence-point`/
+  `-Wunused-value` целыми классами скрыли бы реальные дефекты в новых портах;
+  править файлы вендора нельзя (`docs/VENDOR.md`).
+- Сборка: **28 556 908 Б**, `linkcheck: OK`, `r1850` в образе.
+- Попутно: незавершённый порт Sega System 32 (V60 + MultiPCM + `d_segas32`)
+  откачен — драйвер вызывает `ReinitialiseVideo()` (переключение 416/320 px
+  в Rad Rally / Slip Stream), которого в bare-metal нет. Возвращаться к нему
+  отдельной задачей с готовым решением по смене геометрии кадра.
 
 ## r1849 — Williams: «Auto Up / Manual Down» как защёлка (выход из теста)
 

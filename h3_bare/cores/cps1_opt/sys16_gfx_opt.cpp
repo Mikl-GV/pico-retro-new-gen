@@ -1320,9 +1320,10 @@ static void BootlegRenderTileLayer(INT32 Page, INT32 PriorityDraw, INT32 Transpa
 {
 	INT32 mx, my, Code, Colour, x, y, Priority, TileIndex, ColourOff;
 	
-	UINT16 EffPage, ActPage = 0, xScroll, yScroll;
-	
-	EffPage = System16Page[Page];
+	// EffPage вендора здесь вычисляется, но не читается: слой работает с ActPage.
+	// Мёртвые присваивания убраны — поведение рендера не меняется.
+	UINT16 ActPage = 0, xScroll, yScroll;
+
 	xScroll = System16ScrollX[Page];
 	yScroll = System16ScrollY[Page];
 	
@@ -1351,7 +1352,6 @@ static void BootlegRenderTileLayer(INT32 Page, INT32 PriorityDraw, INT32 Transpa
 			INT32 yScrollCol;
 			
 			if (RowScroll & 0x8000) {
-				EffPage = System16Page[Page + 2];
 				xScrollRow = System16ScrollX[Page + 2];
 				yScrollCol = System16ScrollY[Page + 2];
 			}
@@ -1461,7 +1461,6 @@ static void BootlegRenderTileLayer(INT32 Page, INT32 PriorityDraw, INT32 Transpa
 			INT32 xScrollRow = ((xScroll & 0x8000) ? RowScroll : xScroll);
 		
 			if (RowScroll & 0x8000) {
-				EffPage = System16Page[Page + 2];
 				xScrollRow = System16ScrollX[Page + 2];
 				yScroll = System16ScrollY[Page + 2];
 			}

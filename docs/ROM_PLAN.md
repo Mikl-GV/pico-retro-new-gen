@@ -80,6 +80,11 @@ Konami (`blswhstl`, `punkshot2`, `tmnt2pj` → `konami`), T-unit (`nbajamte` →
    6809, Atari/Williams. Каждая подгруппа — отдельная версия.
    Подгруппа Williams 6809 сделана в r1840: `defender`, `joust`, `robotron`,
    `sinistar`, `bubbles` (`d_williams`, `/roms/williams`).
+Capcom pre90s сделана в r1851: `1942`, `1943`, `1943kai`, `gng`, `commando`,
+   `gunsmoke`, `bionicc`, `sidearms`, `sonson`, `blktiger` (`/roms/capcom`).
+   Стенд r1851: `commando` играбелен; остальные показывали Service Mode — лечится
+   применением DIP-дефолтов (`arc_dip_defaults` теперь и для `g_cap9`).
+   `gng.zip` неполный: нет `mm_c_03/04/05` (нужен полный сет Ghouls n Ghosts).
 8. **Тяжёлый рендер — System 32 и Super Scaler (7).** CPU 68K уже есть,
    оптимизировать спрайты; сравнить с System 16/18 (60 Гц).
 
@@ -148,6 +153,11 @@ _План (2026-11-29): Konami 68000 — следующая система (`doc
 если клону не хватит ROM, FBNeo ищет их по `DRV_PARENT` в папке родителя —
 добавлять эти zip рядом, в `/roms/konami`. Система подключена в r1787
 (`d_tmnt`, `d_xmen`, `d_simpsons`, `d_vendetta`, `d_gijoe`).
+
+r1852: добавлены `contra.zip`, `gradius3.zip`, `xexex.zip` (d_contra — 6809 + HD6309,
+K007121/K007452; d_gradius3 и d_xexex — 68000). Сверка с дескрипторами: contra 11/11,
+gradius3 25/25, xexex 15/15; NODUMP-файл `007766.20d.bin` (PAL Contra) не нужен —
+драйвер помечает его `BRF_NODUMP`. Итого в `/roms/konami` 12 zip (9 в меню).
 
 Atari System 1 интегрирована в r1834 (`d_atarisy1`, `atariic`/`atarimo`/
 `atarijsa`/`slapstic`, звук `pokey`/`tms5220`); ROM лежат в `roms/AtariST1`

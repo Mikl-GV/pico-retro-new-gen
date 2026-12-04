@@ -191,6 +191,8 @@ static void run_emulator(const char* sys_id, uint8_t* rom, uint32_t size,
   emu_run_atarisy2(rom, size, sel_name);  // Atari System 2 — /roms/AtariST2 (r1839)
   else if (strcmp(sys_id, "williams") == 0)
   emu_run_williams(rom, size, sel_name);  // Williams 6809 — /roms/williams (r1840)
+  else if (strcmp(sys_id, "capcom") == 0)
+    emu_run_capcom(rom, size, sel_name);    // Capcom pre90s - /roms/capcom (r1851)
     else if (strcmp(sys_id, "segac2") == 0)
         emu_run_segac2(rom, size, sel_name);    // Sega System C2/24 — /roms/segac2 (r1788)
     else if (strcmp(sys_id, "m92") == 0)
@@ -344,7 +346,8 @@ static int is_arcade_sys(const char* sys_id) {
            strcmp(sys_id, "taito") == 0 || strcmp(sys_id, "dataeast") == 0 ||
            strcmp(sys_id, "psikyo") == 0 || strcmp(sys_id, "midway") == 0 ||
            strcmp(sys_id, "irem") == 0 || strcmp(sys_id, "atarisy1") == 0 ||
-           strcmp(sys_id, "atarisy2") == 0 || strcmp(sys_id, "williams") == 0;
+           strcmp(sys_id, "atarisy2") == 0 || strcmp(sys_id, "williams") == 0 ||
+           strcmp(sys_id, "capcom") == 0;
 }
 
 static char rom_lc(char c) {
