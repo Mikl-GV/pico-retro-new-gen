@@ -980,6 +980,9 @@ static int g_kon     = 0;    // активен Konami 68000 (tmnt/xmen/simpsons/
 static int g_tec     = 0;    // r1853: активен Technos (ddragon/wwf, HARDWARE_TECHNOS)
 static int g_arc2    = 0;    // r1855: Classics Vol. 2 (rygar/popeye/mrdo, MISC_PRE90S)
 static int g_rot270  = 0;    // r1857: поворот кадра на 270° (Punch-Out!!)
+static int g_sea     = 0;    // r1859: активен Sega System E (fantzn2)
+static int g_ssc     = 0;    // r1861: Sega Super Scaler (hangon/enduror/outrun/shangon)
+static int g_s32     = 0;    // r1866: Sega System 32 (ga2/radm/spidman/sonic/dbz/dbz2)
 static int g_c2      = 0;    // активен Sega System C2 (columns/puyo, r1788)
 static int g_s24     = 0;    // активен Sega System 24 (gground/hotrod/bnzabros, r1788)
 static int g_sys1    = 0;    // активен Sega System 1 (flicky/myhero/congo, r1799)
@@ -992,6 +995,9 @@ static int g_root_williams = 0; // r1840: корень ROM /roms/williams (Willi
 static int g_root_capcom = 0;   // r1851: корень ROM /roms/capcom (Capcom pre90s)
 static int g_root_technos = 0;  // r1853: корень ROM /roms/technos (Technos)
 static int g_root_classics2 = 0; // r1855: корень ROM /roms/classics2 (Classics Vol. 2)
+static int g_root_segae = 0;    // r1859: корень ROM /roms/segae (Sega System E)
+static int g_root_sscaler = 0;  // r1861: корень ROM /roms/superscaler (Sega Super Scaler)
+static int g_root_segas32 = 0;  // r1866: корень ROM /roms/segas32 (Sega System 32)
 static int g_nam_log_done = 0;   // диагностика name-based ввода: слоты уже напечатаны
 static int g_cps_hw_tried = 0;      // попытка поднять DE2 GSU уже была
 static int g_cps_scaler_logged = 0; // r1789: путь рендера (hw/sw) выведен в лог
@@ -1098,6 +1104,8 @@ static void nam_write_input(const HostPad* p1, const HostPad* p2)
     INT16* ped[2] = { NULL, NULL };  // r1836: педаль газа (roadblst Accelerator)
     INT16* ax[2] = { NULL, NULL };   // r1837: ось X джойстика Atari (roadrunn Stick X)
     INT16* ay[2] = { NULL, NULL };   // r1837: ось Y джойстика Atari (roadrunn Stick Y)
+    INT16* acc[2] = { NULL, NULL };  // r1861: газ Super Scaler (Z)
+    INT16* brk[2] = { NULL, NULL };  // r1861: тормоз Super Scaler (X)
     memset(dst, 0, sizeof(dst));
 
     for (UINT32 i = 0; i < 96; i++) {
@@ -1131,6 +1139,15 @@ static void nam_write_input(const HostPad* p1, const HostPad* p2)
         // r1624: у Arkanoid весло объявлено BIT_ANALOG_REL («p1 right / left» →
         // Analog[0]); цифровой хост крутит ось шагом за кадр по left/right.
         if (is_rel) {
+            // r1861: Super Scaler — руль (Steering), газ (Accelerate), тормоз (Brake),
+            // наклон (Bank) объявлены как BIT_ANALOG_REL; раскладываем по осям.
+            if (g_ssc && pl >= 0) {
+                if (name_has(ii.szName, "steering")) { if (!an[pl]) an[pl] = (INT16*)p; }
+                else if (name_has(ii.szName, "accelerate")) { if (!acc[pl]) acc[pl] = (INT16*)p; }
+                else if (name_has(ii.szName, "brake")) { if (!brk[pl]) brk[pl] = (INT16*)p; }
+                else if (name_has(ii.szName, "bank")) { if (!ay[pl]) ay[pl] = (INT16*)p; }
+                continue;
+            }
             // r1836: педаль газа (Road Blasters: «P1 Accelerator») объявлена
             // относительной осью, но игра читает её как кнопку через
             // ProcessAnalog(INPUT_MIGHTBEDIGITAL): полный газ = 0xffff.
@@ -1176,11 +1193,12 @@ static void nam_write_input(const HostPad* p1, const HostPad* p2)
         else if (!strcmp(base, "service2")) slot = 13;
         else if (!strcmp(base, "service3")) slot = 14;
         else if (!strcmp(base, "service4")) slot = 15;
-        // r1842: служебные входы Williams («Advance», «Tilt») тоже надо
-        // записывать, иначе они остаются 0 = зажаты (active low) и на старте
-        // открывают сервисное меню. Кнопок на них нет — всегда отпущены.
+        // r1842: служебный вход Williams «Advance» тоже надо записывать,
+        // иначе он остаётся 0 = зажат (active low) и на старте открывает
+        // сервисное меню. Кнопок на нём нет — всегда отпущен.
+        // r1865: «Tilt» не мапим вовсе: он садился в slot 15, а тот жмётся
+        // кнопкой C — на всех Taito C давала tilt/сброс.
         else if (!strcmp(base, "diag")) slot = 13;
-        else if (!strcmp(base, "tilt")) slot = 15;
 
         // r1614: в galaxian-семействе (Amidar, Galaga, Kingball, Galaxian) имена
         // идут без префикса игрока: «Up»/«Fire 1» — это P1, а P2 там
@@ -1222,11 +1240,15 @@ static void nam_write_input(const HostPad* p1, const HostPad* p2)
     }
 
     for (int pl = 0; pl < 2; pl++) {
-        unsigned v[16] = { hp[pl]->up, hp[pl]->down, hp[pl]->left, hp[pl]->right,
-                           hp[pl]->a, hp[pl]->b, hp[pl]->c,
-                           hp[pl]->kick1, hp[pl]->kick2, hp[pl]->kick3,
-                           hp[pl]->select, hp[pl]->start, hp[pl]->service,
-                           hp[pl]->a, hp[pl]->b, hp[pl]->c };
+         unsigned v[16] = { hp[pl]->up, hp[pl]->down, hp[pl]->left, hp[pl]->right,
+                            hp[pl]->a, hp[pl]->b, hp[pl]->c,
+                            hp[pl]->kick1, hp[pl]->kick2, hp[pl]->kick3,
+                            hp[pl]->select, hp[pl]->start, hp[pl]->service,
+                            hp[pl]->a, hp[pl]->b, hp[pl]->c };
+        // r1860/r1863/r1867: Sega System E, Super Scaler и System 32 — вход
+        // «Service Mode»/«Diagnostics» (szInfo "diag") попадал в slot 13, а он
+        // жмётся игровой кнопкой A (Z): Z открывал тест. Даём diag Service (T).
+        if (g_sea || g_ssc || g_s32) { v[13] = hp[pl]->service; v[14] = 0; v[15] = 0; }
         // r1624: кадр переворачивается на 180° (BDF_ORIENTATION_FLIPPED) —
         // направления зеркалим, иначе «вверх» уводит вниз.
         if (g_arc_flip) {
@@ -1277,6 +1299,13 @@ static void nam_write_input(const HostPad* p1, const HostPad* p2)
         // r1836: педаль газа — ось как кнопка: газ на A/B/C (или пад A).
         if (ped[pl])
             *ped[pl] = (hp[pl]->a || hp[pl]->b || hp[pl]->c) ? (INT16)-1 : 0;
+        // r1861: Super Scaler — газ Z/C, тормоз X (крайние значения оси, как
+        // roadblst) и наклон up/down шагом руля.
+        if (g_ssc) {
+            if (ay[pl]) *ay[pl] = (INT16)(((int)hp[pl]->down - (int)hp[pl]->up) * ARC_PADDLE_STEP);
+            if (acc[pl]) *acc[pl] = (hp[pl]->a || hp[pl]->c) ? (INT16)-1 : 0;
+            if (brk[pl]) *brk[pl] = hp[pl]->b ? (INT16)-1 : 0;
+        }
     }
 
     // Диагностика: один раз на игру — сколько слотов входа реально нашлось.
@@ -1418,7 +1447,7 @@ static void host_update_input(void)
         toa_write_input(&p1, &p2);
 
     // --- Namco/Taito/Data East/Psikyo: по списку входов драйвера каждый кадр ---
-    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_tec || g_arc2 || g_c2 || g_s24 || g_sys1 || g_zax || g_arcade || g_atari || g_wil || g_cap9) nam_write_input(&p1, &p2);
+    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_tec || g_arc2 || g_sea || g_ssc || g_s32 || g_c2 || g_s24 || g_sys1 || g_zax || g_arcade || g_atari || g_wil || g_cap9) nam_write_input(&p1, &p2);
 }
 
 // снять суффикс .zip/.ZIP
@@ -1527,6 +1556,9 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     g_root_capcom = (root && !strcmp(root, "/roms/capcom")) ? 1 : 0;
     g_root_technos = (root && !strcmp(root, "/roms/technos")) ? 1 : 0;
     g_root_classics2 = (root && !strcmp(root, "/roms/classics2")) ? 1 : 0;
+    g_root_segae = (root && !strcmp(root, "/roms/segae")) ? 1 : 0;
+    g_root_sscaler = (root && !strcmp(root, "/roms/superscaler")) ? 1 : 0;
+    g_root_segas32 = (root && !strcmp(root, "/roms/segas32")) ? 1 : 0;
     emu_prepare();
     emulog_begin("ARC");
     emulog_field("ARC", "sys", "%s", root);
@@ -1717,16 +1749,24 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     g_arc2 = (g_root_classics2 && hw == HARDWARE_MISC_PRE90S) ? 1 : 0;
     // r1857: Punch-Out!! — кадр 256×448 (портрет); выводим повёрнутым на 270°.
     g_rot270 = (g_arc2 && !strcmp(game, "punchout")) ? 1 : 0;
-    g_c2   = (hw == HARDWARE_SEGA_MISC && !g_zax) ? 1 : 0;
+    // r1859: Sega System E (Fantasy Zone II) — тот же HARDWARE_SEGA_MISC;
+    // система определяется папкой /roms/segae, из g_c2 исключаем.
+    g_sea = (g_root_segae && hw == HARDWARE_SEGA_MISC) ? 1 : 0;
+    g_c2   = (hw == HARDWARE_SEGA_MISC && !g_zax && !g_sea) ? 1 : 0;
     g_sys1 = (hw == HARDWARE_SEGA_SYSTEM1) ? 1 : 0;
     g_s24  = (hw == HARDWARE_SEGA_SYSTEM24) ? 1 : 0;
-    g_sega = (((BurnDrvGetHardwareCode() & 0xFF000000) == HARDWARE_PREFIX_SEGA) && !g_c2 && !g_s24 && !g_sys1 && !g_zax) ? 1 : 0;
+    // r1861: Sega Super Scaler (Hang-On, Enduro Racer, Out Run, Super Hang-On) —
+    // HARDWARE_SEGA_HANGON/OUTRUN; система по папке, из g_sega исключаем.
+    g_ssc = (g_root_sscaler && (hw == HARDWARE_SEGA_HANGON || hw == HARDWARE_SEGA_OUTRUN)) ? 1 : 0;
+    // r1866: Sega System 32 (V60 + 68000 + Z80) — система по папке ROM.
+    g_s32 = (g_root_segas32 && hw == HARDWARE_SEGA_SYSTEM32) ? 1 : 0;
+    g_sega = (((BurnDrvGetHardwareCode() & 0xFF000000) == HARDWARE_PREFIX_SEGA) && !g_c2 && !g_s24 && !g_sys1 && !g_zax && !g_ssc) ? 1 : 0;
     // r1612/r1614: Namco — по префиксу железа: System 1/86 — MISC_PRE90S,
     // System 2 — MISC_POST90S, Pac-Man/Galaxian — своими префиксами. Только не
     // NeoGeo/Toaplan/Cave/Sega: у них свои регистры ввода.
     {
         INT32 pf = BurnDrvGetHardwareCode() & 0xFF000000;
-        g_nam = (!g_neo_input && !g_toa && !g_cave && !g_sega && !g_arcade && !g_atari && !g_wil && !g_cap9 && !g_tec && !g_arc2 &&
+        g_nam = (!g_neo_input && !g_toa && !g_cave && !g_sega && !g_arcade && !g_atari && !g_wil && !g_cap9 && !g_tec && !g_arc2 && !g_sea && !g_ssc && !g_s32 &&
                  (pf == HARDWARE_PREFIX_MISC_PRE90S || pf == HARDWARE_PREFIX_MISC_POST90S ||
                   pf == HARDWARE_PREFIX_PACMAN || pf == HARDWARE_PREFIX_GALAXIAN)) ? 1 : 0;
         // r1623: Taito — свой префикс (HARDWARE_TAITO_* = 0x0Bxxxxxx); ввод у
@@ -1761,7 +1801,7 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     // Namco/Taito/Data East/Psikyo: дефолты из таблиц драйвера
     // (Service Mode/Coinage/Free Play). Остальным не включаем — годами жили
     // с нулевыми DIP.
-    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_tec || g_arc2 || g_c2 || g_s24 || g_sys1 || g_zax || g_arcade || g_atari || g_wil || g_cap9)
+    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_tec || g_arc2 || g_sea || g_ssc || g_s32 || g_c2 || g_s24 || g_sys1 || g_zax || g_arcade || g_atari || g_wil || g_cap9)
         arc_dip_defaults();
 
     // r1654: Normal-путь FBNeo для YM2610 (gunbird): чип рендерится сразу в
@@ -1890,7 +1930,7 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         g_frame_h = nh;
         printf("CAV: game %s full=%dx%d -> %dx%d pitch=%d\n",
                game, (int)fw, (int)fh, g_frame_w, g_frame_h, (int)nBurnPitch);
-    } else if (g_sega) {
+    } else if (g_sega || g_ssc || g_s32) {
         // Sega System 16 (r0.383): 68K+Z80, кадр как есть; панель
         // физически портретная — вертикалки (скроллеры) встают сами.
         INT32 fw = 0, fh = 0;
@@ -2204,7 +2244,7 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         g_frame_h = fh;
         printf("CL2: game %s full=%dx%d -> %dx%d pitch=%d\n",
                game, (int)fw, (int)fh, g_frame_w, g_frame_h, (int)nBurnPitch);
-    } else if (g_c2 || g_s24) {
+    } else if (g_sea || g_c2 || g_s24) {
         // r1788: Sega System C2 (Columns, Puyo Puyo 1/2) и System 24
         // (Gain Ground, Hot Rod, Bonanza Bros) — драйвер отдаёт кадр
         // 320×224 через BurnTransferCopy как есть (pitch = ширина).
@@ -2308,6 +2348,8 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         int svc = 0;
         if (g_toa) tag = "TOA";
         else if (g_cave) tag = "CAV";
+        else if (g_ssc) tag = "SSC";
+        else if (g_s32) tag = "S32";
         else if (g_sega) tag = "S16";
         else if (g_atari) { tag = "ASI"; svc = 1; }
         else if (g_wil) { tag = "WIL"; svc = 1; }
@@ -2322,6 +2364,7 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         else if (g_kon) { tag = "KON"; svc = 1; }
         else if (g_tec) { tag = "TEC"; svc = 1; }
         else if (g_arc2) { tag = "CL2"; svc = 1; }
+        else if (g_sea) { tag = "SEA"; svc = 1; }
         else if (g_c2) { tag = "C2"; svc = 1; }
         else if (g_s24) { tag = "S24"; svc = 1; }
         else if (g_sys1) { tag = "S1"; svc = 1; }
@@ -2429,6 +2472,20 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         // остаёмся на программном contain.
         // r1857: Punch-Out!! — поворот кадра на 270° до рендера (оба пути:
         // DE2 GSU и программный); pBurnDraw/размеры подменяются на кадр.
+        // r1866: System 32 (rad rally/slip stream) меняет 416↔320 на ходу —
+        // перечитываем full size перед кадром и перекалибровываем GSU.
+        if (g_s32) {
+            INT32 fw = 0, fh = 0;
+            BurnDrvGetFullSize(&fw, &fh);
+            if (fw > 0 && fh > 0 && fw <= CPS_MAX_W && fh <= CPS_MAX_H &&
+                (fw != g_frame_w || fh != g_frame_h)) {
+                g_frame_w = fw;
+                g_frame_h = fh;
+                nBurnPitch = fw * 2;
+                g_cps_gsu_w = 0;
+                g_cps_gsu_h = 0;
+            }
+        }
         const uint16_t* saved_draw = (const uint16_t*)pBurnDraw;
         int saved_w = g_frame_w, saved_h = g_frame_h, saved_pitch = nBurnPitch;
         int rot = 0;
@@ -2652,6 +2709,24 @@ void emu_run_technos(const uint8_t* rom, uint32_t size, const char* rom_name)
 void emu_run_classics2(const uint8_t* rom, uint32_t size, const char* rom_name)
 {
     run_cps("/roms/classics2", rom, size, rom_name);
+}
+
+// Sega System E (r1859): d_segae (Fantasy Zone II) — корень /roms/segae.
+void emu_run_segae(const uint8_t* rom, uint32_t size, const char* rom_name)
+{
+    run_cps("/roms/segae", rom, size, rom_name);
+}
+
+// Sega Super Scaler (r1861): hangon/enduror/outrun/shangon — корень /roms/superscaler.
+void emu_run_sscaler(const uint8_t* rom, uint32_t size, const char* rom_name)
+{
+    run_cps("/roms/superscaler", rom, size, rom_name);
+}
+
+// Sega System 32 (r1866): ga2/radm/spidman/sonic/dbz/dbz2 — корень /roms/segas32.
+void emu_run_segas32(const uint8_t* rom, uint32_t size, const char* rom_name)
+{
+    run_cps("/roms/segas32", rom, size, rom_name);
 }
 
 // Sega System C2 / System 24 (r1788): d_segac2 (Columns, Puyo Puyo 1/2) и

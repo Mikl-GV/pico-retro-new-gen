@@ -96,8 +96,11 @@
 | Sega System C2/24 | `roms/segac2` | 4 | 4 | — |
 | Sega System 1/Zaxxon | `roms/segasys1` | 3 | 3 | `zaxxon`, `myhero`, `wboy`, `choplift` и др. |
 | Namco | `roms/namco` | 22 | 22 | — |
-| Taito | `roms/taito` | 5 | 5 | — |
-| Arcade (классика) | `roms/arcade` | 4 | 4 | — |
+| Taito | `roms/taito` | 8 | 8 | + `dondokod`, `chasehq`, `aquajack` (F2/Z, r1864) |
+| Arcade (классика) | `roms/arcade` | 5 | 5 | + `ccastles` (r1859) |
+| Sega System E | `roms/segae` | 1 | 1 | `fantzn2` (r1859) |
+| Sega Super Scaler | `roms/superscaler` | 3 | 3 | `hangon`, `outrun`, `shangon` (r1862) |
+| Sega System 32 | `roms/segas32` | 4 | 4 | `ga2`, `radm`, `spidman`, `sonic` (r1866) |
 | FB Neo (сводный) | `roms/fbneo` | 333 | 25 | остальные — чужие платы; 25 — дубли перенесённых систем |
 
 Важно: у отсутствующих наборов **нет исходников драйверов** в `cores/cps1/src`
@@ -429,6 +432,10 @@
 | 17 | Capcom pre90s | `d_1942`, `d_1943`, `d_gng`, `d_commando`, `d_gunsmoke`, `d_bionicc`, `d_sidearms`, `d_sonson`, `d_blktiger`; меню `/roms/capcom`, DIP через `arc_dip_defaults` (r1851) | стенд: 9 сетов — **проверено, ОК** (2026-12-04); `gng` — нет полного сета |
 | 18 | Technos (d_ddragon, d_chinagat, d_bogeyman, d_wwfsstar, d_ddragon3, d_wwfwfest) | меню /roms/technos, флаг g_tec (HARDWARE_TECHNOS + MISC_PRE90S), правило c1p9_ (r1853/r1854) | стенд: 7 сето́в — **проверено, ОК** (2026-12-04) |
 | 19 | Classics Vol. 2 (`d_tecmo`, `d_solomon`, `d_ninjakd2`, `d_punchout`, `d_popeye`, `d_mrdo`) | меню `/roms/classics2`, флаг `g_arc2` (`MISC_PRE90S` + папка), VLM5030 в `CPS1_SND`, кадр 512×448 (r1856), punchout — поворот 270° (r1857) | стенд: 6 сето́в — **проверено, ОК** (2026-12-04) |
+| 20 | Sega System E (+ Crystal Castles в Arcade 1) | `d_segae` (`fantzn2`), `d_ccastles`; меню `/roms/segae`, флаг `g_sea`, правило `c1sea_`, `x2212` (r1859); мап-фикс `diag` (r1860) | стенд: 2 сета — **проверено, ОК** (2026-12-04) |
+| 21 | Sega Super Scaler | `d_hangon`, `d_outrun` (`hangon`, `outrun`, `shangon`); меню `/roms/superscaler`, флаг `g_ssc`, правило `c1ssc_` (r1862), `diag` → T (r1863); `enduror` — нет 3 файлов | стенд: 3 сета — **проверено, ОК** (2026-12-04) |
+| 22 | Taito F2/Z (`d_taitof2`, `d_taitoz`) | `dondokod`, `chasehq`, `aquajack`; пункт «Taito» `/roms/taito`, слой `tc*`/`taito_ic` от F3 (r1864), C не даёт Tilt (r1865) | стенд: 3 сета — **проверено, ОК** (2026-12-04) |
+| 23 | Sega System 32 | `d_segas32` (`ga2`, `radm`, `spidman`, `sonic`); меню `/roms/segas32`, флаг `g_s32`, V60 + multipcm, динамика 416↔320 (r1866), `diag` → T (r1867); `dbz/dbz2` — нет ROM | стенд: ждёт проверки |
 
 ## 8. Риски и открытые вопросы
 

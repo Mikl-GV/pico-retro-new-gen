@@ -2092,6 +2092,23 @@ extern struct BurnDriver BurnDrvNinjakd2;
 extern struct BurnDriver BurnDrvPunchout;
 extern struct BurnDriver BurnDrvPopeye;
 extern struct BurnDriver BurnDrvmrdo;
+// r1859: Sega System E — Fantasy Zone II; Crystal Castles (Arcade Classic 1).
+extern struct BurnDriver BurnDrvFantzn2;
+extern struct BurnDriver BurnDrvCcastles;
+// r1861: Sega Super Scaler — Hang-On, Enduro Racer, Out Run, Super Hang-On.
+extern struct BurnDriver BurnDrvHangon;
+extern struct BurnDriver BurnDrvOutrun;
+extern struct BurnDriver BurnDrvShangon;
+// r1864: Taito F2/Z — Dondokod, Chase H.Q., Aqua Jack (папка /roms/taito).
+extern struct BurnDriver BurnDrvDondokod;
+extern struct BurnDriver BurnDrvChasehq;
+extern struct BurnDriver BurnDrvAquajack;
+// r1866: Sega System 32 — GA2, Rad Mobile, Spider-Man, Sonic, DBZ, DBZVRVS.
+extern struct BurnDriver BurnDrvGa2;
+extern struct BurnDriver BurnDrvRadm;
+extern struct BurnDriver BurnDrvSpidman;
+extern struct BurnDriver BurnDrvSonic;
+extern struct BurnDriver BurnDrvDbzvrvs;
 
 // Sega System C2 / System 24 (r1788): C2 — Columns, Puyo Puyo 1/2;
 // System 24 — Gain Ground, Hot Rod, Bonanza Bros. Папка /roms/segac2.
@@ -4787,6 +4804,23 @@ static struct BurnDriver* pDriver[] = {
     &BurnDrvPunchout,
     &BurnDrvPopeye,
     &BurnDrvmrdo,
+    // Sega System E / Arcade Classic 1 (r1859)
+    &BurnDrvFantzn2,
+    &BurnDrvCcastles,
+    // Sega Super Scaler (r1861)
+    &BurnDrvHangon,
+    &BurnDrvOutrun,
+    &BurnDrvShangon,
+    // Taito F2/Z (r1864)
+    &BurnDrvDondokod,
+    &BurnDrvChasehq,
+    &BurnDrvAquajack,
+    // Sega System 32 (r1866)
+    &BurnDrvGa2,
+    &BurnDrvRadm,
+    &BurnDrvSpidman,
+    &BurnDrvSonic,
+    &BurnDrvDbzvrvs,
     // Sega System C2 / System 24 (r1788)
     &BurnDrvColumns,
     &BurnDrvPuyo,

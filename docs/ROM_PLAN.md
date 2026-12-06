@@ -37,10 +37,13 @@
 | Konami | `konami` | 9 | 9 | +3 (r1803) |
 | Technos | `technos` | 7 | 7 | +7 (r1854) |
 | Classics Vol. 2 | `classics2` | 6 | 6 | +6 (r1855) |
-| Taito | `taito` | 24 | 24 | +Taito SJ…F3 (r1814–r1823), включая 9 сето́в F3 |
+| Taito | `taito` | 27 | 27 | +Taito SJ…F3 (r1814–r1823), включая 9 сето́в F3; +3 F2/Z (r1864) |
 | Sega System C2/24 | `segac2` | 5 | 5 | +`sonicfgt` (r1803) |
 | Sega System 1/Zaxxon | `segasys1` | 9 | 9 | +6 (r1801) |
-| Arcade | `arcade` | 4 | 4 | — |
+| Arcade | `arcade` | 5 | 5 | + `ccastles` (r1859) |
+| Sega System E | `segae` | 1 | 1 | +1 (r1859) |
+| Sega Super Scaler | `superscaler` | 3 | 3 | +3 (r1862) |
+| Sega System 32 | `segas32` | 4 | 4 | +4 (r1866); `dbz`/`dbz2` нет |
 | **Итого** | | **333** | **332** | без драйвера только `mmatrix` |
 
 ## 3. Собраны, но не в меню (0; закрыто в r1803)

@@ -158,6 +158,9 @@ void emu_run_capcom(const uint8_t* rom, uint32_t size, const char* rom_name);   
 void emu_run_konami(const uint8_t* rom, uint32_t size, const char* rom_name);   // r1787
 void emu_run_technos(const uint8_t* rom, uint32_t size, const char* rom_name);  // r1853
 void emu_run_classics2(const uint8_t* rom, uint32_t size, const char* rom_name); // r1855
+void emu_run_segae(const uint8_t* rom, uint32_t size, const char* rom_name);    // r1859
+void emu_run_sscaler(const uint8_t* rom, uint32_t size, const char* rom_name); // r1861
+void emu_run_segas32(const uint8_t* rom, uint32_t size, const char* rom_name); // r1866
 void emu_run_segac2(const uint8_t* rom, uint32_t size, const char* rom_name);   // r1788
 void emu_run_fbneo(const uint8_t* rom, uint32_t size, const char* rom_name);
 void emu_run_atari800(const uint8_t* rom, uint32_t size, const char* rom_name);   // r778

@@ -1,4 +1,96 @@
-# HANDOVER — текущее состояние (r1857)
+# HANDOVER — текущее состояние (r1867)
+
+## r1867 — System 32: Z больше не жмёт Service Mode
+
+- Причина: у System 32 «Service Mode» (szInfo `diag`) тоже мапился в slot 13,
+  а он жмётся кнопкой A (Z). Фикс r1860/r1863 расширен на `g_s32`: `diag` =
+  Service (T), service3/4 = 0. Qix/Taito не затронуты.
+- Сборка: **29 722 508 Б**, `linkcheck: OK`, `r1867` в образе.
+- Ждёт стенда: Z — только игра, T — Service Mode/Service.
+
+## r1866 — P8 Sega System 32: GA2, Rad Mobile, Spider-Man, Sonic (`/roms/segas32`)
+
+- Вендоринг: `drv/sega/d_segas32.cpp`; CPU NEC V60 (`cpu/v60/*`, `v60_intf.h`),
+  звук `snd/multipcm.*` (добавлен в `CPS1_SND`).
+- Блокер `ReinitialiseVideo()` снят: в порте вызова нет (у FBNeo это окно хоста),
+  размеры меняет `BurnTransferSetDimensions`+`BurnTransferRealloc` внутри драйвера.
+- `Makefile`: `d_segas32` в `CPS1_SEGC2` (правило `c1c2_`), `c1cpu_v60` (am/op/v60d/
+  v60mem — `#include` внутрь `v60.cpp`), `multipcm` в SND; `v60_intf.h` → `v60/v60.h`.
+- `systems.h` — «Sega System 32», `/roms/segas32`; флаг `g_s32` (папка + `SYSTEM32`),
+  из `g_sega`/`g_nam` исключён, ветка кадра S16/SSC/S32, тег `S32`.
+- Смена 416↔320 (rad rally/slip stream): в call site перед кадром при `g_s32`
+  перечитывается `BurnDrvGetFullSize`, обновляются `g_frame_w/h`, `nBurnPitch`,
+  сбрасывается калибровка GSU (`g_cps_gsu_w/h = 0`) → слой перекалибруется.
+- ROM: `ga2`, `radm`, `spidman`, `sonic` (4 сета). **`dbz`/`dbz2` в ROM-наборе нет**,
+  а у FBNeo `d025cfc` их символов тоже нет (единственный DBZ — `dbzvrvs`, его zip отсутствует).
+- Сборка: **29 722 508 Б**, `linkcheck: OK`, `r1866` в образе.
+- Ждёт стенда: экран/ввод/звук 4 сето́в (sonic — подтверждение в 416, затем 320).
+
+## r1865 — Taito: C больше не даёт Tilt/сброс
+
+- Причина: вход «Tilt» (szInfo `tilt`) мапился в slot 15, а slot 15 жмётся
+  кнопкой C — на всех Taito C была и игровой кнопкой (fire 3), и Tilt,
+  из-за чего игра сбрасывалась. «Reset» не мапится вовсе.
+- Исправлено: маппинг `tilt` убран (вход остаётся отпущенным); Qix service4 (C,
+  setup-экраны) не затронут — идёт по `service4`, а не `tilt`.
+- Сборка: **29 473 156 Б**, `linkcheck: OK`, `r1865` в образе.
+- **Стенд: проверено, ОК** (2026-12-04) — на всех Taito C только игра, tilt/сброса нет; F2/Z работают.
+
+## r1864 — P7 Taito F2/Z: Dondokod, Chase H.Q., Aqua Jack (`/roms/taito`)
+
+- Вендоринг: `drv/taito/d_taitof2.cpp` (Dondokod), `d_taitoz.cpp` (Chase H.Q., Aqua Jack);
+  общий слой `taito`/`taito_ic`/`tc*` уже собран для F3 — новых модулей не нужно.
+- `Makefile`: `d_taitof2 d_taitoz` в `CPS1_TAI` (правило `c1ta_`); `driverlist.h` — 3 сета.
+- Меню — существующий пункт «Taito» (`/roms/taito`); флаг `g_taito` (префикс TAITO),
+  ветка кадра TAI (fh ≤ 320, fw ≤ 384 — 320×224/240), тег `TAI`.
+- ROM: `chasehq` 22/22, `aquajack` 14/14, `dondokod` 9/9 (CRC).
+- Сборка: **29 473 220 Б**, `linkcheck: OK`, `r1864` в образе; предупреждений новых нет.
+- Ждёт стенда: экран/ввод/звук (chasehq — руль стрелками, тормоз Z, газ X, турбо C, передача Q).
+
+## r1863 — Super Scaler: «Diagnostics» на T (Z — только газ)
+
+- Вход «Diagnostics» (szInfo `diag`) у hangon/outrun мапился в slot 13, а он
+  жмётся игровой кнопкой A (Z) — Z был и газом, и тестом. Фикс r1860 расширен
+  на `g_ssc`: `diag` = Service (T), service3/4 = 0; Qix/Taito не затронуты.
+- Сборка: **29 226 908 Б**, `linkcheck: OK`, `r1863` в образе.
+- **Стенд: проверено, ОК** (2026-12-04) — Z газ, T Diagnostics/Service; hangon/outrun/shangon работают.
+
+## r1862 — P6 Sega Super Scaler: Hang-On, Out Run, Super Hang-On (`/roms/superscaler`)
+
+- Вендоринг: `drv/sega/d_hangon.cpp` (Hang-On), `d_outrun.cpp` (Out Run, Super Hang-On)
+  на существующих `sys16_run`/`sys16_gfx`; звук YM2151/segapcm — в дереве.
+- `Makefile`: `CPS1_SSC` (правило `c1ssc_`, drv/sega); `driverlist.h` — hangon, outrun,
+  shangon (enduror не включён: в `enduror.zip` нет `epr-7682.ic58`, `epr-7681.ic8`,
+  `epr-7680.ic7` — нет ни в одном сете).
+- `systems.h` — «Sega Super Scaler», `/roms/superscaler`; флаг `g_ssc` (HANGON/OUTRUN,
+  из `g_sega` исключён); кадр 320×224 (ветка S16), тег `SSC`.
+- Ввод: руль — стрелки (ось шагом), газ — Z/C, тормоз — X, наклон (hangon) — вверх/вниз;
+  оси BIT_ANALOG_REL раскладываются по `steering`/`accelerate`/`brake`/`bank`.
+- r1861 не выпущена: linkcheck нашёл дубли `Hangon*`/`Outrun2*`/`System16RoadControl*`
+  с `sega_stubs.cpp`; заглушки убраны (теперь определены в драйверах), комментарий обновлён.
+- ROM: `hangon` 28/28, `outrun` 31/31, `shangon` 25/25 (CRC).
+- Сборка: **29 226 908 Б**, `linkcheck: OK`, `r1862` в образе; предупреждений новых нет.
+- Ждёт стенда: экран/ввод (руль/газ/тормоз)/звук.
+
+## r1860 — Sega System E: фикс «Z открывает тест»
+
+- Причина: у `fantzn2` вход «Service Mode» (szInfo `diag`) мапился в slot 13,
+  а slot 13 в `nam_write_input` жмётся игровой кнопкой A (Z) — Z открывал тест.
+- Исправлено: при `g_sea` slot 13 = Service (T), service3/4 = 0; Qix/Taito
+  (slot 13..15 = A/B/C) не затронуты. Сборка 29 143 420 Б, `linkcheck: OK`.
+- **Стенд: проверено, ОК** (2026-12-04) — Z только огонь, T — Service/тест; fantzn2 и ccastles работают.
+
+## r1859 — P5 Sega System E: Fantasy Zone II (`/roms/segae`)
+
+- Вендоринг: `drv/sega/d_segae.cpp` (fantzn2; остальные 9 драйверов без ROM),
+  `drv/pre90s/d_ccastles.cpp` (Crystal Castles — в Arcade Classic 1),
+  устройство `devices/x2212.*` (EEPROM) в `CPS1_DEV`.
+- `Makefile`: `CPS1_SEAE` (правило `c1sea_`, drv/sega — отдельно от `c1c2_`),
+  `d_ccastles` в `CPS1_ARC2`.
+- `systems.h` — «Sega System E», `/roms/segae`; флаг `g_sea` (MISC_SEGA + папка),
+  исключён из `g_c2`/`g_nam`, кадр — ветка C2/S24, тег `SEA`.
+- ROM: `roms/segae/fantzn2.zip` (6/6 CRC), `roms/arcade/ccastles.zip` (11/11).
+- Сборка: **29 143 356 Б**, `linkcheck: OK`, `r1859` в образе.
 
 ## r1857 — Punch-Out!!: поворот кадра на 270°
 

@@ -104,6 +104,14 @@ SYS("technos",    "Technos (Arcade)",             ARCADE,   READY),
 // r1855: Classics Vol. 2 — Rygar, Solomon's Key, Ninja Kid II, Punch-Out!!,
 // Popeye, Mr. Do!; папка /roms/classics2 (HARDWARE_MISC_PRE90S).
 SYS("classics2",  "Arcade Classic 2",              ARCADE,   READY),
+// r1859: Sega System E — Fantasy Zone II; папка /roms/segae.
+SYS("segae",      "Sega System E",                ARCADE,   READY),
+// r1866: Sega System 32 — GA2, Rad Mobile, Spider-Man, Sonic, DBZ, DBZVRVS;
+// папка /roms/segas32 (V60 + 68000 + Z80; кадр 320/416×224).
+SYS("segas32",    "Sega System 32",               ARCADE,   READY),
+// r1861: Sega Super Scaler — Hang-On, Enduro Racer, Out Run, Super Hang-On;
+// папка /roms/superscaler (sys16_run/gfx, аналоговый руль).
+SYS("superscaler","Sega Super Scaler",           ARCADE,   READY),
 // r1788: Sega System C2 (Columns, Puyo Puyo 1/2) и System 24 (Gain Ground,
 // Hot Rod, Bonanza Bros) — 68000+Z80, папка /roms/segac2.
 SYS("segac2",     "Sega System C2/24",            ARCADE,   READY),

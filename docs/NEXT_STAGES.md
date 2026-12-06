@@ -104,3 +104,27 @@ ROM с SD (FAT32), звук I2S0 через CPU2, TFT — дополнение. 
   `g_rot_buf`), оба пути рендера; 29 107 084 Б, `linkcheck: OK`.
 - 2026-12-04: **P4 закрыт на стенде** — 6 сето́в, поворот Punch-Out!! верный.
   Следующий — **P5 Sega System E**.
+- 2026-12-04: **P5 собран** (r1859/r1860) — `fantzn2` (Sega System E, `/roms/segae`),
+  `ccastles` (Arcade Classic 1), `x2212`; фикс: Z больше не открывает тест
+  (slot 13 `diag` = Service T).
+- 2026-12-04: **P5 закрыт на стенде** — fantzn2, ccastles, Z/T работают.
+  Следующий — **P6 Sega Hang-On / OutRun**.
+- 2026-12-04: **P6 собран** (r1862) — `hangon`, `outrun`, `shangon` (Super Scaler),
+  руль/газ/тормоз; `enduror` без 3 файлов — не включён; дубли `sega_stubs` почищены.
+  29 226 908 Б, `linkcheck: OK`.
+- 2026-12-04: **r1863** — Super Scaler: «Diagnostics» на T, Z только газ
+  (slot 13 `diag` не жмётся кнопкой A).
+- 2026-12-04: **P6 закрыт на стенде** — hangon, outrun, shangon; Z/T работают.
+  Следующий — **P7 Taito F2**.
+- 2026-12-04: **P7 собран** (r1864) — `dondokod` (F2), `chasehq`, `aquajack` (Z)
+  в пункте «Taito»; слой `tc*`/`taito_ic` уже был от F3; ROM 22/22, 14/14, 9/9.
+  29 473 220 Б, `linkcheck: OK`.
+- 2026-12-04: **r1865** — Taito: C не жмёт «Tilt» (slot 15), только игра;
+  сброс на Taito убран. 29 473 156 Б, `linkcheck: OK`.
+- 2026-12-04: **P7 закрыт на стенде** — dondokod, chasehq, aquajack; C только игра.
+  Следующий — **P8 Sega System 32** (сложный: `ReinitialiseVideo` + V60).
+- 2026-12-05: **P8 собран** (r1866) — `ga2`, `radm`, `spidman`, `sonic`; V60 + multipcm;
+  `ReinitialiseVideo` снят, смена 416↔320 перечитывается в call site; `dbz/dbz2` нет
+  в ROM-наборе. 29 722 508 Б, `linkcheck: OK`.
+- 2026-12-05: **r1867** — System 32: «Service Mode» (`diag`) на T, Z только игра.
+  Ждёт стенда.

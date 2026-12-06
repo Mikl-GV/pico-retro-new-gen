@@ -1128,8 +1128,8 @@ M92_OPT ?= 1
 
 CPS1_BURN  := burn burn_bitmap burn_gun burn_led burn_memory burn_pal burn_sha1 burn_shift burn_sound cheat debug_track hiscore load tilemap_generic tiles_generic timer
 CPS1_CAP   := cps cps2_crpt cps_config cps_draw cps_mem cps_obj cps_pal cps_run cps_rw cps_scr cpsr cpsrd cpst ctv d_cps1 d_cps2 fcrash_snd kabuki ps ps_m ps_z qs qs_c qs_z sf2mdt_snd
-CPS1_DEV   := eeprom i2ceeprom timekpr resnet nmk112 watchdog taito_m68705 mc8123 8255ppi dtimer 6821pia mb87078 atariic atarimo atarijsa slapstic
-CPS1_SND   := burn_ym2151 burn_ym2203 msm5205 msm6295 samples dac segapcm upd7759 burn_ym2413 burn_ym2612 rf5c68 pokey tms5220 hc55516 vlm5030
+CPS1_DEV   := eeprom i2ceeprom timekpr resnet nmk112 watchdog taito_m68705 mc8123 8255ppi dtimer 6821pia mb87078 atariic atarimo atarijsa slapstic x2212
+CPS1_SND   := burn_ym2151 burn_ym2203 msm5205 msm6295 samples dac segapcm upd7759 burn_ym2413 burn_ym2612 rf5c68 pokey tms5220 hc55516 vlm5030 multipcm
 CPS1_SNDC  := fm ym2151 fmopl ym2413 ym2612 ay8910
 CPS1_Z80   := z80 z80ctc z80daisy z80pio
 # Midway T-unit (r1660): драйвер + звук DCS (MK2) на ADSP2100.
@@ -1152,7 +1152,7 @@ CPS1_KON  := d_tmnt d_xmen d_simpsons d_vendetta d_gijoe konamiic k052109 k05325
 CPS1_KOND := k051316 k053936
 # Sega System C2 + System 24 (r1788): Columns/Puyo, Gain Ground, Hot Rod,
 # Bonanza Bros. Общие устройства — FD1094 (d_sys24), SN76496/YM2612/upd7759.
-CPS1_SEGC2 := d_segac2 d_sys24
+CPS1_SEGC2 := d_segac2 d_sys24 d_segas32
 CPS1_KONS := k053260 k054539 k007232
 # Irem M92/M107 (r1793): Hook, In the Hunt, R-Type Leo, Gunforce 1/2,
 # Undercover Cops, Ninja Baseball Batman, Lethal Thunder, Dream Soccer '94.
@@ -1171,7 +1171,13 @@ CPS1_TEC9 := d_ddragon3 d_wwfwfest
 # Ninja Kid II (d_ninjakd2), Punch-Out!! (d_punchout), Popeye (d_popeye),
 # Mr. Do! (d_mrdo). CPU Z80/M6502 — в дереве; звук YM3812 (CPS1_SND3),
 # MC8123, NES APU, VLM5030, AY8910, SN76496/MSM5205 — все в сборке.
-CPS1_ARC2 := d_tecmo d_solomon d_ninjakd2 d_punchout d_popeye d_mrdo
+CPS1_ARC2 := d_tecmo d_solomon d_ninjakd2 d_punchout d_popeye d_mrdo d_ccastles
+# r1859: Sega System E (Fantasy Zone II) — drv/sega/d_segae.cpp, Z80 (MC8123) +
+# SN76496; правило c1sea_ (отдельно от c1c2_ System C2/24).
+CPS1_SEAE := d_segae
+# r1861: Sega Super Scaler (Hang-On, Enduro Racer, Out Run, Super Hang-On):
+# d_hangon/d_outrun (drv/sega) на существующих sys16_run/gfx; правило c1ssc_.
+CPS1_SSC := d_hangon d_outrun
 # Sega System 1 + Zaxxon (r1799): Flicky, My Hero, Gardia, Congo Bongo, Zaxxon,
 # Super Zaxxon, Future Spy, Ixion, Tip Top. CPU Z80 (в дереве) + i8751 (mcs51,
 # уже в сборке); звук SN76496/сэмплы; MC-8123, 8255PPI, dtimer — в CPS1_DEV.
@@ -1213,6 +1219,8 @@ OBJ += $(addprefix $(BUILD)/c1pk_,$(addsuffix .o,$(CPS1_CAP9)))
 OBJ += $(addprefix $(BUILD)/c1pk_,$(addsuffix .o,$(CPS1_TEC)))
 OBJ += $(addprefix $(BUILD)/c1p9_,$(addsuffix .o,$(CPS1_TEC9)))
 OBJ += $(addprefix $(BUILD)/c1pk_,$(addsuffix .o,$(CPS1_ARC2)))
+OBJ += $(addprefix $(BUILD)/c1sea_,$(addsuffix .o,$(CPS1_SEAE)))
+OBJ += $(addprefix $(BUILD)/c1ssc_,$(addsuffix .o,$(CPS1_SSC)))
 OBJ += $(addprefix $(BUILD)/c1d_,$(addsuffix .o,$(CPS1_ARCDD)))
 OBJ += $(addprefix $(BUILD)/c1s_,$(addsuffix .o,$(CPS1_ARCPS)))
 OBJ += $(addprefix $(BUILD)/c1mu_,$(addsuffix .o,$(CPS1_ARCC)))
@@ -1243,6 +1251,8 @@ CPS1_OBJ := $(addprefix $(BUILD)/c1b_,$(addsuffix .o,$(CPS1_BURN))) \
 	$(addprefix $(BUILD)/c1pk_,$(addsuffix .o,$(CPS1_TEC))) \
 	$(addprefix $(BUILD)/c1p9_,$(addsuffix .o,$(CPS1_TEC9))) \
 	$(addprefix $(BUILD)/c1pk_,$(addsuffix .o,$(CPS1_ARC2))) \
+	$(addprefix $(BUILD)/c1sea_,$(addsuffix .o,$(CPS1_SEAE))) \
+	$(addprefix $(BUILD)/c1ssc_,$(addsuffix .o,$(CPS1_SSC))) \
 	$(addprefix $(BUILD)/c1d_,$(addsuffix .o,$(CPS1_ARCDD))) \
 	$(addprefix $(BUILD)/c1s_,$(addsuffix .o,$(CPS1_ARCPS))) \
 	$(addprefix $(BUILD)/c1mu_,$(addsuffix .o,$(CPS1_ARCC))) \
@@ -1465,6 +1475,11 @@ $(BUILD)/c1cpu_s2650.o: $(CPS1)/src/cpu/s2650/s2650.cpp | $(BUILD)
 	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
 # NEC uPD7810: MCU «C-Chip» в Taito (Rainbow Islands и др.). Интерфейс
 # upd7810Init/Run живёт прямо в upd7810.cpp; 7810ops/7810tbl включаются в него.
+# r1866: NEC V60 (Sega System 32). am/op/v60d/v60mem включаются внутрь v60.cpp.
+OBJ += $(BUILD)/c1cpu_v60.o
+$(BUILD)/c1cpu_v60.o: $(CPS1)/src/cpu/v60/v60.cpp | $(BUILD)
+	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -I$(CPS1)/src/cpu/v60 -c -o $@.tmp $<
+	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
 OBJ += $(BUILD)/c1cpu_upd7810.o
 $(BUILD)/c1cpu_upd7810.o: $(CPS1)/src/cpu/upd7810/upd7810.cpp | $(BUILD)
 	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -I$(CPS1)/src/cpu/upd7810 -c -o $@.tmp $<
@@ -1472,7 +1487,7 @@ $(BUILD)/c1cpu_upd7810.o: $(CPS1)/src/cpu/upd7810/upd7810.cpp | $(BUILD)
 # Taito (r1623): d_taitomisc (Rastan, Rainbow Islands, Volfied) + d_bublbobl +
 # d_arkanoid. IC-модули Taito (taito_ic/cchip/tc*) — общие для всех плат этой
 # ветки; звук YM3526 (только bublbobl). CPU: M68K/Z80/M6805 — уже в дереве.
-CPS1_TAI := d_taitomisc d_bublbobl d_arkanoid d_taitosj d_chaknpop d_lkage d_tnzs d_qix d_asuka d_taitof3 taitof3_snd tnzs_prot taito taito_ic cchip pc080sn \
+CPS1_TAI := d_taitomisc d_bublbobl d_arkanoid d_taitosj d_chaknpop d_lkage d_tnzs d_qix d_asuka d_taitof2 d_taitoz d_taitof3 taitof3_snd tnzs_prot taito taito_ic cchip pc080sn \
             pc090oj tc0100scn tc0110pcr tc0140syt tc0150rod tc0180vcu \
             tc0220ioc tc0280grd tc0360pri tc0480scp tc0510nio tc0640fio
 # r1826: Taito F3 — профиль/оптимизация видео в opt-копии
@@ -1545,6 +1560,14 @@ $(BUILD)/c1pk_%.o: $(CPS1)/src/burn/drv/pre90s/%.cpp | $(BUILD)
 	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
 # Technos pst90s (r1853): d_ddragon3, d_wwfwfest (drv/pst90s).
 $(BUILD)/c1p9_%.o: $(CPS1)/src/burn/drv/pst90s/%.cpp | $(BUILD)
+	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<
+	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
+# Sega System E (r1859): d_segae (drv/sega) — отдельно от c1c2_ System C2/24.
+$(BUILD)/c1sea_%.o: $(CPS1)/src/burn/drv/sega/%.cpp | $(BUILD)
+	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<
+	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
+# Sega Super Scaler (r1861): d_hangon/d_outrun (drv/sega).
+$(BUILD)/c1ssc_%.o: $(CPS1)/src/burn/drv/sega/%.cpp | $(BUILD)
 	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@.tmp $<
 	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
 $(BUILD)/c1mu_%.o: $(CPS1)/src/cpu/i8x41/%.cpp | $(BUILD)

@@ -197,6 +197,12 @@ static void run_emulator(const char* sys_id, uint8_t* rom, uint32_t size,
     emu_run_technos(rom, size, sel_name);   // Technos - /roms/technos (r1853)
   else if (strcmp(sys_id, "classics2") == 0)
     emu_run_classics2(rom, size, sel_name); // Classics Vol. 2 - /roms/classics2 (r1855)
+  else if (strcmp(sys_id, "segae") == 0)
+    emu_run_segae(rom, size, sel_name);     // Sega System E - /roms/segae (r1859)
+  else if (strcmp(sys_id, "superscaler") == 0)
+    emu_run_sscaler(rom, size, sel_name);   // Sega Super Scaler - /roms/superscaler (r1861)
+  else if (strcmp(sys_id, "segas32") == 0)
+    emu_run_segas32(rom, size, sel_name);   // Sega System 32 - /roms/segas32 (r1866)
     else if (strcmp(sys_id, "segac2") == 0)
         emu_run_segac2(rom, size, sel_name);    // Sega System C2/24 — /roms/segac2 (r1788)
     else if (strcmp(sys_id, "m92") == 0)
@@ -352,7 +358,8 @@ static int is_arcade_sys(const char* sys_id) {
            strcmp(sys_id, "irem") == 0 || strcmp(sys_id, "atarisy1") == 0 ||
            strcmp(sys_id, "atarisy2") == 0 || strcmp(sys_id, "williams") == 0 ||
            strcmp(sys_id, "capcom") == 0 || strcmp(sys_id, "technos") == 0 ||
-           strcmp(sys_id, "classics2") == 0;
+           strcmp(sys_id, "classics2") == 0 || strcmp(sys_id, "segae") == 0 ||
+           strcmp(sys_id, "superscaler") == 0 || strcmp(sys_id, "segas32") == 0;
 }
 
 static char rom_lc(char c) {
