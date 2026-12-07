@@ -20,7 +20,8 @@ extern int printf(const char* fmt, ...);
 #define MSD_VERBOSE_LOG 1
 #endif
 
-// CBW/CSW буферы и bounce-сектор — uncached для DMA.
+// CBW/CSW буферы и bounce-сектор — в .coherent (write-back, r1206). DMA-видимость
+// обеспечивают usb_cache_clean/invalidate в usb_hc/ohci, а не атрибут MMU.
 static struct usb_msd_cbw g_cbw __attribute__((section(".coherent"), aligned(64)));
 static uint8_t g_csw_buf[13] __attribute__((section(".coherent"), aligned(64)));
 static uint8_t g_bounce[4096] __attribute__((section(".coherent"), aligned(64)));
@@ -67,12 +68,12 @@ int usb_msd_init(struct usb_msd_dev* dev, const uint8_t* cfg, uint32_t cfg_len) 
         uint8_t bType = cfg[pos + 1];
         if (bLen == 0) break;
         if (pos + bLen > cfg_len) break;
-        if (bType == 0x04) {   /* interface */
+        if (bType == 0x04 && bLen >= 9) {   /* interface: поля до iprot (offset 7) */
             uint8_t iclass = cfg[pos + 5];
             uint8_t isub   = cfg[pos + 6];
             uint8_t iprot  = cfg[pos + 7];
             in_msd = (iclass == 0x08 && isub == 0x06 && iprot == 0x50);
-        } else if (bType == 0x05 && in_msd) {   /* endpoint внутри MSD */
+        } else if (bType == 0x05 && in_msd && bLen >= 7) {   /* endpoint внутри MSD */
             uint8_t addr = cfg[pos + 2];
             uint8_t attr = cfg[pos + 3];
             uint16_t mps = (uint16_t)(cfg[pos + 4] | (cfg[pos + 5] << 8));

@@ -1,7 +1,7 @@
 // i2s.c — звуковой слой I2S0 (H3, PCM0) для MAX98357A, 48 кГц стерео 16-бит.
 //
 // АРХИТЕКТУРА (спроектировано заново по железу H3 — даташит + sun4i-i2s.c):
-//   core0 (эмулятор) --i2s_push_sample--> ring (.coherent, uncached)
+//   core0 (эмулятор) --i2s_push_sample--> ring (SRAM A1, r957)
 //   CPU2 (аудио-ядро) --i2s_poll_fill-->  I2S0 TX FIFO (guard TXE_CNT)
 //
 // Принципы (не повторяют старые эксперименты):
@@ -10,8 +10,10 @@
 //   2. CPU2 пишет в FIFO ТОЛЬКО когда TXE_CNT (свободных слов) >= порога —
 //      запись в полный FIFO (корень старого AHB-зависания) исключена.
 //   3. Без DMA и без GIC — оба в истории не работали.
-//   4. Ring и почта — в .coherent (uncached через mmu_mark_uncached) —
-//      видны и core0, и CPU2 без кэш-когерентности.
+//   4. Данные ring, индексы и почта — в SRAM A1 (r929/r957): CPU2 работает
+//      без MMU и видит их напрямую. В .coherent (write-back, mmu_mark_uncached
+//      — намеренный no-op с r1206) остались только g_i2s_ready и параметры
+//      DC-фильтра; их видимость держат SRAM-дубль 0x94 и клампы.
 //
 // Тактовые параметры (из драйвера sun4i-i2s.c, sun8i-h3):
 //   mod_clk = PLL_AUDIO = 24.576 МГц (для 48 кГц);
@@ -220,7 +222,8 @@ static int g_volume_pct = 10;
 static int g_muted = 1;                    /* усилитель выключен до init */
 // S.0: гейт вывода эмуляторов. 0 = i2s_push_sample/i2s_push_block не пишут
 // в ring (тон меню идёт через i2s_push_block_raw — работает всегда).
-// Включается после приёмки тест-тона (i2s_emulators_audio). core0-only, BSS.
+// С r949 i2s_init() включает гейт глобально (тон принят на стенде); значение
+// 0 осталось только как аварийный выключатель. core0-only, BSS.
 static int g_emulators_audio = 0;
 void i2s_emulators_audio(int on) { g_emulators_audio = on ? 1 : 0; }
 // Аудио-диагностика (разовые печати AUDIO-END/DBG-RST/TONE*/NES-AUD/LYNX-AUD и
@@ -652,9 +655,9 @@ int i2s_poll_fill(void) {
         if (take <= 0) break;
         if ((uint32_t)take > (uint32_t)(I2S_FLUSH_BURST - n)) take = I2S_FLUSH_BURST - n;
 
-        // r953: барьер перед чтением данных кольца. Индексы — SRAM, данные —
-        // DRAM; без dmb чтение данных может опередить чтение индекса, и CPU2
-        // берёт устаревшие сэмплы — слышно как хрип/дубль.
+        // r953: барьер перед чтением кольца. Индексы и данные — в SRAM A1;
+        // без dmb чтение данных может опередить чтение индекса, и CPU2 берёт
+        // устаревшие сэмплы — слышно как хрип/дубль.
         __asm volatile("dmb" ::: "memory");
         uint32_t rd = SRAM_RING_RD;
         // DC-блокер (high-pass, однополюсный) — гасит гул/фон тишины
@@ -705,7 +708,9 @@ int i2s_poll_fill(void) {
     return n;
 }
 
-void i2s_flush(void) { i2s_poll_fill(); }
+// r1872: i2s_flush() удалена — она вызывала i2s_poll_fill() с core0, а это
+// нарушает правило «единственный потребитель ring — CPU2». Живой путь —
+// i2s_poll_fill() только из cpu2_audio_entry.
 
 // ---- Почта CPU2 (команды core0) — в SRAM A1 (надёжная межьядерная видимость).
 #define SRAM_AUDIO_CMD (*(volatile uint32_t*)0x000000B8u)  /* core0→CPU2: команда */
@@ -727,7 +732,6 @@ void i2s_audio_poll_cmd(void) {
 void i2s_audio_set_state(int on) { g_audio_state = on ? 1 : 0; }
 void i2s_audio_set_active(int on) { SRAM_AUDIO_ACTIVE = on ? 1 : 0; }  /* r916: флаг «в игре». Ставится core0 в emu_prepare, снимается в emu_audio_stop. ТЕКУЩАЯ РЕАЛИЗАЦИЯ: флаг пишется в SRAM A1, но hot-path CPU2 (i2s_poll_fill) его не читает; при пустом кольце доливаются 4 пары нулей (r1326), underrun при этом считается в статистику (g_stat_underrun) и не маскируется. Первичная диагностика и для будущих слоёв. */
 void i2s_audio_set_beat(uint32_t b) { SRAM_AUDIO_BEAT = b; }
-int  i2s_audio_core_active(void) { return (int)g_audio_state; }
 uint32_t i2s_audio_beat(void) { return SRAM_AUDIO_BEAT; }
 int  i2s_audio_paused(void) { return (int)SRAM_AUDIO_PAUSED; }
 

@@ -701,7 +701,8 @@ _start:
 7:
 
     /* r1009: блок обнуления .ring_buf удалён — секция пустая, кольцо звука
-     * целиком в SRAM A1 (r957, L=0x1000/R=0x3000); меток _ring_buf_* больше нет. */
+     * целиком в SRAM A1 (r1357: L=0x1000..0x4FFF, R=0x5000..0x8FFF);
+     * меток _ring_buf_* больше нет. */
 
     /* C++ static constructors (__init_array) — иначе глобалы вроде
      *   unsigned char *scanlineY = get_address(0x8009)
@@ -909,8 +910,8 @@ cpu1_entry:
 .section .text
 .global cpu2_entry
 cpu2_entry:
-    /* «Почта» в SRAM A1: h3_secondary_start (h3_smp.c) ждёт CPU1_MAGIC
-     * в 0x20 ПОСЛЕ release — записываем тот же magic 0x13579BDF. */
+    /* «Почта» в SRAM A1: h3_secondary_start(cpu=2) (h3_smp.c) ждёт magic
+     * в 0x20 ПОСЛЕ release — записываем 0x13579BDF. У CPU1 своя ячейка 0xC4. */
     mov r2, #0x20
     ldr r3, =0x13579BDF
     str r3, [r2]

@@ -1042,10 +1042,15 @@ static uint32_t create_folders_silent(void) {
     return (uint32_t)created | ((uint32_t)existing << 8) | ((uint32_t)fail << 16);
 }
 
+// r1869: потолок ожидания CPU1 в меню настроек TFT. Если ядро не стартовало
+// или умерло, SET_CMD/событие не придут — core0 не должен висеть вечно.
+#define TFT_SET_TIMEOUT_US 30000000u
+
 // r141: ждём, пока CPU1 пришлёт событие из тача (SET_EV), либо SET_CMD снимется.
 // «Нет события» = -1 (0 — валидный пункт Create folders!). Параллельно
 // опрашиваем клавиатуру: ESC = Back(8), Enter = Continue/CREATE(1).
 static int tft_set_wait_ev(void) {
+    uint32_t t0 = h3_hs_timer_lo_us();
     for (;;) {
         if (SET_CMD != 1) return -1;
         int ev = (int)SET_EV;
@@ -1053,6 +1058,12 @@ static int tft_set_wait_ev(void) {
         int k = usb_input_poll();
         if (k == 41) { SET_EV = (uint32_t)0xFFFFFFFFu; return 8; }   // ESC = Back
         if (k == 40) { SET_EV = (uint32_t)0xFFFFFFFFu; return 1; }   // Enter = Continue/CREATE
+        if ((h3_hs_timer_lo_us() - t0) >= TFT_SET_TIMEOUT_US) {
+            SET_EV = (uint32_t)0xFFFFFFFFu;
+            SET_CMD = 0;
+            printf("TFT: settings event timeout\n");
+            return -1;
+        }
         for (int j = 0; j < 300; j++) udelay(100);
     }
 }
@@ -1061,16 +1072,28 @@ void touch_settings_run(void) {
     SET_EV = (uint32_t)0xFFFFFFFFu;   // r141: нет события (0 = пункт!)
     SET_EPOCH++;                      // перерисовать меню при входе
     SET_CMD = 1;
+    uint32_t t0 = h3_hs_timer_lo_us();
     while (SET_CMD == 1) {
         // r0.417 (M3 аудита): основной цикл ждал только тач-события, ESC
         // опрашивался лишь внутри tft_set_wait_ev — при молчащем таче /
         // зависшем CPU1 core0 застревал навсегда (выхода не было). Теперь
         // ESC с HDMI-клавиатуры тоже выходит (Back), как в tft_set_wait_ev.
+        // r1869: плюс общий потолок бездействия — CPU1 мог не стартовать.
         int k = usb_input_poll();
         if (k == 41) { SET_EV = (uint32_t)0xFFFFFFFFu; SET_CMD = 0; break; }   // ESC = Back
         int ev = (int)SET_EV;
-        if (ev < 0 || ev > 8) { for (int j = 0; j < 300; j++) udelay(100); continue; }
+        if (ev < 0 || ev > 8) {
+            if ((h3_hs_timer_lo_us() - t0) >= TFT_SET_TIMEOUT_US) {
+                SET_EV = (uint32_t)0xFFFFFFFFu;
+                SET_CMD = 0;
+                printf("TFT: settings timeout\n");
+                break;
+            }
+            for (int j = 0; j < 300; j++) udelay(100);
+            continue;
+        }
         SET_EV = (uint32_t)0xFFFFFFFFu;   // взял событие
+        t0 = h3_hs_timer_lo_us();         // событие — отсчёт бездействия заново
         if (ev == 8) { SET_CMD = 0; break; }   // Back
         switch (ev) {
             case 0: {
@@ -1128,5 +1151,6 @@ void touch_settings_run(void) {
             }
         }
         SET_EPOCH++;         // вернулись из действия — перерисовать на TFT
+        t0 = h3_hs_timer_lo_us();
     }
 }

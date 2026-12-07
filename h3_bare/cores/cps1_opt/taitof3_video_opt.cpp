@@ -457,7 +457,8 @@ static void draw_pixel_layer()
 #define NEXT_P					\
 	source += dx;				\
 	dest++;						\
-	pri++;
+	pri++;						\
+	__attribute__((fallthrough));	/* r1872: Duff-машина, переход следующий case */
 
 static void f3_drawgfx(
 		INT32 code,
@@ -1498,6 +1499,10 @@ static void init_alpha_blend_func()
 
 /******************************************************************************/
 
+// r1872: переход к следующему case здесь намеренный (накопление слоёв 0..N),
+// атрибут снимает -Wimplicit-fallthrough для Duff-машин ниже.
+#define F3_FALLTHROUGH __attribute__((fallthrough));
+
 #define GET_PIXMAP_POINTER(pf_num) \
 { \
 	const struct f3_playfield_line_inf *line_tmp=line_t[pf_num]; \
@@ -1549,7 +1554,8 @@ if(cx>=clip_als && cx<clip_ars-1 && !(cx>=clip_bls && cx<clip_brs)) \
 		m_tval=*m_tsrc##pf_num; \
 		if(m_tval&0xf0) \
 			if((*m_dpix_lp[pf_num][m_pval>>4])(clut[(*m_src##pf_num + m_pal_add[pf_num]) & 0x1fff])) {*dsti=m_dval;break;} \
-	}
+	} \
+	F3_FALLTHROUGH \
 
 
 // r1829: номер пропущенных слоёв — параметр шаблона, чтобы switch по нему
@@ -1613,10 +1619,10 @@ static void draw_scanlines_impl(INT32 xsize,INT16 *draw_line_num,
 
 			switch(skip_layer_num)
 			{
-				case 0: GET_PIXMAP_POINTER(0)
-				case 1: GET_PIXMAP_POINTER(1)
-				case 2: GET_PIXMAP_POINTER(2)
-				case 3: GET_PIXMAP_POINTER(3)
+				case 0: GET_PIXMAP_POINTER(0) F3_FALLTHROUGH
+				case 1: GET_PIXMAP_POINTER(1) F3_FALLTHROUGH
+				case 2: GET_PIXMAP_POINTER(2) F3_FALLTHROUGH
+				case 3: GET_PIXMAP_POINTER(3) F3_FALLTHROUGH
 				case 4: GET_PIXMAP_POINTER(4)
 			}
 
@@ -1647,10 +1653,10 @@ static void draw_scanlines_impl(INT32 xsize,INT16 *draw_line_num,
 
 				switch(skip_layer_num)
 				{
-					case 0: CULC_PIXMAP_POINTER(0)
-					case 1: CULC_PIXMAP_POINTER(1)
-					case 2: CULC_PIXMAP_POINTER(2)
-					case 3: CULC_PIXMAP_POINTER(3)
+					case 0: CULC_PIXMAP_POINTER(0) F3_FALLTHROUGH
+					case 1: CULC_PIXMAP_POINTER(1) F3_FALLTHROUGH
+					case 2: CULC_PIXMAP_POINTER(2) F3_FALLTHROUGH
+					case 3: CULC_PIXMAP_POINTER(3) F3_FALLTHROUGH
 					case 4: CULC_PIXMAP_POINTER(4)
 				}
 			}

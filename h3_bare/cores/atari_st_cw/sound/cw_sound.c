@@ -1,8 +1,8 @@
 /* cw_sound.c — генератор YM2149 для Castaway на H3 (r1566)
  *
  * AY8910.c (EMULib) считает частоты/громкости каналов и зовёт Sound().
- * Здесь — квадратная волна 3 тональных каналов + шум, 44100 Гц, и вывод
- * в I2S-кольцо по одному PAL-кадру (50 Гц, 882 пары).
+ * Здесь — квадратная волна 3 тональных каналов + шум, 48000 Гц, и вывод
+ * в I2S-кольцо по одному PAL-кадру (50 Гц, 960 пар).
  */
 #include <stdint.h>
 #include <string.h>
@@ -11,7 +11,7 @@
 #include "cw_sound.h"
 #include "i2s.h"
 
-#define CW_SR        44100u
+#define CW_SR        48000u
 #define CW_CH        6
 #define CW_TONE_CH   3          /* первые 3 канала — тональные */
 #define CW_FRAME_HZ  50u
@@ -55,7 +55,7 @@ void cw_sound_reset(void)
 void cw_sound_render(void)
 {
     static int16_t buf[2 * (CW_SR / 40)];   /* с запасом на 50 Гц */
-    const uint32_t n = CW_SR / CW_FRAME_HZ; /* 882 пары */
+    const uint32_t n = CW_SR / CW_FRAME_HZ; /* 960 пар */
 
     if (!g_ready)
         return;

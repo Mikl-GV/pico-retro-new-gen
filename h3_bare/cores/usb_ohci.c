@@ -404,7 +404,8 @@ int usb_ohci_init(uint32_t base) {
     ohci_regs_t* ohci = (ohci_regs_t*)base;
     extern int uart0_printf(const char* fmt, ...);
 
-    // Пометить когерентную (uncached) область, где лежат ED/TD/HCCA/буферы.
+    // mmu_mark_uncached — намеренный no-op (r1206): ED/TD/HCCA/буферы лежат
+    // в write-back .coherent, видимость держат cache_clean/invalidate ниже.
     // Только один раз на первом порту.
     {
         static int mmu_done = 0;
@@ -896,7 +897,10 @@ static int usb_ohci_bulk(uint32_t base, uint8_t addr, uint8_t ep,
         cache_invalidate((uint32_t)(uintptr_t)in, len);
         uint32_t cbp = td->cbp;
         uint32_t accepted = len;
-        if (cbp != 0 && td->be >= cbp) accepted = td->be - cbp + 1u;
+        // r1875: CBP после IN указывает за последним принятым байтом, BE — конец
+        // буфера. Раньше в лог печатался ОСТАТОК (be-cbp+1), а не принятое.
+        if (cbp != 0 && td->be >= cbp)
+            accepted = len - (td->be - cbp + 1u);
         if (cc == TD_CC_NOERR && accepted != len) {
             uart0_printf("ohci-bulk: short IN got=%u want=%u\n", (unsigned)accepted, (unsigned)len);
             cc = 0x08u;   /* DataUnderrun: BOT recovery на слое выше */

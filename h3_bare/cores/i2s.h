@@ -52,7 +52,7 @@ int  i2s_dc_shift(void);                // r1410: текущий сдвиг ФВ
 int  i2s_dc_is_bypassed(void);          // r1410: текущее состояние bypass DC
 void i2s_volume(int percent);           // громкость 0..100; 0% = PA10(SD)=0 (мьют усилителя)
 int  i2s_volume_pct(void);
-void i2s_emulators_audio(int on);       // S.0: 1 = host-слои пишут в ring (по умолч. 0)
+void i2s_emulators_audio(int on);       // S.0: 1 = host-слои пишут в ring; i2s_init() включает (r949)
 
 // ---- Аудио-диагностика (выключена по умолчанию) ----
 // Разовые печати AUDIO-END/NES-AUD/LYNX-AUD/TONE/TONE-CPU2/DBG-RST и GBA-строки
@@ -62,7 +62,6 @@ int  i2s_audio_diag(void);              // текущее значение фл�
 void i2s_audio_diag_set(int on);        // 1 = печатать диагностику
 
 // ---- Аудио-ядро CPU2 (вызываются из cpu2_entry) ----
-int      i2s_audio_core_active(void);
 uint32_t i2s_audio_beat(void);
 void     i2s_audio_cmd(uint32_t cmd);   // core0 → CPU2 (пауза/резюм)
 void     i2s_audio_poll_cmd(void);      // CPU2: принять команды core0

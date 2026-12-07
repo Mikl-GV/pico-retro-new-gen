@@ -192,8 +192,8 @@ static inline uint16_t tft_swap_rb(uint16_t c) {
 #define TFT_PROBE2 (*(volatile uint32_t*)0x2Cu) // PA21 Y
 #define TFT_PROBE3 (*(volatile uint32_t*)0x30u) // PC3 контроль
 // r118: команды/результат калибровки через SRAM-почту. .coherent между
-// ядрами на этой плате не работает (mmu_mark_uncached не зовётся, если
-// USB не инициализировался) — SRAM A1 не кэшируется ни одним ядром.
+// ядрами не годится: он write-back (mmu_mark_uncached — no-op r1206), а CPU1
+// читает DRAM напрямую. SRAM A1 видна обоим ядрам без кэш-когерентности.
 #define TFT_CMD    (*(volatile uint32_t*)0x34u) // core0→CPU1: 1 = калибровка
 #define TFT_CALOK  (*(volatile uint32_t*)0x38u) // CPU1→core0: 1 = OK
 #define TFT_CALRX  ((volatile uint32_t*)0x3Cu)  // CPU1→core0: rx4[5]

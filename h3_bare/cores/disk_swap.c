@@ -98,11 +98,14 @@ static void sort_list(fat_entry_t *list, int n)
 
 static int wait_key(void)
 {
-    for (;;) {
+    /* r1874: 120 с полной тишины — выход. Раньше при отключённой/мёртвой
+       клавиатуре оверлей висел вечно (тот же класс, что F-01 в settings.c). */
+    for (int idle = 0; idle < 7500; idle++) {
         int k = usb_input_poll();
         if (k) return k;
         udelay(16000);
     }
+    return -1;
 }
 
 static void msg_wait(const char *line)
@@ -136,7 +139,7 @@ static int pick_drive(void)
         fb_flush();
 
         int k = wait_key();
-        if (k == 41) return -1;
+        if (k < 0 || k == 41) return -1;
         if (k == 82) { if (sel > 0) sel--; }
         else if (k == 81) { if (sel < g_ops->drives - 1) sel++; }
         else if (k == 40) return sel;
@@ -208,7 +211,7 @@ static int swap_run(void)
         fb_flush();
 
         int k = wait_key();
-        if (k == 41) return 0;
+        if (k < 0 || k == 41) return 0;
         if (k == 82) {
             if (n > 1) cursor = (cursor == 0) ? n - 1 : cursor - 1;
         } else if (k == 81) {

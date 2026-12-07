@@ -314,6 +314,7 @@ static int parse_dir_entry(const uint8_t* e, fat_entry_t* out, char* lfn, int* l
 
 // ---- чтение директории (кластеры) ----
 static int read_dir(uint32_t cl, fat_entry_t* out, int max) {
+    if (max <= 0) return 0;                               /* r1873: out[0] без ёмкости */
     if (cl < 2 || cl >= 2 + g_total_clusters) return 0;   /* r853: кластер вне тома */
     g_fat_dir_truncated = 0;   /* r1278 (F-05): флаг относится к ЭТОМУ списку */
     int count = 0;
@@ -394,20 +395,24 @@ int fat_init(void) {
             uint32_t tbl_lba = le32(gpthdr + 72); // partition entry array LBA
             uint32_t nentries = le32(gpthdr + 80);
             uint32_t esize = le32(gpthdr + 84);
-            if (esize < 128) esize = 128;
+            if (esize < 128 || esize > 512) esize = 128;  // r1873: off+40 не должен переполнять tbl
             if (nentries > 512) nentries = 512;
             // Читаем таблицу: nentries * esize, читаем по секторам
             uint8_t tbl[512];
             uint32_t base = tbl_lba;
+            uint32_t loaded_sec = 0xFFFFFFFFu;
             for (uint32_t e = 0; e < nentries && part_count < MAX_PART; e++) {
                 uint32_t sec = base + (e * esize) / 512;
-uint32_t off = (e * esize) % 512;
+                uint32_t off = (e * esize) % 512;
             // r0.417 (M7 аудита): запись читается до en[39] (48-бит LBA на
             // offset 32). При битом GPT с esize>473 чтение выходит за конец
             // стекового буфера tbl[512] — обрываем цикл.
             if ((uint32_t)off + 40 > 512) break;
-            if (off == 0) {
+            // r1873: читаем сектор при СМЕНЕ sec, а не только при off==0 —
+            // при esize, не кратном 512, запись лежит в другом секторе.
+            if (sec != loaded_sec) {
                 if (blk_read(sec, tbl) < 0) break;
+                loaded_sec = sec;
             }
                 // Тип GUID — FAT32 / basic data: EBD0A0A2-B9E5-4433-87C0-68B6B72699C7
                 // LBA первое (48 бит) на offset 32 в запись
@@ -449,6 +454,15 @@ uint32_t off = (e * esize) % 512;
         g_num_fats = g_sector[16];
         g_fat_size = le32(g_sector + 36);
         g_root_cluster = rc; g_data_start = ds;
+        // r1873: read_dir() проверяет кластер по g_total_clusters. При первом
+        // вызове fat_init() она ещё 0 → поиск /roms всегда возвращал пустой
+        // список, и раздел выбирался только по номеру (fallback). Считаем
+        // размер тома до чтения корневого каталога.
+        {
+            uint32_t ts = le32(g_sector + 32);
+            g_total_clusters = (ts > ds && g_sec_per_cluster)
+                             ? (ts - ds) / g_sec_per_cluster : 0;
+        }
 
         fat_entry_t* dirs = g_scratch_dir;
         int dn = read_dir(rc, dirs, FAT_MAX_ENTRIES);
@@ -1453,7 +1467,7 @@ int fat_find(const char* dir, const char* name, fat_entry_t* out) {
 
 int fat_read_file(const fat_entry_t* f, uint32_t offset, uint8_t* buf, uint32_t len) {
     if (f->size == 0 || offset >= f->size) return 0;
-    if (offset + len > f->size) len = f->size - offset;
+    if (len > f->size - offset) len = f->size - offset;   /* r1873: без offset+len overflow */
     // r0.365 (H4 аудита): read_chain при ошибке SD возвращает «сколько успели»
     // без признака обрыва — недопрочитанный файл выглядел как успех. Теперь
     // неполное чтение — ошибка: -1, вызывающие могут не запускать ROM.
@@ -1472,7 +1486,7 @@ void fat_stream_init(fat_stream_t* s, const fat_entry_t* f) {
 
 int fat_stream_read(fat_stream_t* s, uint32_t offset, uint8_t* buf, uint32_t len) {
     if (!s || !s->f || s->f->size == 0 || offset >= s->f->size) return 0;
-    if (offset + len > s->f->size) len = s->f->size - offset;
+    if (len > s->f->size - offset) len = s->f->size - offset;  /* r1873: без overflow */
     if (g_sec_per_cluster == 0) return -1;
     const uint32_t cl_size = g_sec_per_cluster * 512u;
     // r1444: назад — только от первого кластера (FAT не ходит назад), вперёд —
@@ -1492,7 +1506,9 @@ int fat_stream_read(fat_stream_t* s, uint32_t offset, uint8_t* buf, uint32_t len
         }
     }
     uint32_t done = 0;
+    uint32_t guard2 = 0, clim2 = chain_guard_limit();  // r1873: защита от цикла в FAT
     while (done < len) {
+        if (guard2++ >= clim2) return -1;
         if (s->cl < 2 || s->cl >= 0x0FFFFFF8) break;
         uint32_t in_cl = offset + done - s->cl_off;
         if (in_cl >= cl_size) {

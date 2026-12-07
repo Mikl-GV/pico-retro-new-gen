@@ -418,7 +418,7 @@ void cw_run(const char *disk_path, uint32_t img_size)
     emulog_field("ST", "machine", "68000 PAL 50 Hz, DRAM %u MB",
                  (unsigned)(memsize >> 20));
     emulog_field("ST", "video", "COL4 320x200 -> 960x600 (DE2 GSU)");
-    emulog_field("ST", "audio", "YM2149 44100 Hz, 882 pairs/frame");
+    emulog_field("ST", "audio", "YM2149 48000 Hz, 960 pairs/frame");
     emulog_field("ST", "init", "OK");
 #ifdef CW_DEBUG
     uart_puts("cw: pc="); uart_print_hex((uint32_t)pc);

@@ -29,7 +29,7 @@
   `fb_clear()/fb_flush()`. Точка входа диспетчера — `emu_run_atari_st_cw`
   (первым `emu_prepare()`, иначе повторный вход ломается — PITFALLS §23).
 - `sound/`: YM2149 (`AY8910.c` из EMULib + `cw_sound.c`): `Loop8910` для
-  огибающей, генерация 44100 Гц в I2S по кадру 50 Гц.
+  огибающей, генерация 48000 Гц в I2S по кадру 50 Гц (960 пар).
 - `cw_input.c`: USB HID → ST scancodes set-1 (`IkbdKeyPress/Release`),
   модификаторы — отдельным байтом отчёта (`usb_kbd_get_mods`); тачпад/тач →
   `IkbdMouseMotion` (дельты + EMA, при отсутствии относительного источника —

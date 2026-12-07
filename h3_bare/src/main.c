@@ -584,7 +584,7 @@ static int rk86_source_dialog(void) {
 
 // Единая строка версии прошивки: показывается в About (HDMI) и на TFT в углу.
 // Обновлять при каждой сборке (совпадает с баннером build:).
- const char g_fw_version[] = "r1867";
+ const char g_fw_version[] = "r1875";
 
 // r1683: CPU1 поднят — хост аркад отдаёт ему конверсию кадра (видеоконвейер),
 // иначе кадр конвертируется на core0 синхронно.
@@ -732,15 +732,11 @@ void main(void) {
     // Пользовательский ремап клавиатуры (из /retro.cfg) — после fat_init
     if (sd_ok) { remap_load(); uart_puts("remap: loaded\n"); }
 
-    // r704 (R1 аудита): .coherent помечаем uncached ДО i2s_init(). i2s_init
-    // пишет в coherent-shadow (pa_dat_request → g_pa_shadow) и применяет его;
-    // если это происходит ПОКА секция кэшируемая (U-Boot flat 1MB write-back),
-    // dirty-строка shadow может не дойти до DRAM, и CPU2 (читает DRAM напрямую)
-    // при подъёме не увидит PA10=1 (SD-усилитель молчит до первого обращения).
-    // mmu_mark_uncached инвалидирует TLB, но НЕ чистит D-cache — поэтому
-    // переключение атрибута обязано произойти ДО первой записи в .coherent.
-    // (Историю r124/r0.198 см. ниже у старта CPU1 — там оставлен только
-    // запуск ядер; сам вызов перенесён сюда.)
+    // r704/r1206: .coherent остаётся write-back (mmu_mark_uncached — намеренный
+    // no-op: NC-маппинг ломал OHCI). Вызов оставлен как историческая точка и
+    // документирует, что атрибут НЕ меняется; когерентность держат явные
+    // cache_clean/invalidate. Перед i2s_init ниже чистим dirty-строки секции,
+    // чтобы CPU2 (читает DRAM напрямую) увидел начальные значения.
     extern void mmu_mark_uncached(uint32_t addr);
     extern unsigned char libh3_coherent_region[];
     // r1203: дорисовки карты DRAM здесь БОЛЬШЕ НЕТ. Причина прошлых Data Abort
@@ -748,16 +744,12 @@ void main(void) {
     // в LPAE) — не «дыры» в карте, а затёртые стеком L1-таблицы U-Boot'а
     // (0x5FFF1000/0x5FFF2000 лежат под стеком 0x60000000). Теперь startup.S
     // копирует L0+L1 в 0x4A40C000.. и карта целая на всём диапазоне DRAM.
-    // Оставляем только пометку .coherent как non-cacheable (DMA OHCI + CPU2).
+    // mmu_mark_uncached — no-op (r1206); .coherent остаётся write-back.
     mmu_mark_uncached((uint32_t)libh3_coherent_region);
 
-    // r735 (FIX «act0/0 beat+0»): mmu_mark_uncached инвалидирует TLB, но НЕ
-    // чистит D-cache. Если какая-то строка .coherent ПОПАЛА в D-cache ДО
-    // переключения атрибута (например g_audio_state/g_audio_beat читались
-    // при раннем старте/stb), core0 продолжит читать stale-значение из кэша,
-    // хотя память стала uncached — получаем «state=0, beat+0» при живом CPU2.
-    // Clean+invalidate всего окна выкидывает pre-закэшированные строки, чтобы
-    // следующие доступы шли напрямую в DRAM (где CPU2 реально пишет).
+    // r735: явный clean+invalidate всего окна .coherent. Нужен не из-за смены
+    // атрибута (её нет), а чтобы выкинуть возможные dirty-строки, записанные
+    // до этой точки, и отдать CPU2 актуальные значения в DRAM.
     {
         extern unsigned char _coherent_start[];
         extern unsigned char _coherent_end[];

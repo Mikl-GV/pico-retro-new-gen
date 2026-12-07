@@ -1494,6 +1494,9 @@ CPS1_TAI := d_taitomisc d_bublbobl d_arkanoid d_taitosj d_chaknpop d_lkage d_tnz
 # (h3_bare/cores/cps1_opt/taitof3_video_opt.cpp); вендор не правится.
 # Откат: `make F3_OPT=0` (после смены флага — make clean).
 F3_OPT ?= 1
+# r1868: perf-логи аркадного хоста (FPS/run/draw/snd) — только для диагностики,
+# в релизе 0. Включение: make ARC_PERF=1 (после смены — clean или touch host).
+ARC_PERF ?= 0
 ifeq ($(F3_OPT),1)
 CPS1_TAI += taitof3_video
 $(BUILD)/c1ta_taitof3_video.o: $(TOP)h3_bare/cores/cps1_opt/taitof3_video_opt.cpp | $(BUILD)
@@ -1689,7 +1692,7 @@ $(BUILD)/c1ads_%.o: $(CPS1)/src/cpu/adsp2100/%.cpp | $(BUILD)
 	$(CXX) $(CPS1_CXXFLAGS) -O3 $(CPS1_INC) -c -o $@.tmp $<
 	$(TOP)h3_bare/cores/cps1_rename.sh $@.tmp && mv $@.tmp $@
 $(BUILD)/cps1_host.o: $(TOP)h3_bare/cores/cps1_host.cpp | $(BUILD)
-	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -c -o $@ $<
+	$(CXX) $(CPS1_CXXFLAGS) $(CPS1_INC) -DARC_PERF_LOG=$(ARC_PERF) -c -o $@ $<
 .PHONY: cps1-obj
 cps1-obj: $(CPS1_OBJ)
 

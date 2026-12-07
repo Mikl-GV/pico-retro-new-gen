@@ -336,6 +336,7 @@ static void a2600_render_tia_to_fb(void) {
 static uint32_t a26_rs_phase = 0;   // непрерывна между кадрами
 
 static uint32_t a26_resample(const int16_t* in, uint32_t nin, int16_t* out) {
+    if (!nin) return 0;           // r1872: пустой фрагмент — не делить на ноль в ph %= nin
     uint32_t ph = a26_rs_phase;   // непрерывная 16.16-фаза входного потока
     uint32_t o = 0;
     while (o < A26_RS_MAX_OUT) {
