@@ -7,7 +7,7 @@ Bare-metal мультисистемный эмулятор для Orange Pi Lite
 Sega-геймпад 6-button / кнопочный пад (PCF8574, I2C). Звук — вывод I2S0/CPU2
 (48 кГц стерео, MAX98357A); синтез в ядрах сохранён.
 
-Версия прошивки: **r1875** (`g_fw_version` и строка `build:` в `h3_bare/src/main.c`).
+Версия прошивки: **r1888** (`g_fw_version` и строка `build:` в `h3_bare/src/main.c`).
 
 ## Системы (статус из `h3_bare/cores/systems.h`)
 
@@ -16,7 +16,7 @@ Sega-геймпад 6-button / кнопочный пад (PCF8574, I2C). Зву�
 | Портативные | Game Boy / GBC, Game Gear, GBA (mGBA), Atari Lynx, Neo Geo Pocket / Color |
 | Консоли | Atari 2600, Atari 5200, Atari 7800, Master System, NES / Famicom (Dendy), ColecoVision, PC Engine / TurboGrafx (HuCard), SNES, Mega Drive / Genesis, Sega 32X, GCE Vectrex |
 | Аркады (FinalBurn Neo) | CPS-1, CPS-2, NEOGEO / MVS, Sega System 16, Sega System 32, Toaplan 1 (68K), Cave (68K), Namco, Taito, Data East, Psikyo PS3, Midway T-unit, Irem M72, Konami 68000, Irem M92/M107, Sega System C2/24, Sega System 1/Zaxxon, Arcade (классика), FB Neo (сводный) |
-| Компьютеры | ZX Spectrum (Fuse), MSX / MSX2 (fMSX, BIOS вшиты), Atari 8-bit (400/800/XL/XE), Amstrad CPC (Caprice32), Commodore 64 (Frodo, BIOS вшиты), Commodore Amiga (UAE4All/Cyclone, Kickstart 1.3 вшит), Apple II+ (POM2, Applesoft ROM вшиты, .dsk/.do/.po/.nib/.woz, r1388), БК-0010/0011М (ROM вшиты), Радио-86РК (монитор вшит), Atari Portfolio (BIOS вшит, builtin), МС 1504 (BIOS PK300 вшит), Enterprise 64/128 (ep128emu, BIOS вшиты, автозагрузка START, r1356), PC/XT-286 (pico-286, BIOS/VBIOS вшиты, диск — образ флоппи/HDD потоком, MS-DOS 5 + Volkov Commander на стенде, r1459) |
+| Компьютеры | ZX Spectrum (Fuse), MSX / MSX2 (fMSX, BIOS вшиты), Atari 8-bit (400/800/XL/XE), Amstrad CPC (Caprice32), Commodore 64 (Frodo, BIOS вшиты), Commodore Amiga (UAE4All/Cyclone, Kickstart 1.3 вшит), Apple II+ (POM2, Applesoft ROM вшиты, .dsk/.do/.po/.nib/.woz, r1388), БК-0010/0011М (ROM вшиты), Радио-86РК (монитор вшит), Электроника УКНЦ (МС-0511, порт UKNCBTL: ROM монитора вшит, кадр 640×288, .dsk 800 КБ, несистемные образы через вшитый RT-11, r1888), Atari Portfolio (BIOS вшит, builtin), МС 1504 (BIOS PK300 вшит), Enterprise 64/128 (ep128emu, BIOS вшиты, автозагрузка START, r1356), PC/XT-286 (pico-286, BIOS/VBIOS вшиты, диск — образ флоппи/HDD потоком, MS-DOS 5 + Volkov Commander на стенде, r1459) |
 
 Не поддерживается (технические ограничения): CPS3, Model 1/2, Namco System 11/12,
 CD-системы, Saturn, Jaguar/3DO, N64 — причины и бюджет в `docs/ROADMAP.md`.
@@ -115,6 +115,7 @@ F12 там не действует.
 - `docs/BUILD.md` — сборка (Linux/Windows) и флаги
 - `docs/ARCADE_PLAN.md` — аркадные системы: анализ и план по системам
 - `docs/ROM_PLAN.md` — поддержка ROM: покрытие, этапы, каталог сето́в
+- `docs/IMPROVEMENT_OUTLOOK.md` — перспективные системы и активация читов
 - `docs/AUDIO.md` — звук I2S0/CPU2: пособие, стратегия, план
 - `docs/AVATTO_I8_PRO.md` — USB-донгл Avatto i8 Pro
 - `docs/HANDHELD_QUAKE.md` — порт и формат Handheld Quake

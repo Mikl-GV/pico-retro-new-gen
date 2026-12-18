@@ -315,6 +315,28 @@ include $(TOP)h3_bare/cores/bk/bk_rules.mk
 $(BUILD)/bk_host.o: $(TOP)h3_bare/cores/bk_host.c | $(BUILD)
 	$(CC) $(BKFLAGS) $(BK_INC) $(INCLUDES) -c -o $@ $<
 
+# ---- Электроника МС-0511 (УКНЦ), порт UKNCBTL (LGPLv3) ----
+# Ядро — emubase из ukncbtl-wasm (портативная ветка без Win32/Qt).
+# Отличия H3: диски в RAM (Floppy.cpp), IDE-заглушка (uknc_hard_stub.cpp),
+# ROM монитора вшит (uknc_rom.h), кадр 640×288 -> 800×600 (4:3) в uknc_host.cpp.
+UKNC_ROOT := $(TOP)h3_bare/cores/uknc
+UKNC_REL := Board.cpp Floppy.cpp Memory.cpp Processor.cpp
+UKNC_OBJ := $(foreach f,$(UKNC_REL),$(BUILD)/uknc_$(f:.cpp=.o))
+OBJ += $(UKNC_OBJ) $(BUILD)/uknc_uknc_hard_stub.o $(BUILD)/uknc_host.o
+UKNC_INC := -I$(UKNC_ROOT)
+# r1880: ядро использует type punning/переполнения как BK; Windows/MSVC-порт
+# рассчитывает на signed char, а ARM GCC по умолчанию делает char unsigned —
+# без -fsigned-char CPU остаётся в HALT/DCLO и видео не инициализируется.
+UKNC_CXXFLAGS := $(CXXFLAGS) -fno-strict-aliasing -fwrapv -fsigned-char
+$(BUILD)/uknc_%.o: $(UKNC_ROOT)/emubase/%.cpp | $(BUILD)
+	$(CXX) $(UKNC_CXXFLAGS) $(UKNC_INC) $(INCLUDES) -c -o $@ $<
+$(BUILD)/uknc_uknc_hard_stub.o: $(UKNC_ROOT)/uknc_hard_stub.cpp | $(BUILD)
+	$(CXX) $(UKNC_CXXFLAGS) $(UKNC_INC) $(INCLUDES) -c -o $@ $<
+# r1884/r1887: uknc_host.cpp включает uknc_sysdisk.h (вшитый RT-11, 76 800 Б =
+# 15 дорожек; STARTS.COM с DK=MZ1) для несистемных образов.
+$(BUILD)/uknc_host.o: $(TOP)h3_bare/cores/uknc_host.cpp $(UKNC_ROOT)/uknc_sysdisk.h | $(BUILD)
+	$(CXX) $(UKNC_CXXFLAGS) $(UKNC_INC) $(INCLUDES) -c -o $@ $<
+
 # Vectrex (vecx)
 VECX := $(TOP)h3_bare/cores/vecx
 VECX_INC := -I$(VECX)

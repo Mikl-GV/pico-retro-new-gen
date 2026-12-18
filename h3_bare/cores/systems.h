@@ -147,6 +147,10 @@ SYS_DIR("williams", "Williams (Arcade)", "williams", ARCADE, READY),
     SYS_DIR("radio86rk", "Radio-86RK", "radio86rk", COMPUTER, READY),
     SYS_DIR("atarist", "Atari ST", "atarist", COMPUTER, READY),
     SYS_BUILTIN("bk0010", "BK-0010/0011M",       COMPUTER, READY),
+    // r1876: Электроника МС-0511 (УКНЦ) — порт UKNCBTL (LGPLv3), два
+    // К1801ВМ2, кадр 640×288, .dsk 800 КБ. r1888: проверено на стенде (меню,
+    // автозагрузка, несистемные образы через вшитый RT-11, ввод) — READY.
+    SYS_DIR("uknc", "Elektronika UKNC", "uknc", COMPUTER, READY),
     SYS_BUILTIN("portfolio", "Atari Portfolio",  COMPUTER, READY),
     SYS_BUILTIN("ms1504",  "MS 1504",                     COMPUTER, READY),
     // r1412: IBM PC/XT-286 — ядро pico-286 (h3_bare/cores/pxt, чистый C).

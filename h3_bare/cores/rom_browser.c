@@ -157,6 +157,8 @@ static void run_emulator(const char* sys_id, uint8_t* rom, uint32_t size,
         emu_run_fuse(rom, size, sel_name);
     else if (strcmp(sys_id, "bk0010") == 0)
         emu_run_bk(rom, size, sel_name);
+    else if (strcmp(sys_id, "uknc") == 0)
+        emu_run_uknc(rom, size, sel_name);
     else if (strcmp(sys_id, "ms1504") == 0)
         emu_run_ms1504(rom, size, sel_name);
     else if (strcmp(sys_id, "cps1") == 0)
@@ -329,17 +331,36 @@ static int apple2_file_visible(const char* name) {
             strcmp(e, "woz") == 0);
 }
 
+// r1876: UKNC — только образы дискет/картриджей. .zip с играми не прячем
+// в ядро: распаковка пока не сделана, host монтирует только готовый .dsk.
+static int uknc_file_visible(const char* name) {
+    const char* dot = 0;
+    for (const char* p = name; *p; p++)
+        if (*p == '.') dot = p;
+    if (!dot) return 0;
+    char e[4] = { 0 };
+    for (int i = 0; i < 3 && dot[1 + i]; i++) {
+        char c = dot[1 + i];
+        if (c >= 'A' && c <= 'Z') c = (char)(c + 32);
+        e[i] = c;
+    }
+    return (strcmp(e, "dsk") == 0 || strcmp(e, "img") == 0 ||
+            strcmp(e, "rom") == 0 || strcmp(e, "bin") == 0);
+}
+
 // Единая точка листинга: fat_list + фильтр по системе (r1356).
 static int list_dir_filtered(const char* path, const char* sys_id, fat_entry_t* list) {
     int n = fat_list(path, list, FAT_MAX_ENTRIES);
     int is_ep = (strcmp(sys_id, "enterprise") == 0);
     int is_a2 = (strcmp(sys_id, "apple2") == 0);
-    if (!is_ep && !is_a2) return n;
+    int is_uk = (strcmp(sys_id, "uknc") == 0);
+    if (!is_ep && !is_a2 && !is_uk) return n;
     int w = 0;
     for (int i = 0; i < n; i++) {
         if ((list[i].attr & 0x10) ||
             (is_ep ? ep_file_visible(list[i].name)
-                   : apple2_file_visible(list[i].name)))
+                   : is_a2 ? apple2_file_visible(list[i].name)
+                           : uknc_file_visible(list[i].name)))
             list[w++] = list[i];
     }
     return w;

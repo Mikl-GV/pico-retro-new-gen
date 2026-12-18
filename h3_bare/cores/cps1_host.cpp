@@ -975,6 +975,8 @@ static int g_wil     = 0;    // r1840: Williams 6809 (defender/joust/robotron)
 static int g_cap9    = 0;    // r1851: Capcom pre90s (1942/1943/gng/...)
 static int s_wil_manual = 0; // r1849: Auto Up / Manual Down — защёлка (PORT_TOGGLE)
 static int s_wil_service_prev = 0;
+static int s_wil_frames = 0;     // r1885: счётчик кадров для авто-Advance
+static int s_wil_adv_frames = 0; // r1885: остаток импульса Advance
 static int g_m92     = 0;    // активен Irem M92/M107 (hook/inthunt/rtypeleo, r1793)
 static int g_kon     = 0;    // активен Konami 68000 (tmnt/xmen/simpsons/vendetta/gijoe, r1787)
 static int g_tec     = 0;    // r1853: активен Technos (ddragon/wwf, HARDWARE_TECHNOS)
@@ -1269,9 +1271,17 @@ static void nam_write_input(const HostPad* p1, const HostPad* p2)
                 if (pl == 0) {
                     if (pressed && !s_wil_service_prev) s_wil_manual ^= 1;
                     s_wil_service_prev = pressed;
+                    // r1885: свежий NVRAM — Williams показывает «FACTORY
+                    // SETTINGS RESTORED» и ждёт Advance (diag/slot 13).
+                    // Через 5 с после старта один раз жмём Advance (8 кадров),
+                    // чтобы выйти в аттракт без сервисной панели.
+                    s_wil_frames++;
+                    if (s_wil_frames == 300) s_wil_adv_frames = 8;
+                    if (s_wil_adv_frames > 0) s_wil_adv_frames--;
                 }
                 if (s == 12)      *dst[pl][s] = (pl == 0) ? s_wil_manual : 0;
-                else if (s == 13) *dst[pl][s] = hp[pl]->kick3 ? 1 : 0;
+                else if (s == 13) *dst[pl][s] = (hp[pl]->kick3 ||
+                                                 (pl == 0 && s_wil_adv_frames > 0)) ? 1 : 0;
                 else if (s >= 14) *dst[pl][s] = 0;
                 else              *dst[pl][s] = v[s] ? 1 : 0;
             } else {
@@ -2680,6 +2690,8 @@ void emu_run_williams(const uint8_t* rom, uint32_t size, const char* rom_name)
     /* r1849: новая игра — режим Auto Up (защёлка Manual Down сброшена). */
     s_wil_manual = 0;
     s_wil_service_prev = 0;
+    s_wil_frames = 0;
+    s_wil_adv_frames = 0;
     run_cps("/roms/williams", rom, size, rom_name);
 }
 

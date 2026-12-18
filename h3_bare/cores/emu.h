@@ -126,6 +126,7 @@ void emu_run_coleco(const uint8_t* rom, uint32_t size, const char* rom_name);
 void emu_run_pce(const uint8_t* rom, uint32_t size, const char* rom_name);
 void emu_run_fuse(const uint8_t* rom, uint32_t size, const char* rom_name);
 void emu_run_bk(const uint8_t* rom, uint32_t size, const char* rom_name);
+void emu_run_uknc(const uint8_t* rom, uint32_t size, const char* rom_name);
 void emu_run_cps1(const uint8_t* rom, uint32_t size, const char* rom_name);
 void emu_run_ms1504(const uint8_t* rom, uint32_t size, const char* rom_name);
 void emu_run_pxt(const uint8_t* rom, uint32_t size, const char* rom_name);       // r1412: IBM PC/XT-286
