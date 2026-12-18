@@ -95,22 +95,24 @@
 | Irem M92/M107 | `roms/m92` | 7 | 7 | `uccops`, `gunforc2`, `majtitl2`, `thndblst` |
 | Sega System C2/24 | `roms/segac2` | 4 | 4 | — |
 | Sega System 1/Zaxxon | `roms/segasys1` | 3 | 3 | `zaxxon`, `myhero`, `wboy`, `choplift` и др. |
-| Namco | `roms/namco` | 22 | 22 | — |
-| Taito | `roms/taito` | 8 | 8 | + `dondokod`, `chasehq`, `aquajack` (F2/Z, r1864) |
+| Namco | `roms/namco` | 34 | 34 | + `valkyrie` (System 2, r1889) |
+| Taito | `roms/taito` | 32 | 32 | + `dondokod`, `chasehq`, `aquajack` (F2/Z, r1864); `growl`, `liquidk`, `thundfox`, `deadconx`, `ninjak` (F2, r1889) |
 | Arcade (классика) | `roms/arcade` | 5 | 5 | + `ccastles` (r1859) |
 | Sega System E | `roms/segae` | 1 | 1 | `fantzn2` (r1859) |
 | Sega Super Scaler | `roms/superscaler` | 3 | 3 | `hangon`, `outrun`, `shangon` (r1862) |
 | Sega System 32 | `roms/segas32` | 4 | 4 | `ga2`, `radm`, `spidman`, `sonic` (r1866) |
-| FB Neo (сводный) | `roms/fbneo` | 333 | 25 | остальные — чужие платы; 25 — дубли перенесённых систем |
+| Atari vector | `roms/atarivec` | 5 | 5 | `tempest`, `starwars`, `bzone`, `asteroid`, `astdelux` (r1890) |
+| FB Neo (сводный) | `roms/fbneo` | 333 | 156 | остальные — чужие платы; среди 156 много дублей перенесённых систем |
 
 Важно: у отсутствующих наборов **нет исходников драйверов** в `cores/cps1/src`
 (проверено по символам `BurnDrv*`), поэтому «добавить в driverlist» недостаточно —
 нужен вендоринг файлов драйвера и, возможно, новых CPU/устройств.
 
-`roms/fbneo`: 25 поддержанных — это в основном дубли `segasys`/`irem`/`toaplan`/
-`cave`/`midway` (`altbeast`, `astorm`, `rtype`, `mk`, `mk2`, `mazinger` и т.д.).
-Остальные 308 наборов в браузере видны, но запускаться не будут — стоит либо
-фильтровать список по `driverlist`, либо убрать их с SD.
+`roms/fbneo`: 156 наборов совпадают по имени с драйверами `driverlist.h` — это в
+основном дубли `segasys`/`irem`/`toaplan`/`cave`/`midway`/`cps` и др.
+(`altbeast`, `astorm`, `rtype`, `mk`, `mk2`, `mazinger` и т.д.). Остальные
+наборы в браузере видны, но запускаться не будут — стоит либо фильтровать список
+по `driverlist`, либо убрать их с SD.
 
 ### 2.3 Память
 
@@ -435,7 +437,10 @@
 | 20 | Sega System E (+ Crystal Castles в Arcade 1) | `d_segae` (`fantzn2`), `d_ccastles`; меню `/roms/segae`, флаг `g_sea`, правило `c1sea_`, `x2212` (r1859); мап-фикс `diag` (r1860) | стенд: 2 сета — **проверено, ОК** (2026-12-04) |
 | 21 | Sega Super Scaler | `d_hangon`, `d_outrun` (`hangon`, `outrun`, `shangon`); меню `/roms/superscaler`, флаг `g_ssc`, правило `c1ssc_` (r1862), `diag` → T (r1863); `enduror` — нет 3 файлов | стенд: 3 сета — **проверено, ОК** (2026-12-04) |
 | 22 | Taito F2/Z (`d_taitof2`, `d_taitoz`) | `dondokod`, `chasehq`, `aquajack`; пункт «Taito» `/roms/taito`, слой `tc*`/`taito_ic` от F3 (r1864), C не даёт Tilt (r1865) | стенд: 3 сета — **проверено, ОК** (2026-12-04) |
-| 23 | Sega System 32 | `d_segas32` (`ga2`, `radm`, `spidman`, `sonic`); меню `/roms/segas32`, флаг `g_s32`, V60 + multipcm, динамика 416↔320 (r1866), `diag` → T (r1867); `dbz/dbz2` — нет ROM | стенд: ждёт проверки |
+| 23 | Sega System 32 | `d_segas32` (`ga2`, `radm`, `spidman`, `sonic`); меню `/roms/segas32`, флаг `g_s32`, V60 + multipcm, динамика 416↔320 (r1866), `diag` → T (r1867); `dbz/dbz2` — нет ROM | стенд: **проверено, ОК** (2026-12-18) |
+| 24 | Добор Taito F2 + Valkyrie | `growl`, `liquidk`, `thundfox`, `deadconx`, `ninjak` (Taito F2) и `valkyrie` (Namco System 2) — регистрация в `driverlist.h`, ROM в `/roms/taito` и `/roms/namco` (r1889); `.nv` в хосте необязателен | стенд: **проверено, ОК** (2026-12-18) |
+| 25 | Atari vector | `d_tempest`, `d_starwars`, `d_bzone`, `d_asteroids` + AVG/DVG/mathbox/vector (r1890); меню `/roms/atarivec`, кадр 512×384; r1891 — `res_check()` не рескейлит в 640×480; r1892 — аналог Star Wars/Tempest в `nam_write_input` | стенд: **проверено, ОК** (2026-12-18) |
+| 26 | Pang/Buster Bros + Snow Bros | `d_mitchell` (`bbros`) и `d_hyperpac` (`snowbros`, r1893); меню `/roms/classics2`, `g_arc2` включает `MISC_POST90S`; CRC ROM сходятся | стенд: **проверено, ОК** (2026-12-18) |
 
 ## 8. Риски и открытые вопросы
 

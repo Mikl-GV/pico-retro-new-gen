@@ -559,10 +559,10 @@ L=0x1000..0x4FFF, R=0x5000..0x8FFF.
 |-------|------------|
 | 0x00000000..0x0000BFFF | **SRAM A1** (48 КБ, вне кэшей): трамплин secondary CPU `0x0..0x13`; one-shot-гейт абортов `0x18`; SMP-magic CPU2 `0x20`, CPU1 `0xC4`; статус CPU1 `0x24`, CPU2 `0x90`; пробы `0x28..0x30`; SRAM-почта калибровки/кнопок/настроек `0x34..0x8C`; A2600 diff `0x70`; флаг «игра активна» `0x74`; готовность/кольцо/флаги звука `0x94..0xC0`; diag исключений `0x880..0x8A8`; TTBR0 загрузчика `0x8B0`; кольцо L `0x1000..0x4FFF`, R `0x5000..0x8FFF`; видео-почта CPU1 `0x9000..0x9024` (выключена с r1694); MMU/ACTLR/счётчики CPU1 `0x9040..0x9070` |
 | 0x40000000 | Образ (подряд): `.text` → `.init_array` → `.rodata` → `.ARM.extab/.exidx` → `.data` → `.bss` → бесплатный хвост; `.noinit_fbn` (r1191) закреплён на 0x54000000 (см. ниже) |
-| 0x40000000..0x40FF0A40 | `.text` + init_array (0xFF0A14, r1888); векторы `_vectors`=0x40000000 |
-| 0x40FF0A40..0x4169B9A8 | `.rodata` (0x6AAF68, r1888) — внутри вшиты Kickstart 1.3 и Workbench 1.3 (`puae_kick13_rom`, `puae_wb13_adf`), BIOS/шрифты ядер, `kSysDisk` УКНЦ 0x412167C8 (0x12C00) |
-| 0x416A1CF0..0x41C8212C | `.data` (0x5E043C, r1888; копируется из образа; перед ним `.ARM.extab/.exidx` 0x4169B9A8..0x416A1CF0) |
-| 0x41C83000..0x44BF96A8 | `.bss` (`_bstart1.._bend1`, 0x2F766A8 ≈ 47.4 МиБ, обнуляется в `startup.S`; r1544 — `ms1504_scr` в `.noinit_fbn`; r1545 — GW-буферы в `.noinit_fbn`; r1876/1877 — UKNC; r1882 — `s_fb640` в `.rgb_hi`; r1888 — зазор до ZIP_BUF_BIG 0x44C00000 ≈ 26 КБ) |
+| 0x40000000..0x410016F4 | `.text` + init_array (0x10016F4, r1893); векторы `_vectors`=0x40000000 |
+| 0x41001700..0x416B2388 | `.rodata` (0x6B0C88, r1893) — внутри вшиты Kickstart 1.3 и Workbench 1.3 (`puae_kick13_rom`, `puae_wb13_adf`), BIOS/шрифты ядер, `kSysDisk` УКНЦ 0x4122ac58 (0x12C00) |
+| 0x416B86D0..0x41C99584 | `.data` (0x5E0EB4, r1893; копируется из образа; перед ним `.ARM.extab/.exidx` 0x416B2388..0x416B86D0) |
+| 0x41C9A000..0x44BD96A8 | `.bss` (`_bstart1.._bend1`, 0x2F3F6A8 ≈ 47.3 МиБ, обнуляется в `startup.S`; r1544 — `ms1504_scr` в `.noinit_fbn`; r1545 — GW-буферы в `.noinit_fbn`; r1876/1877 — UKNC; r1882 — `s_fb640` в `.rgb_hi`; r1890 — `g_rot_buf` 448×256 (−224 КБ), зазор до ZIP_BUF_BIG 0x44C00000 ≈ 154 КБ) |
 | 0x4A400000..0x4A402A40 | `.libh3_coherent` (DMA-структуры OHCI; NC перевод — no-op r1206). L1-копии LPAE: 0x4A40C000 (L0) + 0x4A410000..0x4A420000 (L1 ×4) |
 | 0x4A420000..0x4A620000 | `.swap_buf` (2 МБ, NOLOAD, r1363) — общий буфер hot-swap дискет `cores/disk_swap.c`; заполняется из файла перед вставкой, `ASSERT` — до `.gb_heap` |
 | 0x4A700000..0x4BF00000 | `_gb_heap_start.._gb_heap_end` — bump-пул кучи **24 МБ** (все ядра; `malloc/free` из `gameboy_stubs.c` в том же пуле) |
@@ -579,16 +579,16 @@ L=0x1000..0x4FFF, R=0x5000..0x8FFF.
 | 0x5FF00000..0x5FF04000 | стеки исключений core0 |
 | 0x60000000 | SVC-стек core0 (растёт вниз) |
 
-Пересечений нет. `_hend` — конец ОБРАЗА сразу после `.bss` (0x44BF96A8 на r1888),
+Пересечений нет. `_hend` — конец ОБРАЗА сразу после `.bss` (0x44BD96A8 на r1893),
 не граница кучи и не конец DRAM (r1278, см. `h3_bare/platform/linker.ld`);
 `.coherent`, `_menu_arena` и framebuffer'ы —
 фиксированные адреса вне образа. Проверка адресов: `nm build/h3_bare.elf`,
 `arm-none-eabi-size build/h3_bare.elf`, `arm-none-eabi-readelf -lW`.
 **Числа-размеры плавают с составом прошивки:** актуальные адреса/размеры —
 `docs/ARCHITECTURE.md` §2; проверка — `arm-none-eabi-readelf -SW build/h3_bare.elf`
-и `nm -S`. На r1888: `.text` 0xFF0A14, `.rodata` 0x6AAF68, `.data` 0x5E043C,
-`.bss` 0x2F766A8, `.noinit_fbn` 0x7F43900, `.rgb_hi` 0x2E2000;
-образ `h3_bare.bin` = 29 892 908 Б.
+и `nm -S`. На r1893: `.text` 0x10016F4, `.rodata` 0x6B0C88, `.data` 0x5E0EB4,
+`.bss` 0x2F3F6A8, `.noinit_fbn` 0x7F43900, `.rgb_hi` 0x2E2000;
+образ `h3_bare.bin` = 29 988 228 Б.
 Ядро 68000 — только Musashi (Cyclone удалён в r1767), флагов выбора ядра нет.
 Рендер Sega — отдельный слой `cores/cps1_opt/sys16_gfx_opt.cpp`; звук аркад —
 адаптивный ресемплер `host_audio_push()` в `cps1_host.cpp`.
@@ -755,14 +755,14 @@ NEON включается в `startup.S` до C-кода. **Данные кол�
 
 ## Карта памяти и правила размещения
 
-# MEMORY — карта памяти и правила размещения (актуально r1888)
+# MEMORY — карта памяти и правила размещения (актуально r1893)
 
 > Источник истины по адресам: `linker.ld` + `nm/readelf build/h3_bare.elf`.
-> Таблицы DRAM пересняты на r1888:
-> `.text` = 0x40000000, размер 0xFF0A14; `.rodata` = 0x40FF0A40, 0x6AAF68;
-> `.data` = 0x416A1CF0, 0x5E043C; `.bss` = 0x41C83000..0x44BF96A8
-> (0x2F766A8 ≈ 47.4 МиБ), `_bstart1`=0x41C83000, `_bend1`=`_hend`=0x44BF96A8,
-> `_coherent_end`=0x4A402A40, `h3_bare.bin` = 29 892 908 Б (r1888, +УКНЦ).
+> Таблицы DRAM пересняты на r1893:
+> `.text` = 0x40000000, размер 0x10016F4; `.rodata` = 0x41001700, 0x6B0C88;
+> `.data` = 0x416B86D0, 0x5E0EB4; `.bss` = 0x41C9A000..0x44BD96A8
+> (0x2F3F6A8 ≈ 47.3 МиБ), `_bstart1`=0x41C9A000, `_bend1`=`_hend`=0x44BD96A8,
+> `_coherent_end`=0x4A402A40, `h3_bare.bin` = 29 988 228 Б (r1893, Pang/Snow Bros).
 > Cyclone/cz80 удалены в r1767 — отдельных сборок ядра 68000/Z80 нет.
 > При изменении состава секций — обновлять этот файл.
 > Правила безопасной работы с MMU — `docs/PITFALLS.md`; модель памяти —
@@ -787,15 +787,15 @@ NEON включается в `startup.S` до C-кода. **Данные кол�
 
 ---
 
-### 2. DRAM: разделы образа (linker.ld, `readelf/nm` r1888)
+### 2. DRAM: разделы образа (linker.ld, `readelf/nm` r1893)
 
 | Диапазон | Размер | Секция | Что это |
 |---|---|---|---|
-| `0x40000000..0x40FF02DC` | ≈15.9 МБ | `.text` | код + init_array, векторы `_vectors`=0x40000000 |
-| `0x40FF0300..0x416885E8` | ≈6.6 МБ | `.rodata` | константы, вшитые BIOS/шрифты ядер |
-| `0x4168E930..0x41C6ED6C` | ≈5.9 МБ | `.data` | инициализированные данные; внутри Kickstart 1.3 (`puae_kick13_rom`) и Workbench 1.3 (`puae_wb13_adf`); адреса плавают с порядком объектов — сверять `nm` |
-| `0x41C6F000..0x44BE56A8` | ≈47.4 МиБ | `.bss` | `_bstart1`=`0x41C6F000`, `_bend1`=`_hend`=`0x44BE56A8` (r1882; растёт с ядрами — всегда сверять `nm`); внутри: `tft_fb`=0x41CAA4A0 (0x4B000), `vx_fb`=0x42B67628 (0x42108), `g_hdd_stream`=0x439083C0 |
-| `_bend1`..`0x44C00000` | 0x19958 (≈102 КБ) | **свободно** | от конца `.bss` до ZIP_BUF_BIG; при запуске аркад зона перекрывается ZIP_BUF_BIG (`0x44C00000..0x4A400000`, ≤88 МБ). Запас меньше 256 КБ — новые буферы сюда не ставить без `ASSERT` |
+| `0x40000000..0x410016F4` | ≈16.0 МБ | `.text` | код + init_array (0x10016F4, r1893), векторы `_vectors`=0x40000000 |
+| `0x41001700..0x416B2388` | ≈6.7 МБ | `.rodata` | константы, вшитые BIOS/шрифты ядер |
+| `0x416B86D0..0x41C99584` | ≈5.9 МБ | `.data` | инициализированные данные; внутри Kickstart 1.3 (`puae_kick13_rom`) и Workbench 1.3 (`puae_wb13_adf`); адреса плавают с порядком объектов — сверять `nm` |
+| `0x41C9A000..0x44BD96A8` | ≈47.3 МиБ | `.bss` | `_bstart1`=`0x41C9A000`, `_bend1`=`_hend`=`0x44BD96A8` (r1893; растёт с ядрами — всегда сверять `nm`); внутри: `tft_fb`=0x41CEB4A0 (0x4B000), `vx_fb`=0x42BB0680 (0x42108), `g_hdd_stream`=0x43951420 |
+| `_bend1`..`0x44C00000` | 0x26958 (≈154 КБ) | **свободно** | от конца `.bss` до ZIP_BUF_BIG; при запуске аркад зона перекрывается ZIP_BUF_BIG (`0x44C00000..0x4A400000`, ≤88 МБ). Запас меньше 256 КБ — новые буферы сюда не ставить без `ASSERT` |
 | `0x4A400000..0x4A402A40` | 10816 Б | `.libh3_coherent` | `_coherent_start`=`0x4A400000`, `_coherent_end`=`0x4A402A40` (r1870; внутри `g_mbr` 0x4A402300) |
 | `0x4A402A40..0x4A40C000` | ≈37.5 КБ | **свободно** | под таблицы/буферы (занято guard-маркерами r1245: 128 Б) |
 | `0x4A40C000..0x4A410000` | 4 КБ | **L0-таблица (LPAE)** | копия, `TTBR0` указывает сюда (r1202) |
@@ -1188,11 +1188,11 @@ arm-none-eabi-readelf -SW build/h3_bare.elf    # размеры/адреса с�
 arm-none-eabi-nm build/h3_bare.elf | grep -E "_bstart1|_bend1|_gb_heap|_coherent|_menu_arena|_hend"
 ```
 
-Эталонные значения r1888 (снято с `arm-none-eabi-nm -S -n build/h3_bare.elf`):
-`_bstart1=0x41C83000`, `_bend1=0x44BF96A8`, `_gb_heap_start=0x4A700000`,
+Эталонные значения r1893 (снято с `arm-none-eabi-nm -S -n build/h3_bare.elf`):
+`_bstart1=0x41C9A000`, `_bend1=0x44BD96A8`, `_gb_heap_start=0x4A700000`,
 `_gb_heap_end=0x4BF00000`, `_coherent_start=0x4A400000`,
 `_coherent_end=0x4A402A40`, `_rgb_hi_end=0x532E2000`, `_menu_arena=0x4F000000`,
-`_hend=0x44BF96A8`; `kSysDisk`=0x412167C8 (0x12C00, вшитый RT-11 УКНЦ).
+`_hend=0x44BD96A8`; `kSysDisk`=0x4122ac58 (0x12C00, вшитый RT-11 УКНЦ).
 `s_fb640` УКНЦ (r1882, 640×288 RGB565, 0x5A000) — в `.rgb_hi`: 0x53000000.
 `pool_mem` (FBNeo) = 0x55343900 (size 0x06C00000, 108 МБ), конец 0x5BF43900;
 перед ним (0x54000000..0x55343900) лежат 32-битные кадровые буферы систем.

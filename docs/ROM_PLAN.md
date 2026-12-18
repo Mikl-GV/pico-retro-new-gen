@@ -1,4 +1,4 @@
-# ROM_PLAN — поддержка ROM-сетов аркад (r1802)
+# ROM_PLAN — поддержка ROM-сетов аркад (актуально r1893)
 
 > Источник истины по составу: `h3_bare/cores/systems.h` (меню), `driverlist.h`
 > (доступные драйверы), `Makefile` (что собрано), `cps1_host.cpp` (каталог
@@ -19,7 +19,7 @@
   драйвером, но не имеющий дампа, не блокирует запуск.
 - Родительские сеты (`DRV_PARENT`) кладутся рядом с клоном в ту же папку.
 
-## 2. Покрытие на r1802
+## 2. Покрытие (сводка; обновлено r1893)
 
 | Система | Каталог | zip | С драйвером | Примечание |
 |---|---|---:|---:|---|
@@ -33,18 +33,19 @@
 | Data East DEC0 | `dataeast` | 18 | 18 | +13 сето́в (r1803–r1813); DECO32 отложена (ARM) |
 | Irem M72 | `irem` | 8 | 8 | +`nspirit` (r1803) |
 | Midway T-unit | `midway` | 3 | 3 | +`nbajamte` (r1803) |
-| Namco | `namco` | 33 | 33 | +10 (r1803) |
+| Namco | `namco` | 34 | 34 | +10 (r1803); +`valkyrie` (System 2, r1889) |
 | Konami | `konami` | 9 | 9 | +3 (r1803) |
 | Technos | `technos` | 7 | 7 | +7 (r1854) |
-| Classics Vol. 2 | `classics2` | 6 | 6 | +6 (r1855) |
-| Taito | `taito` | 27 | 27 | +Taito SJ…F3 (r1814–r1823), включая 9 сето́в F3; +3 F2/Z (r1864) |
+| Classics Vol. 2 | `classics2` | 8 | 8 | +6 (r1855); +`bbros`, `snowbros` (r1893) |
+| Taito | `taito` | 32 | 32 | +Taito SJ…F3 (r1814–r1823), включая 9 сето́в F3; +3 F2/Z (r1864); +5 F2 (`growl`, `liquidk`, `thundfox`, `deadconx`, `ninjak`, r1889) |
 | Sega System C2/24 | `segac2` | 5 | 5 | +`sonicfgt` (r1803) |
 | Sega System 1/Zaxxon | `segasys1` | 9 | 9 | +6 (r1801) |
 | Arcade | `arcade` | 5 | 5 | + `ccastles` (r1859) |
 | Sega System E | `segae` | 1 | 1 | +1 (r1859) |
 | Sega Super Scaler | `superscaler` | 3 | 3 | +3 (r1862) |
 | Sega System 32 | `segas32` | 4 | 4 | +4 (r1866); `dbz`/`dbz2` нет |
-| **Итого** | | **333** | **332** | без драйвера только `mmatrix` |
+| Atari Vector | `atarivec` | 5 | 5 | `tempest`, `starwars`, `bzone`, `asteroid`, `astdelux` (r1890) |
+| **Итого** | | | | сводный каталог `roms/fbneo` — 333 zip (156 совпадают с драйверами); актуальные числа по папкам сверять с диском и `driverlist.h` |
 
 ## 3. Собраны, но не в меню (0; закрыто в r1803)
 
@@ -55,7 +56,7 @@ Konami (`blswhstl`, `punkshot2`, `tmnt2pj` → `konami`), T-unit (`nbajamte` →
 `midway`), M72 (`nspirit` → `irem`), DEC0 (`slyspy` → `dataeast`), C2
 (`sonicfgt` → `segac2`).
 
-## 4. Остаток `roms/fbneo` (263 без драйверов)
+## 4. Остаток `roms/fbneo` (срез r1802; актуально r1889: 333 zip, 156 с драйверами)
 
 | Категория | Сетов | Что нужно |
 |---|---:|---|
@@ -117,8 +118,9 @@ Capcom pre90s сделана в r1851: `1942`, `1943`, `1943kai`, `gng`, `comman
 Сгенерировано из папки `roms/fbneo` сверкой с драйверами прошивки
 и каталогом MAME/FBNeo (mame2003-plus).
 
-В `roms/fbneo` сейчас **339** сетов; драйвер в прошивке имеют только `batrider`
-и `bgaregga`.
+В `roms/fbneo` сейчас **333** сета (на r1889); по имени с драйверами
+`driverlist.h` совпадают 156 (включая дубли перенесённых систем). Раздел 8 —
+исторический журнал импорта; актуальный состав — раздел 2 и `driverlist.h`.
 
 _Обновление r0.388:_ из fbneo вынесены поддерживаемые сеты:
 - **Sega System 16/18** → `/roms/segasys` (shinobi, goldnaxe, altbeast, fantzone, astorm, shdancer…);

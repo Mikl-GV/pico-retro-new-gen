@@ -1,4 +1,93 @@
-# HANDOVER — текущее состояние (r1888)
+# HANDOVER — текущее состояние (r1893)
+
+## r1893 — Pang/Buster Bros (`bbros`) и Snow Bros (`snowbros`) в Classics Vol. 2
+
+- `d_mitchell.cpp` уже был в дереве, но не в `Makefile`; добавлен в `CPS1_CAP`.
+  `d_hyperpac.cpp` вендорён из эталона FBNeo в `drv/pst90s/` (Snow Bros + прочие
+  игры Toaplan; порт-патчей нет), добавлен в `CPS1_TEC9` (правило `c1p9_`).
+  Для обоих объектов включены `-ffunction-sections -fdata-sections` — лишние
+  игры отбрасывает `--gc-sections`. Зависимости уже в сборке: `YM2413`, `MSM6295`,
+  `YM2151` (`CPS1_SND`), `YM3812` (`CPS1_SND3`), `timer` (`CPS1_BURN`), Musashi/Z80.
+- `driverlist.h`: `BurnDrvBbros`, `BurnDrvSnowbros`. `cps1_host.cpp`: `g_arc2`
+  теперь включает `HARDWARE_MISC_POST90S` (Snow Bros помечен POST90S, иначе
+  уходил в Namco-ветку `g_nam` с переворотом полярности); каталог `/roms/classics2`,
+  ветка кадра `CL2`, `nam_write_input` и DIP-умолчания работают без изменений.
+- ROM: `/roms/classics2/bbros.zip` — 9 файлов, CRC совпадают с `BbrosRomDesc`;
+  `/roms/classics2/snowbros.zip` — 4 файла, CRC совпадают с `SnowbrosRomDesc`.
+- Сборка r1893: `linkcheck: OK`, образ **29 988 228 Б**, `r1893` в бинарнике;
+  `.text` 0x10016F4, `.rodata` 0x6B0C88, `.data` 0x5E0EB4, `.bss` 0x2F3F6A8
+  (0x41C9A000..0x44BD96A8), зазор до ZIP_BUF_BIG ≈154 КБ (0x26958).
+- **Стенд: проверено, ОК** (2026-12-18) — `bbros`, `snowbros` (экран, ввод, звук).
+
+## r1892 — Atari vector: аналоговый ввод (Star Wars yoke / Tempest spinner)
+
+- Причина «управление не везде работает»: в `nam_write_input` ветка записи
+  относительных осей была только для `g_atari || g_wil`; для `g_vec`
+  указатели `ax/ay` (Star Wars `P1 Stick X/Y` → `DrvAnalogPort0/1`)
+  оставались незаполненными — прицел Star Wars не двигался.
+- r1892: добавлена ветка `g_vec`: `ax/ay` пишутся дельтой `0x400` (~4 px/кадр
+  для `BurnGunMakeInputs`), `an` (Tempest `P1 Spinner` → `Analog[0]`) —
+  `ARC_PADDLE_STEP`. Остальные векторные игры (Battlezone/Asteroids) цифровые.
+- Сборка r1892: `linkcheck: OK`, образ **29 962 540 Б**, `r1892` в бинарнике.
+- **Стенд: проверено, ОК** (2026-12-18) — Tempest, Star Wars, Battlezone,
+  Asteroids, Asteroids Deluxe.
+
+## r1891 — Atari vector: убран vector_rescale 640×480 из res_check
+
+- Причина «несколько одинаковых картинок, сжато по ширине, через строку»:
+  у Star Wars, Battlezone/Asteroids `res_check()` видел высоту 384 вместо 480 и
+  вызывал `vector_rescale(640,480)`. Он через `GenericTilesSetClipRaw` менял
+  `nScreenWidth/nScreenHeight` на 640×480 и переаллоцировал `pBitmap` под
+  640×480, а хост читал 512×384 со страйдом 512 → строки «ехали» и кадр
+  тайлился/сжимался.
+- Порт-патч r1891: `res_check()` в `d_starwars.cpp`, `d_bzone.cpp`,
+  `d_asteroids.cpp` возвращает 0 (как в `d_tempest.cpp` с r1890) — внутренний
+  кадр жёстко 512×384.
+- Сборка r1891: `linkcheck: OK`, образ **29 962 476 Б**, `r1891` в бинарнике;
+  `.text` 0xFFDE84, остальные секции/адреса как r1890.
+- **Стенд: проверено, ОК** (2026-12-18).
+
+## r1890 — Atari vector: Tempest, Star Wars, Battlezone, Asteroids, Asteroids Deluxe
+
+- Вендоринг из эталона FBNeo: `drv/pre90s/d_tempest.cpp`, `d_starwars.cpp`,
+  `d_bzone.cpp`, `d_asteroids.cpp`; `devices/avgdvg.{cpp,h}`,
+  `devices/mathbox.{cpp,h}`; `snd/asteroids|bzone|redbaron|llander.{cpp,h}`;
+  уже бывшие в дереве `vector.{cpp,h}`.
+- `Makefile`: группы `CPS1_VEC` (`c1pk_`), `vector`, `avgdvg`, `mathbox`,
+  `asteroids/bzone/redbaron/llander`; для новых объектов включены
+  `-ffunction-sections -fdata-sections` (gc-секции, иначе `.bss` вылезал за
+  0x44C00000).
+- `driverlist.h`: `BurnDrvTempest`, `BurnDrvStarwars`, `BurnDrvBzone`,
+  `BurnDrvAsteroid`, `BurnDrvAstdelux`; `systems.h`: `atarivec` — «Atari
+  Vector», папка `/roms/atarivec`; меню/`rom_browser.c`/`emu.h`/`cps1_host.cpp`.
+- `cps1_host.cpp`: `g_root_atarivec`/`g_vec`; `BurnDrvSetVisibleSize(512,384)`
+  до `BurnDrvInit` (векторный кадр 512×384 влезает в `g_frame`); `g_rot_buf`
+  уменьшен до 448×256 (освободило 224 КБ `.bss`); `tag = VEC`.
+- `d_tempest.cpp` (порт-патч): `res_check()` возвращает 0 — фиксированный кадр
+  512×384 вместо динамического рескейла 640/1024/….
+- ROM: `/roms/atarivec` — `tempest` 14/14, `starwars` 13/13, `bzone` 16/16,
+  `asteroid` 5/5, `astdelux` 7/7 (сверено с дескрипторами).
+- Сборка r1890 (чистая, после `.h`): `linkcheck: OK`, образ **29 962 476 Б**,
+  `r1890` в бинарнике; `_bend1`=0x44BD36A8.
+- **Стенд: проверено, ОК** (2026-12-18) — `tempest`, `starwars`, `bzone`,
+  `asteroid`, `astdelux`.
+
+## r1889 — Taito F2: Growl, Liquid Kids, Thunder Fox, Dead Connection, The Ninja Kids; Namco System 2: Valkyrie
+
+- `driverlist.h`: добавлены `BurnDrvGrowl`, `BurnDrvLiquidk`, `BurnDrvThundfox`,
+  `BurnDrvDeadconx`, `BurnDrvNinjak` (Taito F2) и `BurnDrvValkyrie` (Namco
+  System 2, папка `/roms/namco`); ROM-сеты скопированы в `/roms/taito` и
+  `/roms/namco`. Имена/размеры файлов с дескрипторами сходятся; у `valkyrie.zip`
+  нет эталонного `valkyrie.nv`.
+- `cps1_host.cpp`: `.nv` (эталонная NVRAM) больше не обязателен в ROM-сете:
+  `check_romset` его не требует, а `host_ext_load_rom` при отсутствии отдаёт
+  0xFF-область (драйвер сам инициализирует EEPROM). Без этого Valkyrie падала
+  на `MISSING valkyrie.nv`.
+- Сборка r1889 (чистая, после правки `.h`): `linkcheck: OK`, образ
+  **29 893 132 Б**, `r1889` в бинарнике; `.text` 0xFF0ACC, `.rodata` 0x6AAF88,
+  `.data` 0x5E043C, `.bss` 0x2F766A8 (адреса `.bss` не изменились).
+- **Стенд: проверено, ОК** (2026-12-18) — `growl`, `liquidk`, `thundfox`,
+  `deadconx`, `ninjak`, `valkyrie`.
 
 ## r1888 — УКНЦ переведён в READY (стенд: запуск ОК)
 
@@ -296,7 +385,7 @@
   в `cps1_host.o` и печать раз в 120 кадров: `FPS: … (us) run=… draw=… snd=…`
   (run — BurnDrvFrame, draw — рендер+флеш, snd — микширование).
 - Сборка r1868 — **диагностическая** (29 723 596 Б, `linkcheck: OK`); в релизе
-  `ARC_PERF` вернуть 0 и пересобрать. Ждём строки PERF с System 32.
+  `ARC_PERF` = 0 (`Makefile`). Стенд System 32 принят (2026-12-18).
 
 ## r1867 — System 32: Z больше не жмёт Service Mode
 
@@ -304,7 +393,7 @@
   а он жмётся кнопкой A (Z). Фикс r1860/r1863 расширен на `g_s32`: `diag` =
   Service (T), service3/4 = 0. Qix/Taito не затронуты.
 - Сборка: **29 722 508 Б**, `linkcheck: OK`, `r1867` в образе.
-- Ждёт стенда: Z — только игра, T — Service Mode/Service.
+- **Стенд: проверено, ОК** (2026-12-18): Z — только игра, T — Service Mode/Service.
 
 ## r1866 — P8 Sega System 32: GA2, Rad Mobile, Spider-Man, Sonic (`/roms/segas32`)
 
@@ -322,7 +411,8 @@
 - ROM: `ga2`, `radm`, `spidman`, `sonic` (4 сета). **`dbz`/`dbz2` в ROM-наборе нет**,
   а у FBNeo `d025cfc` их символов тоже нет (единственный DBZ — `dbzvrvs`, его zip отсутствует).
 - Сборка: **29 722 508 Б**, `linkcheck: OK`, `r1866` в образе.
-- Ждёт стенда: экран/ввод/звук 4 сето́в (sonic — подтверждение в 416, затем 320).
+- **Стенд: проверено, ОК** (2026-12-18) — 4 сета (`ga2`, `radm`, `spidman`,
+  `sonic`): экран, ввод, звук.
 
 ## r1865 — Taito: C больше не даёт Tilt/сброс
 

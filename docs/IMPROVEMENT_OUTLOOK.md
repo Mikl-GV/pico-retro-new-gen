@@ -1,4 +1,4 @@
-# IMPROVEMENT_OUTLOOK — перспективы развития (2026-12-09)
+# IMPROVEMENT_OUTLOOK — перспективы развития (2026-12-09; обновлено r1889, 2026-12-18)
 
 Документ-перспектива, а не план работ: что ещё имеет смысл добавить в
 pico-retro-new-gen, исходя из железа H3, уже собранных CPU-ядер, вендора
@@ -8,7 +8,7 @@ FBNeo и фактических ROM-наборов. Оценки трудоём�
 
 ## 1. Что уже есть (точка отсчёта)
 
-- 60 систем в `h3_bare/cores/systems.h`, один bare-metal бинарник, HDMI-меню,
+- 59 систем в `h3_bare/cores/systems.h`, один bare-metal бинарник, HDMI-меню,
   TFT, SD/FAT32, USB-клавиатура и пады, I2S0/CPU2, WiFi/FTP.
 - Аркады — подмножество FBNeo на общем хосте `cps1_host.cpp`; вендор закреплён
   на `d025cfc`, 68000 — Musashi, Z80 — MAME; оптимизированные слои Sega и
@@ -18,8 +18,11 @@ FBNeo и фактических ROM-наборов. Оценки трудоём�
   uae4all, atari800, ep128emu, pico-286, Agat/Apple II.
 - Свежий релиз-аудит r1868–r1875 закрыт: таймауты, мёртвый `i2s_flush`,
   ложные комментарии, поиск `/roms` в FAT, GPT, USB-дескрипторы, fallthrough.
-- Открытые долги: System 32 не держит 60 fps (P8), Taito F3 приостановлена,
-  читы выключены с r500.
+- Состояние r1890: System 32 проверена на стенде (2026-12-18); УКНЦ переведён
+  в READY (r1888); Taito F2 (5 игр) и Valkyrie — стенд ОК (2026-12-18); Atari
+  vector (Tempest, Star Wars, Battlezone, Asteroids, Asteroids Deluxe) добавлен
+  в r1890, стенд ОК (2026-12-18). Открытые долги: Taito F3 приостановлена, читы
+  выключены с r500.
 
 ## 2. Бюджет железа и правила отбора
 
@@ -41,13 +44,13 @@ FBNeo и фактических ROM-наборов. Оценки трудоём�
 
 | Что | Факт | Что сделать |
 |---|---|---|
-| Taito F2: `growl`, `liquidk`, `thundfox`, `deadconx`, `ninjak` | `d_taitof2` уже компилируется, ROM-сеты лежат в `roms/fbneo` | `extern`/`pDriver` в `driverlist.h`, перенос zip в `/roms/taito`, проверка DIP (4-игровые сеты пойдут на 2 игрока) |
-| Namco System 2: `valkyrie` | `d_namcos2` (opt) компилируется, ROM есть; System 2 уже поддержана пунктом «Namco» | регистрация + прохождение кадра 288×224 |
-| Pang / Buster Bros (`bbros`) | `d_mitchell` лежит в вендоре, но не в `Makefile`; Z80 + YM2413 + MSM6295; ROM есть | собрать объект, зарегистрировать, отнести к `classics2` (флаг `MISC_PRE90S`) |
-| Snow Bros. 1 (`snowbros`) | ROM есть, драйвера `d_snowbros.cpp` в дереве нет | вендоринг одного файла из эталона, 68K/Z80/OKI уже есть |
+| Taito F2: `growl`, `liquidk`, `thundfox`, `deadconx`, `ninjak` | **сделано r1889**: зарегистрированы, ROM в `/roms/taito` | стенд: ОК (2026-12-18) |
+| Namco System 2: `valkyrie` | **сделано r1889**: зарегистрирована, ROM в `/roms/namco`, кадр 224×288 | стенд: ОК (2026-12-18) |
+| Pang / Buster Bros (`bbros`) | **сделано r1893**: `d_mitchell` в `CPS1_CAP`, драйвер в `driverlist.h`, ROM в `/roms/classics2`; Z80 + YM2413 + MSM6295 | стенд: ОК (2026-12-18) |
+| Snow Bros. 1 (`snowbros`) | **сделано r1893**: `d_hyperpac` из эталона (`CPS1_TEC9`, gc-секции), `g_arc2` включает `MISC_POST90S`; ROM в `/roms/classics2` | стенд: ОК (2026-12-18) |
 
-Ожидаемый результат: 7–8 игр без нового CPU и без риска для работающих
-систем. Это лучший первый шаг после релиза r1875.
+Taito F2 и Valkyrie сделаны в r1889 (стенд OK 2026-12-18); Pang и Snow Bros —
+сделаны в r1893 (стенд ОК 2026-12-18).
 
 ## 4. Новые аркадные семейства
 
@@ -56,7 +59,7 @@ FBNeo и фактических ROM-наборов. Оценки трудоём�
 
 | Семейство | Примеры | Железо | ROM на SD | Цена | Комментарий |
 |---|---|---|---|---|---|
-| Atari vector | Tempest, Star Wars, Asteroids Deluxe, Battlezone | 6502 + DVG | `tempest`, `starwars`, `astdelux`, `bzone`, `asteroid` | средняя | Векторный рендер новый, но опыт `vecx` переносим; 5 культовых игр |
+| Atari vector | Tempest, Star Wars, Asteroids Deluxe, Battlezone | 6502 + DVG | `tempest`, `starwars`, `astdelux`, `bzone`, `asteroid` | средняя | **сделано r1890, стенд ОК** (2026-12-18); векторный рендер FBNeo (`vector/avgdvg`), 5 игр |
 | Atari Games + Slapstic | Gauntlet, Xybots, Klax, Smash TV, Rampart, Blasteroids, Pit-Fighter | M68010 (Musashi умеет) + Slapstic + растр | `gauntlet2p`, `gaunt22p`, `xybots`, `klax`, `smashtv`, `rampart2p`, `blstroid`, `pitfight`, `shollow` | средняя-высокая | Gauntlet — сильная co-op фича; нужна эмуляция Slapstic и растрового видео |
 | Bally Midway MCR | Spy Hunter, Tapper, Rampage | Z80 + собственный видеоконтроллер | `spyhunt`, `spyhunt2`, `tapper`, `rampage` | средняя | Отдельный видеослой; звук AY/OKI |
 | Gottlieb / Stern | Q*bert; Berzerk | 6502 + VDP; Z80 | `qbert`; `berzerk` | низкая-средняя | По одному сету, хорошие «витринные» классики |
@@ -98,10 +101,10 @@ CPU `s2650` уже в дереве, но её non-commercial лицензия т
 | BBC Micro / Electron | BeebEm/MAME | 6502 2 МГц + 6845 | ROM'ы нужны | средняя |
 | Amstrad PCW | Joyce/MAME | Z80 + 6845 | ROM'ы нужны | средняя; папка `/roms/pcw` уже создана |
 | Sharp X68000 | px68k (libretro) | 68000 10 МГц + custom | IPLROM нужен | высокая; вероятно borderline по кадру |
-| Электроника UKNC | UKNCBTL (LGPLv3), порт | K1801VM2 (PDP-11) | ROM монитора вшит | **начато r1876**; статус IN_PROGRESS до стенда |
+| Электроника UKNC | UKNCBTL (LGPLv3), порт | K1801VM2 (PDP-11) | ROM монитора вшит | **READY r1888** (стенд r1887: запуск ОК) |
 
-Приоритет: ZX81 → PC-88 → VIC-20/Plus4 → Mac Plus. UKNC уже начат (r1876,
-ядро UKNCBTL); Mac Plus — по-прежнему «проект на месяц».
+Приоритет: ZX81 → PC-88 → VIC-20/Plus4 → Mac Plus. UKNC готов (r1888);
+Mac Plus — по-прежнему «проект на месяц».
 
 ## 7. Что не потянем (подтверждено бюджетом)
 
@@ -214,15 +217,15 @@ CPU `s2650` уже в дереве, но её non-commercial лицензия т
 
 | Приоритет | Что | Почему |
 |---|---|---|
-| 1 | Taito F2 (5 игр) + Valkyrie | Драйверы собраны, ROM есть, стенд — одна сессия |
+| 1 | Taito F2 (5 игр) + Valkyrie | **сделано r1889**, стенд ОК (2026-12-18) |
 | 2 | Читы P1–P2 | Код и форматы уже есть; возвращает давно обещанную функцию |
-| 3 | Pang + Snow Bros. 1 | Малый вендоринг, две культовые игры |
-| 4 | Atari vector | Новая визуальная ниша, 5 хитов, опыт vecx |
+| 3 | Pang + Snow Bros. 1 | **сделано r1893, стенд ОК** (2026-12-18) |
+| 4 | Atari vector | **сделано r1890, стенд ОК** (2026-12-18) |
 | 5 | Supervision / WonderSwan / Virtual Boy | Ядра без BIOS, дешёвый вход в новые платформы |
 | 6 | Atari Games / MCR | Кооператив и классика, но средняя-высокая цена |
 | 7 | ZX81 / PC-88 / VIC-20 | Компьютерная линия, средняя цена |
-| 8 | Mac Plus | Большой отдельный проект; UKNC уже в работе (r1876) |
-| — | System 32 (P8) | Сначала закрыть текущий перф-долг, потом тяжёлые семьи |
+| 8 | Mac Plus | Большой отдельный проект; UKNC готов (r1888) |
+| — | System 32 (P8) | Закрыт на стенде (2026-12-18) |
 | — | Taito F3 | Не трогать до завершения линии M62/M72 (решение r1830) |
 
 ## 10. Источники (проверено 2026-12-09)

@@ -1148,10 +1148,10 @@ SEGAC2_OPT ?= 1
 # Откат: `make M92_OPT=0` (после смены флага — make clean).
 M92_OPT ?= 1
 
-CPS1_BURN  := burn burn_bitmap burn_gun burn_led burn_memory burn_pal burn_sha1 burn_shift burn_sound cheat debug_track hiscore load tilemap_generic tiles_generic timer
-CPS1_CAP   := cps cps2_crpt cps_config cps_draw cps_mem cps_obj cps_pal cps_run cps_rw cps_scr cpsr cpsrd cpst ctv d_cps1 d_cps2 fcrash_snd kabuki ps ps_m ps_z qs qs_c qs_z sf2mdt_snd
-CPS1_DEV   := eeprom i2ceeprom timekpr resnet nmk112 watchdog taito_m68705 mc8123 8255ppi dtimer 6821pia mb87078 atariic atarimo atarijsa slapstic x2212
-CPS1_SND   := burn_ym2151 burn_ym2203 msm5205 msm6295 samples dac segapcm upd7759 burn_ym2413 burn_ym2612 rf5c68 pokey tms5220 hc55516 vlm5030 multipcm
+CPS1_BURN  := burn burn_bitmap burn_gun burn_led burn_memory burn_pal burn_sha1 burn_shift burn_sound cheat debug_track hiscore load tilemap_generic tiles_generic timer vector
+CPS1_CAP   := cps cps2_crpt cps_config cps_draw cps_mem cps_obj cps_pal cps_run cps_rw cps_scr cpsr cpsrd cpst ctv d_cps1 d_cps2 fcrash_snd kabuki ps ps_m ps_z qs qs_c qs_z sf2mdt_snd d_mitchell
+CPS1_DEV   := eeprom i2ceeprom timekpr resnet nmk112 watchdog taito_m68705 mc8123 8255ppi dtimer 6821pia mb87078 atariic atarimo atarijsa slapstic x2212 avgdvg mathbox
+CPS1_SND   := burn_ym2151 burn_ym2203 msm5205 msm6295 samples dac segapcm upd7759 burn_ym2413 burn_ym2612 rf5c68 pokey tms5220 hc55516 vlm5030 multipcm asteroids bzone redbaron llander
 CPS1_SNDC  := fm ym2151 fmopl ym2413 ym2612 ay8910
 CPS1_Z80   := z80 z80ctc z80daisy z80pio
 # Midway T-unit (r1660): драйвер + звук DCS (MK2) на ADSP2100.
@@ -1188,11 +1188,14 @@ CPS1_M92S := iremga20
 # (pst90s/d_wwfwfest). CPU 6809/HD6309/68000/Z80/6502, звук YM2151+MSM6295/
 # MSM5205/AY8910 — всё в дереве. ROM-каталог /roms/technos.
 CPS1_TEC  := d_ddragon d_chinagat d_bogeyman d_wwfsstar
-CPS1_TEC9 := d_ddragon3 d_wwfwfest
+# r1893: d_hyperpac (pst90s) — Snow Bros; правило c1p9_ общее с Technos.
+CPS1_TEC9 := d_ddragon3 d_wwfwfest d_hyperpac
 # r1855: Classics Vol. 2 (pre90s): Rygar (d_tecmo), Solomon's Key (d_solomon),
 # Ninja Kid II (d_ninjakd2), Punch-Out!! (d_punchout), Popeye (d_popeye),
 # Mr. Do! (d_mrdo). CPU Z80/M6502 — в дереве; звук YM3812 (CPS1_SND3),
 # MC8123, NES APU, VLM5030, AY8910, SN76496/MSM5205 — все в сборке.
+# r1893: Buster Bros./Pang (bbros, d_mitchell) и Snow Bros (snowbros,
+# d_hyperpac) — в /roms/classics2; Snow Bros помечен MISC_POST90S.
 CPS1_ARC2 := d_tecmo d_solomon d_ninjakd2 d_punchout d_popeye d_mrdo d_ccastles
 # r1859: Sega System E (Fantasy Zone II) — drv/sega/d_segae.cpp, Z80 (MC8123) +
 # SN76496; правило c1sea_ (отдельно от c1c2_ System C2/24).
@@ -1211,6 +1214,17 @@ CPS1_SYS1 := d_sys1 d_zaxxon
 # r1840: Williams 6809 (defender/joust/robotron/sinistar/bubbles) —
 # drv/pre90s, CPU M6809+M6800 (PIA 6821), звук DAC/HC55516.
 CPS1_ARCD  := d_dkong d_invaders d_williams
+# r1890: Atari vector — Tempest, Star Wars, Battlezone, Asteroids/Asteroids
+# Deluxe (M6502/M6809 + POKEY/TMS5220 + AVG/DVG + mathbox). ROM /roms/atarivec.
+CPS1_VEC   := d_tempest d_starwars d_bzone d_asteroids
+CPS1_VEC_OBJ := $(addprefix $(BUILD)/c1pk_,$(addsuffix .o,$(CPS1_VEC)))
+$(CPS1_VEC_OBJ) $(BUILD)/c1b_vector.o $(BUILD)/c1d_avgdvg.o $(BUILD)/c1d_mathbox.o \
+$(BUILD)/c1s_asteroids.o $(BUILD)/c1s_bzone.o $(BUILD)/c1s_redbaron.o $(BUILD)/c1s_llander.o: \
+	CPS1_CXXFLAGS += -ffunction-sections -fdata-sections
+# r1893: d_mitchell и d_hyperpac содержат десятки игр — лишние секции
+# отбрасывает компоновщик (--gc-sections), нужные Bbros/Snowbros остаются.
+$(BUILD)/c1c_d_mitchell.o $(BUILD)/c1p9_d_hyperpac.o: \
+	CPS1_CXXFLAGS += -ffunction-sections -fdata-sections
 # Capcom pre90s (r1851): 1942/1943/Ghouls n Ghosts/Commando/Gunsmoke/Bionic
 # Commando/Side Arms/SonSon/Black Tiger. CPU Z80/M6809/M68000 + mcs51 (защита),
 # звук AY8910/YM2203/YM2151, watchdog, burn_pal — всё уже в сборке.
@@ -1237,6 +1251,7 @@ OBJ += $(addprefix $(BUILD)/c1d_,$(addsuffix .o,$(CPS1_M92D)))
 OBJ += $(addprefix $(BUILD)/c1s_,$(addsuffix .o,$(CPS1_M92S)))
 OBJ += $(addprefix $(BUILD)/c1s1_,$(addsuffix .o,$(CPS1_SYS1)))
 OBJ += $(addprefix $(BUILD)/c1pk_,$(addsuffix .o,$(CPS1_ARCD)))
+OBJ += $(addprefix $(BUILD)/c1pk_,$(addsuffix .o,$(CPS1_VEC)))
 OBJ += $(addprefix $(BUILD)/c1pk_,$(addsuffix .o,$(CPS1_CAP9)))
 OBJ += $(addprefix $(BUILD)/c1pk_,$(addsuffix .o,$(CPS1_TEC)))
 OBJ += $(addprefix $(BUILD)/c1p9_,$(addsuffix .o,$(CPS1_TEC9)))
@@ -1269,6 +1284,7 @@ CPS1_OBJ := $(addprefix $(BUILD)/c1b_,$(addsuffix .o,$(CPS1_BURN))) \
 	$(addprefix $(BUILD)/c1s_,$(addsuffix .o,$(CPS1_M92S))) \
 	$(addprefix $(BUILD)/c1s1_,$(addsuffix .o,$(CPS1_SYS1))) \
 	$(addprefix $(BUILD)/c1pk_,$(addsuffix .o,$(CPS1_ARCD))) \
+	$(addprefix $(BUILD)/c1pk_,$(addsuffix .o,$(CPS1_VEC))) \
 	$(addprefix $(BUILD)/c1pk_,$(addsuffix .o,$(CPS1_CAP9))) \
 	$(addprefix $(BUILD)/c1pk_,$(addsuffix .o,$(CPS1_TEC))) \
 	$(addprefix $(BUILD)/c1p9_,$(addsuffix .o,$(CPS1_TEC9))) \

@@ -1998,6 +1998,8 @@ extern struct BurnDriver BurnDrvRthunder;
 extern struct BurnDriver BurnDrvSkykid;
 extern struct BurnDriver BurnDrvRthun2;
 extern struct BurnDriver BurnDrvDsaber;
+// r1889: Namco System 2 — Valkyrie no Densetsu (Japan).
+extern struct BurnDriver BurnDrvValkyrie;
 extern struct BurnDriver BurnDrvRastan;
 extern struct BurnDriver BurnDrvRbisland;
 extern struct BurnDriver BurnDrvVolfied;
@@ -2064,6 +2066,14 @@ extern struct BurnDriver BurnDrvSsprint;
 extern struct BurnDriver BurnDrvCsprint;
 extern struct BurnDriver BurnDrvApb;
 
+// Atari vector (r1890): Tempest, Star Wars, Battlezone, Asteroids, Asteroids
+// Deluxe — M6502/M6809 + AVG/DVG/vector, папка /roms/atarivec.
+extern struct BurnDriver BurnDrvTempest;
+extern struct BurnDriver BurnDrvStarwars;
+extern struct BurnDriver BurnDrvBzone;
+extern struct BurnDriver BurnDrvAsteroid;
+extern struct BurnDriver BurnDrvAstdelux;
+
 // Konami 68000 (r1787): d_tmnt (TMNT, Sunset Riders), d_xmen, d_simpsons,
 // d_vendetta, d_gijoe — 6 сетов из /roms/konami.
 extern struct BurnDriver BurnDrvTmnt22pu;
@@ -2092,6 +2102,9 @@ extern struct BurnDriver BurnDrvNinjakd2;
 extern struct BurnDriver BurnDrvPunchout;
 extern struct BurnDriver BurnDrvPopeye;
 extern struct BurnDriver BurnDrvmrdo;
+// r1893: Pang/Buster Bros (d_mitchell) и Snow Bros (d_hyperpac).
+extern struct BurnDriver BurnDrvBbros;
+extern struct BurnDriver BurnDrvSnowbros;
 // r1859: Sega System E — Fantasy Zone II; Crystal Castles (Arcade Classic 1).
 extern struct BurnDriver BurnDrvFantzn2;
 extern struct BurnDriver BurnDrvCcastles;
@@ -2103,6 +2116,13 @@ extern struct BurnDriver BurnDrvShangon;
 extern struct BurnDriver BurnDrvDondokod;
 extern struct BurnDriver BurnDrvChasehq;
 extern struct BurnDriver BurnDrvAquajack;
+// r1889: Taito F2 — Growl, Liquid Kids, Thunder Fox, Dead Connection,
+// The Ninja Kids (папка /roms/taito).
+extern struct BurnDriver BurnDrvGrowl;
+extern struct BurnDriver BurnDrvLiquidk;
+extern struct BurnDriver BurnDrvThundfox;
+extern struct BurnDriver BurnDrvDeadconx;
+extern struct BurnDriver BurnDrvNinjak;
 // r1866: Sega System 32 — GA2, Rad Mobile, Spider-Man, Sonic, DBZ, DBZVRVS.
 extern struct BurnDriver BurnDrvGa2;
 extern struct BurnDriver BurnDrvRadm;
@@ -2760,6 +2780,7 @@ static struct BurnDriver* pDriver[] = {
     &BurnDrvSkykid,
     &BurnDrvRthun2,
     &BurnDrvDsaber,
+    &BurnDrvValkyrie,
     &BurnDrvRastan,
     &BurnDrvRbisland,
     &BurnDrvVolfied,
@@ -4778,6 +4799,12 @@ static struct BurnDriver* pDriver[] = {
     &BurnDrvSsprint,
     &BurnDrvCsprint,
     &BurnDrvApb,
+    // Atari vector (r1890)
+    &BurnDrvTempest,
+    &BurnDrvStarwars,
+    &BurnDrvBzone,
+    &BurnDrvAsteroid,
+    &BurnDrvAstdelux,
     // Konami 68000 (r1787)
     &BurnDrvTmnt22pu,
     &BurnDrvSsridersubc,
@@ -4804,6 +4831,9 @@ static struct BurnDriver* pDriver[] = {
     &BurnDrvPunchout,
     &BurnDrvPopeye,
     &BurnDrvmrdo,
+    // Pang/Buster Bros и Snow Bros (r1893)
+    &BurnDrvBbros,
+    &BurnDrvSnowbros,
     // Sega System E / Arcade Classic 1 (r1859)
     &BurnDrvFantzn2,
     &BurnDrvCcastles,
@@ -4815,6 +4845,12 @@ static struct BurnDriver* pDriver[] = {
     &BurnDrvDondokod,
     &BurnDrvChasehq,
     &BurnDrvAquajack,
+    // Taito F2 (r1889)
+    &BurnDrvGrowl,
+    &BurnDrvLiquidk,
+    &BurnDrvThundfox,
+    &BurnDrvDeadconx,
+    &BurnDrvNinjak,
     // Sega System 32 (r1866)
     &BurnDrvGa2,
     &BurnDrvRadm,

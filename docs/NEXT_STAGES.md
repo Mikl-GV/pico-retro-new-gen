@@ -187,3 +187,22 @@ ROM с SD (FAT32), звук I2S0 через CPU2, TFT — дополнение. 
   загрузку несистемных образов и запуск программ («Запуск ОК»).
   `systems.h`: `uknc` → READY; README обновлён. `linkcheck: OK`,
   29 892 908 Б; коммит и пуш.
+- 2026-12-18: **P8 Sega System 32 закрыт на стенде** — проверено, ОК.
+- 2026-12-18: **r1890** — IMPROVEMENT_OUTLOOK №4, Atari vector: Tempest,
+  Star Wars, Battlezone, Asteroids, Asteroids Deluxe (`/roms/atarivec`,
+  AVG/DVG + mathbox + vector). `linkcheck: OK`, 29 962 476 Б; стенд: ОК (2026-12-18).
+- 2026-12-18: **r1891** — фикс геометрии Atari vector: `res_check()` в Star
+  Wars/Battlezone/Asteroids больше не зовёт `vector_rescale(640,480)` (он менял
+  `nScreenWidth/Height` и ломал кадр). `linkcheck: OK`, 29 962 476 Б; стенд: ОК (2026-12-18).
+- 2026-12-18: **r1892** — Atari vector: ветка `g_vec` в `nam_write_input` пишет
+  аналоговые оси Star Wars (`DrvAnalogPort0/1`, шаг 0x400) и Tempest spinner
+  (`Analog[0]`); `linkcheck: OK`, 29 962 540 Б; стенд: ОК (2026-12-18).
+- 2026-12-18: **r1893** — IMPROVEMENT_OUTLOOK №3: Pang/Buster Bros (`bbros`,
+  `d_mitchell`) и Snow Bros (`snowbros`, `d_hyperpac` из эталона) в `/roms/classics2`;
+  `g_arc2` расширен на `MISC_POST90S`; CRC ROM сходятся; `linkcheck: OK`,
+  29 988 228 Б; **стенд: проверено, ОК** (2026-12-18).
+- 2026-12-18: **r1889** — добор IMPROVEMENT_OUTLOOK №1: Taito F2 (`growl`,
+  `liquidk`, `thundfox`, `deadconx`, `ninjak`) и Namco System 2 `valkyrie`
+  зарегистрированы в `driverlist.h`, ROM разложены (`/roms/taito`,
+  `/roms/namco`); `.nv` в хосте стал необязательным (иначе Valkyrie не
+  стартовала). `linkcheck: OK`, 29 893 132 Б; **стенд: проверено, ОК** (2026-12-18).

@@ -13,7 +13,7 @@
 //     или /roms/<cps1|cps2|neogeo>/<игра>.zip (распаковка через zlib из fuse/zlib).
 // BIOS NEOGEO: /roms/neogeo/neogeo/ (папка) или /roms/neogeo/neogeo.zip.
 // Игра идентифицируется по имени выбранного в браузере элемента (папки
-// или zip-файла). В driverlist.h — 1994 драйвера (CPS-1, CPS-2, NEOGEO,
+// или zip-файла). В driverlist.h — 2669 драйверов (CPS-1, CPS-2, NEOGEO,
 // Sega System 16, Toaplan, Cave, Namco и Taito, r1623); число в счётчике —
 // sizeof(pDriver)/4, см. эталон в docs/PITFALLS.md §24.
 //
@@ -139,9 +139,10 @@ static struct {
 } g_frame_mem __attribute__((aligned(16)));
 #define g_frame g_frame_mem.frame
 _Static_assert(CPS_MAX_W * CPS_MAX_H * sizeof(uint16_t) == 0x70000, "g_frame: размер кадра не 0x70000");
-// r1857: буфер поворота кадра на 270° (Punch-Out!! 256×448 -> 448×256) —
-// размер с запасом под любой кадр CPS_MAX; используется только g_rot270.
-static uint16_t g_rot_buf[CPS_MAX_W * CPS_MAX_H] __attribute__((aligned(16)));
+// r1857: буфер поворота кадра на 270° (Punch-Out!! 256×448 -> 448×256).
+// r1890: ровно 448×256 (не CPS_MAX²) — освобождает 224 КБ .bss под Atari vector.
+#define ROT_BUF_PIX (448 * 256)
+static uint16_t g_rot_buf[ROT_BUF_PIX] __attribute__((aligned(16)));
 static int g_frame_h = CPS1_H;   // высота активного кадра: 224 (CPS/NEO) или 320 (Toaplan вертик.)
 static int g_frame_w = 0;        // ширина активного кадра: 0 = брать из nBurnPitch (питч 320)
 // r1624: драйвер объявлен BDF_ORIENTATION_FLIPPED — монитор ставили вверх
@@ -382,6 +383,15 @@ fb_flush();
 // по UART; ROM-сет alcon по CRC совпадал. Вопрос отрисовки тайлмапа Slap Fight
 // остаётся открытым отдельно.
 
+// r1889: .nv — эталонная NVRAM (например valkyrie.nv): если файла нет в сете,
+// драйвер получает чистую 0xFF-область и сам инициализирует EEPROM.
+static int is_nvram_name(const char* name)
+{
+    if (!name) return 0;
+    size_t n = strlen(name);
+    return (n >= 3 && strcmp(name + n - 3, ".nv") == 0);
+}
+
 // ---- проверка полноты ROM-сета (имена и размеры вшиты в драйвер) ----
 // Возвращает 1, если есть missing или неверные размеры. Печатает список.
 static int check_romset(const char* game)
@@ -401,6 +411,7 @@ static int check_romset(const char* game)
         char* name = NULL;
         BurnDrvGetRomName(&name, (UINT32)i, 0);
         if (!name || !name[0]) continue;
+        if (is_nvram_name(name)) { total--; continue; }   // r1889: .nv не обязателен
 
         uint32_t sz = 0;
         int found = 0;
@@ -494,6 +505,13 @@ static INT32 host_ext_load_rom(UINT8* Dest, INT32* pnWrote, INT32 i)
         }
     }
 
+    if (is_nvram_name(name)) {
+        // r1889: сет без .nv (valkyrie) — отдаём драйверу 0xFF-область.
+        if (Dest && ri.nLen > 0) memset(Dest, 0xFF, (size_t)ri.nLen);
+        if (pnWrote) *pnWrote = ri.nLen;
+        if (s_prog_total) { s_prog_done++; load_progress(""); }
+        return 0;
+    }
     printf("CPS: missing rom %s (index %d)\n", name, (int)i);
     if (pnWrote) *pnWrote = 0;
     return 1;
@@ -980,7 +998,7 @@ static int s_wil_adv_frames = 0; // r1885: остаток импульса Advan
 static int g_m92     = 0;    // активен Irem M92/M107 (hook/inthunt/rtypeleo, r1793)
 static int g_kon     = 0;    // активен Konami 68000 (tmnt/xmen/simpsons/vendetta/gijoe, r1787)
 static int g_tec     = 0;    // r1853: активен Technos (ddragon/wwf, HARDWARE_TECHNOS)
-static int g_arc2    = 0;    // r1855: Classics Vol. 2 (rygar/popeye/mrdo, MISC_PRE90S)
+static int g_arc2    = 0;    // r1855: Classics Vol. 2 (rygar/popeye/mrdo; r1893: bbros/snowbros)
 static int g_rot270  = 0;    // r1857: поворот кадра на 270° (Punch-Out!!)
 static int g_sea     = 0;    // r1859: активен Sega System E (fantzn2)
 static int g_ssc     = 0;    // r1861: Sega Super Scaler (hangon/enduror/outrun/shangon)
@@ -1000,6 +1018,8 @@ static int g_root_classics2 = 0; // r1855: корень ROM /roms/classics2 (Cla
 static int g_root_segae = 0;    // r1859: корень ROM /roms/segae (Sega System E)
 static int g_root_sscaler = 0;  // r1861: корень ROM /roms/superscaler (Sega Super Scaler)
 static int g_root_segas32 = 0;  // r1866: корень ROM /roms/segas32 (Sega System 32)
+static int g_root_atarivec = 0; // r1890: корень ROM /roms/atarivec (Atari Vector)
+static int g_vec = 0;           // r1890: активен Atari vector-драйвер (AVG/DVG)
 static int g_nam_log_done = 0;   // диагностика name-based ввода: слоты уже напечатаны
 static int g_cps_hw_tried = 0;      // попытка поднять DE2 GSU уже была
 static int g_cps_scaler_logged = 0; // r1789: путь рендера (hw/sw) выведен в лог
@@ -1302,6 +1322,16 @@ static void nam_write_input(const HostPad* p1, const HostPad* p2)
             if (ax[pl]) *ax[pl] = x;
             if (ay[pl]) *ay[pl] = y;
             if (an[pl]) *an[pl] = x;
+        } else if (g_vec) {
+            // r1892: Atari vector: Star Wars — Stick X/Y (DrvAnalogPort0/1,
+            // дельта для BurnGunMakeInputs, 0x400 ≈ 4 px/кадр); Tempest —
+            // Spinner (Analog[0], лежит в an[pl]). Без этой ветки оси Star Wars
+            // не писались вовсе.
+            INT16 x = (INT16)(((int)hp[pl]->right - (int)hp[pl]->left) * 0x400);
+            INT16 y = (INT16)(((int)hp[pl]->down - (int)hp[pl]->up) * 0x400);
+            if (ax[pl]) *ax[pl] = x;
+            if (ay[pl]) *ay[pl] = y;
+            if (an[pl]) *an[pl] = (INT16)(((int)hp[pl]->right - (int)hp[pl]->left) * ARC_PADDLE_STEP);
         } else if (an[pl]) {
             int d = (int)hp[pl]->right - (int)hp[pl]->left;
             *an[pl] = (INT16)(d * ARC_PADDLE_STEP);
@@ -1457,7 +1487,7 @@ static void host_update_input(void)
         toa_write_input(&p1, &p2);
 
     // --- Namco/Taito/Data East/Psikyo: по списку входов драйвера каждый кадр ---
-    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_tec || g_arc2 || g_sea || g_ssc || g_s32 || g_c2 || g_s24 || g_sys1 || g_zax || g_arcade || g_atari || g_wil || g_cap9) nam_write_input(&p1, &p2);
+    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_tec || g_arc2 || g_sea || g_ssc || g_s32 || g_vec || g_c2 || g_s24 || g_sys1 || g_zax || g_arcade || g_atari || g_wil || g_cap9) nam_write_input(&p1, &p2);
 }
 
 // снять суффикс .zip/.ZIP
@@ -1569,6 +1599,7 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     g_root_segae = (root && !strcmp(root, "/roms/segae")) ? 1 : 0;
     g_root_sscaler = (root && !strcmp(root, "/roms/superscaler")) ? 1 : 0;
     g_root_segas32 = (root && !strcmp(root, "/roms/segas32")) ? 1 : 0;
+    g_root_atarivec = (root && !strcmp(root, "/roms/atarivec")) ? 1 : 0;
     emu_prepare();
     emulog_begin("ARC");
     emulog_field("ARC", "sys", "%s", root);
@@ -1745,6 +1776,9 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     g_atari = (hw == HARDWARE_MISC_PRE90S && (g_root_atarisy1 || g_root_atarisy2)) ? 1 : 0;
     // r1840: Williams 6809 — кадр 292×240, входы по стандартным именам.
     g_wil = (hw == HARDWARE_MISC_PRE90S && g_root_williams) ? 1 : 0;
+    // r1890: Atari vector (Tempest/Star Wars/Battlezone/Asteroids/Asteroids
+    // Deluxe) — HARDWARE_MISC_PRE90S; система определяется папкой ROM.
+    g_vec = (hw == HARDWARE_MISC_PRE90S && g_root_atarivec) ? 1 : 0;
     // r1851: Capcom pre90s — 1942/1943/gng/gunsmoke/bionicc/sonson/blktiger идут
     // с HARWARE_CAPCOM_MISC (0x14000000), sidearms — с HARDWARE_MISC_PRE90S;
     // различаем по папке ROM /roms/capcom.
@@ -1756,7 +1790,8 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     g_tec = (g_root_technos && (hw == HARDWARE_TECHNOS || hw == HARDWARE_MISC_PRE90S)) ? 1 : 0;
     // r1855: Classics Vol. 2 (Rygar, Solomon's Key, Ninja Kid II, Punch-Out!!,
     // Popeye, Mr. Do!) — все на HARDWARE_MISC_PRE90S; система по папке ROM.
-    g_arc2 = (g_root_classics2 && hw == HARDWARE_MISC_PRE90S) ? 1 : 0;
+    // r1893: Snow Bros (snowbros) помечен HARDWARE_MISC_POST90S — тоже CL2.
+    g_arc2 = (g_root_classics2 && (hw == HARDWARE_MISC_PRE90S || hw == HARDWARE_MISC_POST90S)) ? 1 : 0;
     // r1857: Punch-Out!! — кадр 256×448 (портрет); выводим повёрнутым на 270°.
     g_rot270 = (g_arc2 && !strcmp(game, "punchout")) ? 1 : 0;
     // r1859: Sega System E (Fantasy Zone II) — тот же HARDWARE_SEGA_MISC;
@@ -1776,7 +1811,7 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     // NeoGeo/Toaplan/Cave/Sega: у них свои регистры ввода.
     {
         INT32 pf = BurnDrvGetHardwareCode() & 0xFF000000;
-        g_nam = (!g_neo_input && !g_toa && !g_cave && !g_sega && !g_arcade && !g_atari && !g_wil && !g_cap9 && !g_tec && !g_arc2 && !g_sea && !g_ssc && !g_s32 &&
+        g_nam = (!g_neo_input && !g_toa && !g_cave && !g_sega && !g_arcade && !g_atari && !g_wil && !g_vec && !g_cap9 && !g_tec && !g_arc2 && !g_sea && !g_ssc && !g_s32 &&
                  (pf == HARDWARE_PREFIX_MISC_PRE90S || pf == HARDWARE_PREFIX_MISC_POST90S ||
                   pf == HARDWARE_PREFIX_PACMAN || pf == HARDWARE_PREFIX_GALAXIAN)) ? 1 : 0;
         // r1623: Taito — свой префикс (HARDWARE_TAITO_* = 0x0Bxxxxxx); ввод у
@@ -1811,8 +1846,13 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
     // Namco/Taito/Data East/Psikyo: дефолты из таблиц драйвера
     // (Service Mode/Coinage/Free Play). Остальным не включаем — годами жили
     // с нулевыми DIP.
-    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_tec || g_arc2 || g_sea || g_ssc || g_s32 || g_c2 || g_s24 || g_sys1 || g_zax || g_arcade || g_atari || g_wil || g_cap9)
+    if (g_nam || g_taito || g_de || g_psikyo || g_mid || g_irem || g_m92 || g_kon || g_tec || g_arc2 || g_sea || g_ssc || g_s32 || g_vec || g_c2 || g_s24 || g_sys1 || g_zax || g_arcade || g_atari || g_wil || g_cap9)
         arc_dip_defaults();
+
+    // r1890: векторный рендер FBNeo фиксируем на 512×384 — влезает в g_frame
+    // (CPS_MAX_W×CPS_MAX_H) и масштабируется в HDMI; драйверы рисуют через
+    // pBurnDraw/BurnHighCol (RGB565).
+    if (g_vec) BurnDrvSetVisibleSize(512, 384);
 
     // r1654: Normal-путь FBNeo для YM2610 (gunbird): чип рендерится сразу в
     // 48 кГц. Native 55.5 кГц + децимация в 48 (r1640) давала алиасинг —
@@ -2027,6 +2067,14 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         g_frame_h = fh;
         printf("ASI: game %s full=%dx%d -> %dx%d pitch=%d\n",
                game, (int)fw, (int)fh, g_frame_w, g_frame_h, (int)nBurnPitch);
+    } else if (g_vec) {
+        // r1890: Atari vector — внутренний кадр 512×384 (BurnDrvSetVisibleSize
+        // до BurnDrvInit); vector.cpp пишет RGB565 в pBurnDraw.
+        g_frame_w = 512;
+        g_frame_h = 384;
+        nBurnPitch = 512 * 2;
+        printf("VEC: game %s -> %dx%d pitch=%d\n",
+               game, g_frame_w, g_frame_h, (int)nBurnPitch);
     } else if (g_nam) {
         // r1614: Namco — кадр драйвера как есть (Pac-Man 288×224, Galaga
         // 224×288, System 1 288×224, System 2 224×288): при CPS-размере
@@ -2235,7 +2283,8 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         // r1855: Classics Vol. 2 (Rygar, Solomon's Key, Ninja Kid II,
         // Punch-Out!!, Popeye, Mr. Do!) — кадр до 512×448 (popeye/punchout
         // в удвоенном разрешении), BurnTransferCopy отдаёт как есть;
-        // вертикальные (popeye/mrdo) — как Toaplan.
+        // вертикальные (popeye/mrdo) — как Toaplan. r1893: bbros 384×240,
+        // snowbros 256×224 — тот же путь BurnTransferCopy.
         INT32 fw = 0, fh = 0;
         BurnDrvGetFullSize(&fw, &fh);
         if (fh <= 0 || fh > CPS_MAX_H || fw <= 0 || fw > CPS_MAX_W) {
@@ -2363,6 +2412,7 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         else if (g_sega) tag = "S16";
         else if (g_atari) { tag = "ASI"; svc = 1; }
         else if (g_wil) { tag = "WIL"; svc = 1; }
+        else if (g_vec) { tag = "VEC"; svc = 1; }
         else if (g_cap9) { tag = "CAP9"; svc = 1; }
         else if (g_nam) { tag = "NAM"; svc = 1; }
         else if (g_taito) { tag = "TAI"; svc = 1; }
@@ -2500,7 +2550,8 @@ static void run_cps(const char* root, const uint8_t* rom, uint32_t size, const c
         int saved_w = g_frame_w, saved_h = g_frame_h, saved_pitch = nBurnPitch;
         int rot = 0;
         if (g_rot270 && saved_draw && saved_w > 0 && saved_h > 0 &&
-            saved_w <= CPS_MAX_W && saved_h <= CPS_MAX_H) {
+            saved_w <= CPS_MAX_W && saved_h <= CPS_MAX_H &&
+            saved_w * saved_h <= ROT_BUF_PIX) {
             int sstride = nBurnPitch >> 1;
             if (sstride <= 0 || sstride > CPS_MAX_W) sstride = saved_w;
             rot270_copy(saved_draw, saved_w, saved_h, sstride, g_rot_buf);
@@ -2739,6 +2790,13 @@ void emu_run_sscaler(const uint8_t* rom, uint32_t size, const char* rom_name)
 void emu_run_segas32(const uint8_t* rom, uint32_t size, const char* rom_name)
 {
     run_cps("/roms/segas32", rom, size, rom_name);
+}
+
+// Atari vector (r1890): Tempest, Star Wars, Battlezone, Asteroids, Asteroids
+// Deluxe — корень /roms/atarivec.
+void emu_run_atarivec(const uint8_t* rom, uint32_t size, const char* rom_name)
+{
+    run_cps("/roms/atarivec", rom, size, rom_name);
 }
 
 // Sega System C2 / System 24 (r1788): d_segac2 (Columns, Puyo Puyo 1/2) и
